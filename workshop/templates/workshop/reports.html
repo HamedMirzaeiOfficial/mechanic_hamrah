@@ -1,0 +1,118 @@
+{% extends 'workshop/base_workshop.html' %}
+{% load humanize mh_jalali_tags %}
+
+{% block workshop_actions %}
+<a href="{% url 'workshop:accounting' %}" class="mh-btn mh-btn-ghost">
+    <i class="fas fa-chart-line"></i> حسابداری
+</a>
+{% endblock %}
+
+{% block workshop_content %}
+<div class="mh-card mh-card--elevated mb-3">
+    <div class="mh-card-body">
+        <form method="get" class="mh-form mh-form--inline-filters row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="mh-form-label">بازه زمانی</label>
+                <select name="period" class="mh-form-control">
+                    <option value="today" {% if selected_period == 'today' %}selected{% endif %}>امروز</option>
+                    <option value="week" {% if selected_period == 'week' %}selected{% endif %}>۷ روز اخیر</option>
+                    <option value="month" {% if selected_period == 'month' %}selected{% endif %}>این ماه</option>
+                    <option value="year" {% if selected_period == 'year' %}selected{% endif %}>امسال</option>
+                    <option value="custom" {% if selected_period == 'custom' %}selected{% endif %}>بازه دلخواه</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="mh-form-label">از تاریخ</label>
+                {% include 'mh/includes/jalali_date_input.html' with input_id='report-from' input_name='from' value=date_from placeholder='۱۴۰۴/۰۱/۰۱' %}
+            </div>
+            <div class="col-md-3">
+                <label class="mh-form-label">تا تاریخ</label>
+                {% include 'mh/includes/jalali_date_input.html' with input_id='report-to' input_name='to' value=date_to placeholder='۱۴۰۴/۱۲/۲۹' %}
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="mh-btn mh-btn-primary w-100"><i class="fas fa-filter"></i> اعمال</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if report %}
+<div class="mh-stat-cards" style="grid-template-columns:repeat(5,1fr);">
+    <div class="mh-stat-card"><div class="mh-stat-card-icon green"><i class="fas fa-coins"></i></div><div><div class="mh-stat-card-value">{{ report.revenue_paid|intcomma:False }}</div><div class="mh-stat-card-label">درآمد وصول‌شده</div></div></div>
+    <div class="mh-stat-card"><div class="mh-stat-card-icon amber"><i class="fas fa-hourglass-half"></i></div><div><div class="mh-stat-card-value">{{ report.revenue_pending|intcomma:False }}</div><div class="mh-stat-card-label">در انتظار</div></div></div>
+    <div class="mh-stat-card"><div class="mh-stat-card-icon red"><i class="fas fa-money-bill-wave"></i></div><div><div class="mh-stat-card-value">{{ report.expenses_total|intcomma:False }}</div><div class="mh-stat-card-label">هزینه‌ها</div></div></div>
+    <div class="mh-stat-card"><div class="mh-stat-card-icon blue"><i class="fas fa-scale-balanced"></i></div><div><div class="mh-stat-card-value">{{ report.profit|intcomma:False }}</div><div class="mh-stat-card-label">سود خالص</div></div></div>
+    <div class="mh-stat-card"><div class="mh-stat-card-icon purple"><i class="fas fa-file-invoice"></i></div><div><div class="mh-stat-card-value">{{ report.invoice_count }}</div><div class="mh-stat-card-label">تعداد فاکتور</div></div></div>
+</div>
+
+<p class="mh-form-hint mb-3">بازه: <strong>{{ report.period_label }}</strong> ({{ report.date_from }} تا {{ report.date_to }})</p>
+
+<div class="mh-card mh-card--elevated mb-3">
+    <div class="mh-card-header"><h2>نمودار روزانه</h2></div>
+    <div class="mh-card-body">
+        <div class="mh-accounting-chart mh-accounting-chart--wide">
+            {% for point in report.daily_chart %}
+            <div class="mh-accounting-chart__col">
+                <div class="mh-accounting-chart__bars">
+                    <span class="mh-accounting-chart__bar mh-accounting-chart__bar--revenue" style="height: {{ point.revenue_pct }}%;"></span>
+                    <span class="mh-accounting-chart__bar mh-accounting-chart__bar--expense" style="height: {{ point.expenses_pct }}%;"></span>
+                </div>
+                <small>{{ point.label }}</small>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="mh-card mh-card--elevated">
+            <div class="mh-card-header"><h2>آخرین فاکتورها</h2></div>
+            <div class="mh-card-body p-0">
+                <div class="mh-data-table-wrap">
+                    <table class="mh-data-table">
+                        <thead><tr><th>شماره</th><th>مشتری</th><th>مبلغ</th><th>وضعیت</th></tr></thead>
+                        <tbody>
+                            {% for inv in report.recent_invoices %}
+                            <tr>
+                                <td>{{ inv.invoice_number }}</td>
+                                <td>{{ inv.customer.full_name }}</td>
+                                <td>{{ inv.total_amount|intcomma:False }}</td>
+                                <td><span class="mh-badge mh-badge--{{ inv.status }}">{{ inv.get_status_display }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4">فاکتوری نیست</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="mh-card mh-card--elevated">
+            <div class="mh-card-header"><h2>آخرین هزینه‌ها</h2></div>
+            <div class="mh-card-body p-0">
+                <div class="mh-data-table-wrap">
+                    <table class="mh-data-table">
+                        <thead><tr><th>عنوان</th><th>دسته</th><th>مبلغ</th><th>تاریخ</th></tr></thead>
+                        <tbody>
+                            {% for exp in report.recent_expenses %}
+                            <tr>
+                                <td>{{ exp.title }}</td>
+                                <td>{{ exp.get_category_display }}</td>
+                                <td>{{ exp.amount|intcomma:False }}</td>
+                                <td>{{ exp.expense_date|jalali_date }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4">هزینه‌ای نیست</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -8,3 +8,4 @@ class AccountsConfig(AppConfig):
 
     def ready(self) -> None:
         import accounts.signals
+        import accounts.mh_vehicle_admin  # noqa: F401

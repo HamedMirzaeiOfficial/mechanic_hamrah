@@ -1,0 +1,9 @@
+{% load static %}
+<img
+    src="{% static 'intro/img/logo/mh-app-icon.svg' %}"
+    alt="مکانیک همراه"
+    class="mh-brand-mark{% if css_class %} {{ css_class }}{% endif %}"
+    width="{{ size|default:40 }}"
+    height="{{ size|default:40 }}"
+    {% if eager %}loading="eager"{% else %}loading="lazy"{% endif %}
+>

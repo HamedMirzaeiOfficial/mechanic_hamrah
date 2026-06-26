@@ -1,6 +1,6 @@
 from django.db import models
 from main.models import General
-from work.models import TimeGeneral
+from config.base_models import TimeGeneral
 
 class CompanyBrand(General):
     title = models.CharField(max_length=100)

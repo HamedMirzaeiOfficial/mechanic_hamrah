@@ -1,0 +1,289 @@
+{% extends 'mh/layouts/internal_base.html' %}
+
+{% block sidebar_nav %}
+{% include 'mh/includes/tools_sidebar_nav.html' %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'tools:index' as tools_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=tools_section_url section_label='ابزارها' section_icon='fas fa-toolbox' %}
+{% endblock %}
+
+{% block content %}
+<div class="mh-tool-page-head mh-tool-page-head--slate">
+    <div class="mh-tool-page-head__icon" aria-hidden="true">
+        <i class="fas fa-map-location-dot"></i>
+    </div>
+    <div>
+        <h2>جستجوی کارگاه</h2>
+        <p>کارگاه‌های همکار مکانیک همراه را جستجو کنید و مستقیم تماس بگیرید.</p>
+    </div>
+</div>
+
+<div class="mh-card mh-card--elevated mb-3">
+    <div class="mh-card-body">
+        <form class="mh-form mh-form--search" id="workshopSearchForm" onsubmit="return false;">
+            <div class="mh-form-group mh-form-group--grow">
+                <label for="citySearch">نام، آدرس یا تلفن</label>
+                <div class="mh-input-icon">
+                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="citySearch" class="mh-form-control" placeholder="مثلاً تهران، منطقه ۵، تعویض روغن" autocomplete="off">
+                </div>
+            </div>
+            <div class="mh-form-group">
+                <label for="serviceType">دسته کسب‌وکار</label>
+                <div class="mh-select">
+                    <select id="serviceType" class="mh-form-control">
+                        <option value="">همه دسته‌ها</option>
+                        {% for cat in business_categories %}
+                        <option value="{{ cat.slug }}">{{ cat.title }}</option>
+                        {% endfor %}
+                    </select>
+                    <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                </div>
+            </div>
+            <div class="mh-form-group">
+                <label for="sortBy">مرتب‌سازی</label>
+                <div class="mh-select">
+                    <select id="sortBy" class="mh-form-control">
+                        <option value="rating">بیشترین امتیاز</option>
+                        <option value="reviews">بیشترین نظر</option>
+                        <option value="name">نام (الفبا)</option>
+                    </select>
+                    <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                </div>
+            </div>
+            <div class="mh-form-group mh-form-group--action">
+                <label class="mh-form-label--hidden" for="searchBtn">جستجو</label>
+                <button type="button" class="mh-btn mh-btn-primary mh-btn--block" id="searchBtn">
+                    <i class="fas fa-search"></i> جستجو
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="mh-workshop-search-panel">
+    <div id="searchStatus" class="mh-workshop-search-status" aria-live="polite"></div>
+    <div id="searchResults" class="mh-workshop-results"></div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+(function () {
+    const searchUrl = '{% url "tools:find-workshop-search" %}';
+    const reviewUrlTemplate = '{% url "tools:find-workshop-review" workshop_id=999999 %}';
+    const canReview = {{ can_review|yesno:"true,false" }};
+    const csrfToken = '{{ csrf_token }}';
+    const citySearch = document.getElementById('citySearch');
+    const serviceType = document.getElementById('serviceType');
+    const sortBy = document.getElementById('sortBy');
+    const searchBtn = document.getElementById('searchBtn');
+    const searchStatus = document.getElementById('searchStatus');
+    const searchResults = document.getElementById('searchResults');
+
+    const formatNum = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+    const serviceIcons = {
+        oil: 'fa-oil-can',
+        mechanic: 'fa-wrench',
+        both: 'fa-screwdriver-wrench',
+    };
+
+    let debounceTimer = null;
+    let activeController = null;
+
+    function setStatus(html) {
+        searchStatus.innerHTML = html;
+    }
+
+    function renderLoading() {
+        setStatus('<span class="mh-workshop-search-status__loading"><i class="fas fa-spinner fa-spin"></i> در حال جستجو…</span>');
+        searchResults.innerHTML = '';
+    }
+
+    function renderEmpty(query) {
+        setStatus('');
+        const hint = query
+            ? 'کارگاهی با این مشخصات پیدا نشد. عبارت دیگری امتحان کنید.'
+            : 'هنوز کارگاهی ثبت نشده است.';
+        searchResults.innerHTML = `
+            <div class="mh-workshop-empty">
+                <div class="mh-workshop-empty__icon"><i class="fas fa-store-slash"></i></div>
+                <h3>نتیجه‌ای یافت نشد</h3>
+                <p>${hint}</p>
+            </div>
+        `;
+    }
+
+    function reviewUrl(id) {
+        return reviewUrlTemplate.replace('999999', String(id));
+    }
+
+    function renderRating(item) {
+        if (!item.review_count) {
+            return '<span class="mh-workshop-card__rating mh-workshop-card__rating--empty"><i class="far fa-star"></i> بدون امتیاز</span>';
+        }
+        return `<span class="mh-workshop-card__rating"><i class="fas fa-star"></i> ${item.average_rating} (${item.review_count} نظر)</span>`;
+    }
+
+    function renderReviewForm(item) {
+        if (!canReview) return '';
+        const selected = item.my_review ? item.my_review.rating : '';
+        const commentValue = item.my_review ? (item.my_review.comment || '') : '';
+        const submitLabel = item.my_review ? 'به‌روزرسانی نظر' : 'ثبت نظر';
+        return `
+            <div class="mh-workshop-card__review" data-workshop-id="${item.id}">
+                <label>امتیاز شما</label>
+                <select class="mh-form-control mh-form-control--sm review-rating">
+                    <option value="">انتخاب امتیاز</option>
+                    <option value="5" ${selected == 5 ? 'selected' : ''}>۵ — عالی</option>
+                    <option value="4" ${selected == 4 ? 'selected' : ''}>۴ — خوب</option>
+                    <option value="3" ${selected == 3 ? 'selected' : ''}>۳ — متوسط</option>
+                    <option value="2" ${selected == 2 ? 'selected' : ''}>۲ — ضعیف</option>
+                    <option value="1" ${selected == 1 ? 'selected' : ''}>۱ — بد</option>
+                </select>
+                <textarea class="mh-form-control review-comment" rows="2" placeholder="نظر شما (اختیاری)">${commentValue}</textarea>
+                <button type="button" class="mh-btn mh-btn-ghost mh-btn--sm review-submit">
+                    <i class="fas fa-pen"></i> ${submitLabel}
+                </button>
+            </div>
+        `;
+    }
+
+    async function submitReview(workshopId, rating, comment, cardEl) {
+        const res = await fetch(reviewUrl(workshopId), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({ rating, comment }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'خطا');
+        if (cardEl) {
+            const ratingEl = cardEl.querySelector('.mh-workshop-card__rating-wrap');
+            if (ratingEl) {
+                ratingEl.innerHTML = renderRating(data.workshop);
+            }
+        }
+    }
+
+    function bindReviewForms() {
+        searchResults.querySelectorAll('.review-submit').forEach(btn => {
+            btn.addEventListener('click', async function () {
+                const wrap = btn.closest('.mh-workshop-card__review');
+                const card = btn.closest('.mh-workshop-card');
+                const workshopId = wrap.dataset.workshopId;
+                const rating = wrap.querySelector('.review-rating').value;
+                const comment = wrap.querySelector('.review-comment').value;
+                if (!rating) {
+                    alert('لطفاً امتیاز را انتخاب کنید.');
+                    return;
+                }
+                btn.disabled = true;
+                try {
+                    await submitReview(workshopId, Number(rating), comment, card);
+                    wrap.innerHTML = '<p class="mh-form-hint" style="color:#059669"><i class="fas fa-check"></i> نظر شما ثبت شد.</p>';
+                } catch (err) {
+                    alert(err.message || 'خطا در ثبت نظر');
+                    btn.disabled = false;
+                }
+            });
+        });
+    }
+
+    function renderResults(results, count) {
+        if (!count) {
+            renderEmpty(citySearch.value.trim());
+            return;
+        }
+
+        setStatus(`<span class="mh-workshop-search-status__count"><i class="fas fa-circle-check"></i> ${formatNum(count)} کارگاه یافت شد</span>`);
+
+        searchResults.innerHTML = results.map(item => {
+            const categories = item.categories && item.categories.length ? item.categories : [];
+            const icon = categories.length ? categories[0].icon : (serviceIcons[item.service_type] || 'fa-store');
+            const badges = categories.length
+                ? categories.map(c => `<span class="mh-workshop-card__badge">${c.title}</span>`).join('')
+                : `<span class="mh-workshop-card__badge">${item.service_label}</span>`;
+            const phoneDigits = (item.phone || '').replace(/\D/g, '');
+            const phoneLink = phoneDigits ? `tel:${phoneDigits}` : '#';
+            return `
+                <article class="mh-workshop-card" data-id="${item.id}">
+                    <div class="mh-workshop-card__head">
+                        <span class="mh-workshop-card__icon" aria-hidden="true"><i class="fas ${icon}"></i></span>
+                        <div>
+                            <h3>${item.name}</h3>
+                            ${item.is_featured ? '<span class="mh-workshop-card__featured"><i class="fas fa-star"></i> ویژه</span>' : ''}
+                            <div class="mh-workshop-card__badges">${badges}</div>
+                            <div class="mh-workshop-card__rating-wrap">${renderRating(item)}</div>
+                        </div>
+                    </div>
+                    <ul class="mh-workshop-card__meta">
+                        ${item.address ? `<li><i class="fas fa-location-dot"></i><span>${item.address}</span></li>` : ''}
+                        ${item.working_hours ? `<li><i class="fas fa-clock"></i><span>${item.working_hours}</span></li>` : ''}
+                        ${item.phone ? `<li><i class="fas fa-phone"></i><a href="${phoneLink}">${item.phone}</a></li>` : ''}
+                    </ul>
+                    ${item.phone ? `
+                        <a href="${phoneLink}" class="mh-btn mh-btn-primary mh-btn--sm mh-workshop-card__call">
+                            <i class="fas fa-phone-volume"></i> تماس
+                        </a>
+                    ` : ''}
+                    ${renderReviewForm(item)}
+                </article>
+            `;
+        }).join('');
+        bindReviewForms();
+    }
+
+    async function runSearch() {
+        const q = citySearch.value.trim();
+        const service = serviceType.value;
+        const sort = sortBy.value;
+        const params = new URLSearchParams();
+        if (q) params.set('q', q);
+        if (service) params.set('service', service);
+        if (sort) params.set('sort', sort);
+
+        if (activeController) activeController.abort();
+        activeController = new AbortController();
+        renderLoading();
+
+        try {
+            const res = await fetch(`${searchUrl}?${params.toString()}`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                signal: activeController.signal,
+            });
+            if (!res.ok) throw new Error('search failed');
+            const data = await res.json();
+            renderResults(data.results || [], data.count || 0);
+        } catch (err) {
+            if (err.name === 'AbortError') return;
+            setStatus('');
+            searchResults.innerHTML = `
+                <div class="mh-workshop-empty mh-workshop-empty--error">
+                    <div class="mh-workshop-empty__icon"><i class="fas fa-triangle-exclamation"></i></div>
+                    <h3>خطا در جستجو</h3>
+                    <p>لطفاً دوباره تلاش کنید.</p>
+                </div>
+            `;
+        }
+    }
+
+    function scheduleSearch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(runSearch, 300);
+    }
+
+    citySearch.addEventListener('input', scheduleSearch);
+    serviceType.addEventListener('change', runSearch);
+    sortBy.addEventListener('change', runSearch);
+    searchBtn.addEventListener('click', runSearch);
+    runSearch();
+})();
+</script>
+{% endblock %}

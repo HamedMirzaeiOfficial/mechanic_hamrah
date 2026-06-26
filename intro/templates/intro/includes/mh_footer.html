@@ -1,0 +1,50 @@
+<footer class="mh-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="mh-footer-brand">
+                    {% include 'intro/includes/mh_logo.html' with variant='footer' %}
+                </div>
+                <p class="mh-footer-desc">
+                    پلتفرم هوشمند مدیریت تعمیرگاه و تعویض‌روغنی. مشتریان، خودروها، فاکتورها و یادآورها را در یک اپلیکیشن موبایلی مدیریت کنید.
+                </p>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h4>دسترسی سریع</h4>
+                <ul class="mh-footer-links">
+                    <li><a href="{% url 'intro:index' %}">صفحه اصلی</a></li>
+                    <li><a href="{% url 'intro:index' %}#features">امکانات</a></li>
+                    <li><a href="{% url 'blog:customer-articles' %}">مقالات مشتریان</a></li>
+                    <li><a href="{% url 'blog:workshop-articles' %}">مقالات تعمیرکاران</a></li>
+                    <li><a href="/about/">درباره ما</a></li>
+                    <li><a href="/contact/">تماس با ما</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-3">
+                <h4>برای کسب‌وکارها</h4>
+                <ul class="mh-footer-links">
+                    <li><a href="{% url 'mh_auth:workshop-register' %}">ثبت‌نام تعمیرگاه</a></li>
+                    <li><a href="{% url 'mh_auth:workshop-register' %}">ثبت‌نام تعویض‌روغنی</a></li>
+                    <li><a href="{% url 'intro:index' %}#tools">ابزارهای محاسباتی</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3">
+                <h4>تماس با ما</h4>
+                <ul class="mh-footer-links mh-footer-contact list-unstyled">
+                    <li>
+                        <i class="fas fa-envelope"></i>
+                        <span>info@mechanichamrah.ir</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-mobile-screen-button"></i>
+                        <span>پشتیبانی آنلاین</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="mh-footer-bottom">
+            <span>&copy; تمام حقوق برای مکانیک همراه محفوظ است.</span>
+            <span>طراحی شده با ❤️ برای تعمیرکاران ایران</span>
+        </div>
+    </div>
+</footer>

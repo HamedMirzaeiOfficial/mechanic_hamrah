@@ -1,0 +1,18 @@
+{% extends 'tools/partials/reference_layout.html' %}
+
+{% block ref_icon %}fa-triangle-exclamation{% endblock %}
+{% block ref_subtitle %}معنی چراغ‌های رایج داشبورد و اقدام پیشنهادی.{% endblock %}
+
+{% block ref_content %}
+<div class="mh-ref-list">
+    {% for light in lights %}
+    <article class="mh-ref-card mh-ref-card--{{ light.severity }}">
+        <div class="mh-ref-card__badge mh-ref-card__badge--{{ light.severity }}">
+            {% if light.severity == 'high' %}فوری{% elif light.severity == 'medium' %}مهم{% else %}اطلاع{% endif %}
+        </div>
+        <h3>{{ light.title }}</h3>
+        <p>{{ light.action }}</p>
+    </article>
+    {% endfor %}
+</div>
+{% endblock %}

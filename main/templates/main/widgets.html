@@ -127,7 +127,7 @@
 </div>
 
 <div class="col-xl-3 col-md-4 col-6 dashboard-top-widget">
-    <a href="{% url 'work:tasks' %}">
+    <a href="{% url 'tools:index' %}">
         <div class="card theme-bg4 mb-3">
             <div class="card-block py-3 h-100 d-flex align-items-center">
                 <div class="row align-items-center justify-content-center">
@@ -145,7 +145,7 @@
 </div>
 
 <div class="col-xl-3 col-md-4 col-6 dashboard-top-widget">
-    <a href="{% url 'work:work-days' %}">
+    <a href="{% url 'main:dashboard' %}">
         <div class="card theme-bg4 mb-3">
             <div class="card-block py-3 h-100 d-flex align-items-center">
                 <div class="row align-items-center justify-content-center">
@@ -188,9 +188,7 @@
             <h5 class="font-15">ساعت کاری {{ current_month_year }}</h5>
         </div>
         <div class="card-body">
-            <a href="{% url 'reports:users' %}">
-                <div id="chart_1"></div>
-            </a>
+            <div id="chart_1"></div>
             <span class="text-center d-block font-14 fw-bold text-dark">هدف {{ user_month_work_time }} ساعت کاری می‌باشد.</span>
         </div>
     </div>
@@ -202,9 +200,7 @@
             <h5 class="font-15">تخمین ساعت کاری {{ current_month_year }}</h5>
         </div>
         <div class="card-body">
-            <a href="{% url 'reports:users' %}">
-                <div id="chart_2"></div>
-            </a>
+            <div id="chart_2"></div>
             <span class="text-center d-block font-14 fw-bold text-dark">هدف {{ user_month_work_time }} ساعت کاری می‌باشد.</span>
         </div>
     </div>

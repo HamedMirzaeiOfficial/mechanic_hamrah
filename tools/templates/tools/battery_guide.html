@@ -1,0 +1,22 @@
+{% extends 'tools/partials/reference_layout.html' %}
+
+{% block ref_icon %}fa-car-battery{% endblock %}
+{% block ref_subtitle %}ولتاژ استاندارد و نکات تست باتری خودرو.{% endblock %}
+
+{% block ref_content %}
+<div class="mh-ref-table-wrap mb-3">
+    <table class="mh-ref-table">
+        <thead><tr><th>وضعیت</th><th>ولتاژ (موتور خاموش)</th></tr></thead>
+        <tbody>
+            {% for row in guide.voltages %}
+            <tr><td>{{ row.state }}</td><td dir="ltr">{{ row.range }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<ul class="mh-ref-tips">
+    {% for tip in guide.tips %}
+    <li><i class="fas fa-check"></i> {{ tip }}</li>
+    {% endfor %}
+</ul>
+{% endblock %}

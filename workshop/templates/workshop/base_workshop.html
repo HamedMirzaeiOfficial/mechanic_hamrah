@@ -1,0 +1,21 @@
+{% extends 'mh/layouts/internal_base.html' %}
+
+{% block sidebar_nav %}
+{% include 'mh/includes/workshop_sidebar_nav.html' %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'workshop:dashboard' as workshop_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=workshop_section_url section_label='کارگاه' section_icon='fas fa-store' %}
+{% endblock %}
+
+{% block topbar_actions %}
+{% block workshop_actions %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+{% if appointments_pending_count %}
+{% include 'mh/includes/workshop_pending_appointments_banner.html' %}
+{% endif %}
+{% block workshop_content %}{% endblock %}
+{% endblock %}

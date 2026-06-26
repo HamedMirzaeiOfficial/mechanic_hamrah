@@ -1,0 +1,95 @@
+<div id="mhConfirmBackdrop" class="mh-confirm-backdrop" hidden aria-hidden="true">
+    <div class="mh-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="mhConfirmTitle">
+        <div class="mh-confirm-dialog__icon" id="mhConfirmIcon" aria-hidden="true">
+            <i class="fas fa-trash-can"></i>
+        </div>
+        <h3 class="mh-confirm-dialog__title" id="mhConfirmTitle">تأیید</h3>
+        <p class="mh-confirm-dialog__message" id="mhConfirmMessage"></p>
+        <div class="mh-confirm-dialog__actions">
+            <button type="button" class="mh-btn mh-btn-ghost" id="mhConfirmCancel">انصراف</button>
+            <button type="button" class="mh-btn mh-btn-primary" id="mhConfirmOk">تأیید</button>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    const backdrop = document.getElementById('mhConfirmBackdrop');
+    const titleEl = document.getElementById('mhConfirmTitle');
+    const messageEl = document.getElementById('mhConfirmMessage');
+    const iconEl = document.getElementById('mhConfirmIcon');
+    const okBtn = document.getElementById('mhConfirmOk');
+    const cancelBtn = document.getElementById('mhConfirmCancel');
+    let resolver = null;
+
+    function close(result) {
+        backdrop.hidden = true;
+        backdrop.setAttribute('aria-hidden', 'true');
+        backdrop.classList.remove('mh-confirm-backdrop--open');
+        document.body.classList.remove('mh-confirm-open');
+        if (resolver) {
+            const fn = resolver;
+            resolver = null;
+            fn(result);
+        }
+    }
+
+    window.mhConfirm = function (options) {
+        const opts = options || {};
+        titleEl.textContent = opts.title || 'تأیید عملیات';
+        messageEl.textContent = opts.message || 'آیا مطمئن هستید؟';
+        okBtn.textContent = opts.confirmText || 'تأیید';
+        cancelBtn.textContent = opts.cancelText || 'انصراف';
+
+        const isDanger = opts.danger === true || opts.confirmText === 'حذف';
+        okBtn.classList.toggle('mh-btn-danger', isDanger);
+        okBtn.classList.toggle('mh-btn-primary', !isDanger);
+
+        const iconClass = opts.icon || (isDanger ? 'fa-trash-can' : 'fa-circle-question');
+        iconEl.innerHTML = '<i class="fas ' + iconClass + '"></i>';
+        iconEl.classList.toggle('mh-confirm-dialog__icon--danger', isDanger);
+
+        backdrop.hidden = false;
+        backdrop.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(function () {
+            backdrop.classList.add('mh-confirm-backdrop--open');
+        });
+        document.body.classList.add('mh-confirm-open');
+        cancelBtn.focus();
+
+        return new Promise(function (resolve) {
+            resolver = resolve;
+        });
+    };
+
+    okBtn.addEventListener('click', function () { close(true); });
+    cancelBtn.addEventListener('click', function () { close(false); });
+    backdrop.addEventListener('click', function (e) {
+        if (e.target === backdrop) close(false);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (backdrop.hidden) return;
+        if (e.key === 'Escape') close(false);
+    });
+
+    document.addEventListener('click', function (e) {
+        const trigger = e.target.closest('[data-mh-confirm]');
+        if (!trigger) return;
+        e.preventDefault();
+
+        const form = trigger.closest('form') || document.querySelector(trigger.getAttribute('data-mh-confirm-form'));
+        const message = trigger.getAttribute('data-mh-confirm-message') || 'آیا مطمئن هستید؟';
+        const title = trigger.getAttribute('data-mh-confirm-title') || 'تأیید';
+        const confirmText = trigger.getAttribute('data-mh-confirm-ok') || 'تأیید';
+        const danger = trigger.hasAttribute('data-mh-confirm-danger');
+
+        mhConfirm({
+            title: title,
+            message: message,
+            confirmText: confirmText,
+            danger: danger,
+        }).then(function (ok) {
+            if (ok && form) form.submit();
+        });
+    });
+})();
+</script>

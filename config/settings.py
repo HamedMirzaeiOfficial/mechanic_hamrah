@@ -42,6 +42,9 @@ THIRD_PARTY_APPS = [
     'ckeditor',
     'sorl.thumbnail',
     'django_crontab',
+    'corsheaders',
+    'rest_framework',
+    'rest_framework_simplejwt',
     'pwa', 
     'django_filters',
     'import_export',
@@ -63,21 +66,15 @@ DEFAULT_DJANGO_APPS = [
 
 LOCAL_APPS = [
     'accounts',
-    'reports',
-    'sdo',
     'main',
-    'crm',
     'intro',
-    'services',
-    'wallet',
-    'chat', 
-    'finance',
-    'work',
-    'notion',
+    'chat',
     'blog',
-    'files',
-    'board',
     'bale_chat',
+    'workshop',
+    'tools',
+    'tracking',
+    'api',
 ]
 
 INSTALLED_APPS = THIRD_PARTY_APPS + DEFAULT_DJANGO_APPS + LOCAL_APPS
@@ -104,7 +101,7 @@ else:
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    # 'corsheaders.middleware.CorsMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -119,6 +116,32 @@ MIDDLEWARE = [
 ]
 
 # CORS_ORIGIN_ALLOW_ALL=True
+CORS_ALLOW_ALL_ORIGINS = os.getenv('PRODUCTION') != 'True'
+CORS_ALLOWED_ORIGINS = os.getenv('CORS_ALLOWED_ORIGINS', '').split(',') if os.getenv('CORS_ALLOWED_ORIGINS') else []
+
+from datetime import timedelta
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 20,
+    'DEFAULT_RENDERER_CLASSES': [
+        'rest_framework.renderers.JSONRenderer',
+        'rest_framework.renderers.BrowsableAPIRenderer',
+    ],
+}
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(days=7),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=30),
+    'ROTATE_REFRESH_TOKENS': True,
+}
 
 
 ROOT_URLCONF = 'config.urls'
@@ -139,6 +162,7 @@ TEMPLATES = [
                 'main.context_processors.site_settings',
                 'main.context_processors.others',
                 'chat.context_processors.unread_messages',
+                'accounts.mh_app.mh_app_context',
                 # /Custom context_processors
             ],
         },
@@ -228,6 +252,32 @@ AUTH_USER_MODEL = 'accounts.User'
 
 
 KAVENEGAR_API_KEY = os.getenv('KAVENEGAR_API_KEY', '')
+WORKSHOP_MONTHLY_SMS_QUOTA = int(os.getenv('WORKSHOP_MONTHLY_SMS_QUOTA', '30'))
+WORKSHOP_SMS_SUPPORT_PHONE = os.getenv('WORKSHOP_SMS_SUPPORT_PHONE', '02140443660')
+WORKSHOP_SMS_PLANS = [
+    {
+        'id': 'starter',
+        'name': 'پایه',
+        'monthly_limit': 300,
+        'monthly_price': 199000,
+        'description': 'مناسب کارگاه‌های کوچک — حدود ۳۰۰ پیامک در ماه برای یادآور و دعوت به اپ',
+    },
+    {
+        'id': 'standard',
+        'name': 'استاندارد',
+        'monthly_limit': 1000,
+        'monthly_price': 499000,
+        'description': 'ارسال منظم به مشتریان، یادآور سرویس و کمپین‌های فصلی',
+    },
+    {
+        'id': 'pro',
+        'name': 'حرفه‌ای',
+        'monthly_limit': 3000,
+        'monthly_price': 990000,
+        'description': 'ارسال انبوه و کمپین‌های مکرر برای کارگاه‌های پرترافیک',
+    },
+]
+GPS_INGEST_SECRET = os.getenv('GPS_INGEST_SECRET', '')
 LIARA_API_KEY = os.getenv('LIARA_API_KEY', 'None')
 
 # FCM (Firebase Cloud Messaging)
@@ -368,94 +418,6 @@ CKEDITOR_5_CONFIGS = {
         ],
 
     },
-    'notion': {
-        'language': 'fa',
-        'toolbar': [
-            'undo', 'redo', '|',
-            'heading', '|',
-            'fontfamily', 'fontsize', 'fontColor', 'fontBackgroundColor', '|',
-            'bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript', 'code', '|',
-            'alignment', '|',
-            'link', 'uploadImage', 'insertTable', 'blockQuote', 'codeBlock', '|',
-            'bulletedList', 'numberedList', 'todoList', 'outdent', 'indent', '|',
-            'horizontalLine', 'specialCharacters', '|',
-            'removeFormat', 'sourceEditing'
-        ],
-        'fontFamily': {
-            'options': [
-                'default',
-                'Arial, Helvetica, sans-serif',
-                'Courier New, Courier, monospace',
-                'Georgia, serif',
-                'Lucida Sans Unicode, Lucida Grande, sans-serif',
-                'Tahoma, Geneva, sans-serif',
-                'Times New Roman, Times, serif',
-                'Trebuchet MS, Helvetica, sans-serif',
-                'Verdana, Geneva, sans-serif',
-                'B Nazanin',
-                'B Titr',
-                'B Yekan',
-                'B Zar',
-                'Iranian Sans',
-                'Tahoma'
-            ]
-        },
-        'fontSize': {
-            'options': [
-                9, 11, 13, 'default', 17, 19, 21, 24, 28, 32, 36, 48, 60, 72
-            ]
-        },
-        'heading': {
-            'options': [
-                { 'model': 'paragraph', 'title': 'پاراگراف', 'class': 'ck-heading_paragraph' },
-                { 'model': 'heading1', 'view': 'h1', 'title': 'سرتیتر 1', 'class': 'ck-heading_heading1' },
-                { 'model': 'heading2', 'view': 'h2', 'title': 'سرتیتر 2', 'class': 'ck-heading_heading2' },
-                { 'model': 'heading3', 'view': 'h3', 'title': 'سرتیتر 3', 'class': 'ck-heading_heading3' },
-                { 'model': 'heading4', 'view': 'h4', 'title': 'سرتیتر 4', 'class': 'ck-heading_heading4' },
-                { 'model': 'heading5', 'view': 'h5', 'title': 'سرتیتر 5', 'class': 'ck-heading_heading5' },
-                { 'model': 'heading6', 'view': 'h6', 'title': 'سرتیتر 6', 'class': 'ck-heading_heading6' }
-            ]
-        },
-        'table': {
-            'contentToolbar': [
-                'tableColumn', 'tableRow', 'mergeTableCells',
-                'tableProperties', 'tableCellProperties'
-            ],
-            'tableProperties': {
-                'borderColors': customColorPalette,
-                'backgroundColors': customColorPalette
-            },
-            'tableCellProperties': {
-                'borderColors': customColorPalette,
-                'backgroundColors': customColorPalette
-            }
-        },
-        'image': {
-            'toolbar': [
-                'imageTextAlternative', '|',
-                'imageStyle:alignLeft', 'imageStyle:alignRight', 'imageStyle:alignCenter', 'imageStyle:side', '|'
-            ],
-            'styles': [
-                'full',
-                'side',
-                'alignLeft',
-                'alignRight',
-                'alignCenter'
-            ]
-        },
-        'link': {
-            'decorators': {
-                'openInNewTab': {
-                    'mode': 'manual',
-                    'label': 'باز کردن در تب جدید',
-                    'attributes': {
-                        'target': '_blank',
-                        'rel': 'noopener noreferrer'
-                    }
-                }
-            }
-        }
-    },
     'extends': {
         'blockToolbar': [
             'paragraph', 'heading1', 'heading2', 'heading3', 'heading4', 'heading5', 'heading6',
@@ -552,7 +514,7 @@ CKEDITOR_5_CONFIGS = {
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
-SESSION_COOKIE_SECURE = True  # Only send cookie over HTTPS
+SESSION_COOKIE_SECURE = os.getenv('PRODUCTION', '').lower() == 'true'
 SESSION_COOKIE_HTTPONLY = True  # Prevent JavaScript access to session cookie
 SESSION_COOKIE_SAMESITE = 'Lax'  # Protect against CSRF
 

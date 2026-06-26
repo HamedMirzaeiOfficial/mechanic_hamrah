@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none" role="img" aria-label="?????? ?????">
+  <defs>
+    <linearGradient id="mh-app-bg" x1="160" y1="128" x2="864" y2="896" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#1A56DB"/>
+    </linearGradient>
+    <linearGradient id="mh-app-accent" x1="300" y1="620" x2="724" y2="760" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FBBF24"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#mh-app-bg)"/>
+  <g transform="translate(0 36)">
+    <path fill="#FFFFFF" d="M696 292a105 105 0 0 0-148 0l-28 28-196-196a60 60 0 0 0-85 85l196 196-28 28a105 105 0 0 0 148 148l60-60 70 70a40 40 0 0 0 57-57l-70-70 60-60a105 105 0 0 0 0-148z"/>
+    <g transform="translate(212 560)">
+      <path fill="url(#mh-app-accent)" d="M0 72h600c53 0 96 43 96 96v24H0v-120z"/>
+      <rect x="0" y="0" width="600" height="72" rx="28" fill="#FFFFFF" opacity="0.96"/>
+      <path fill="#0F172A" d="M72 192a72 72 0 1 0 0.1 0zm456 0a72 72 0 1 0 0.1 0z"/>
+      <circle cx="72" cy="192" r="36" fill="#E2E8F0"/>
+      <circle cx="528" cy="192" r="36" fill="#E2E8F0"/>
+      <path fill="#FFFFFF" opacity="0.96" d="M48 24h96l72-24h168l72 24h96l36 48H12l36-48z"/>
+    </g>
+  </g>
+</svg>

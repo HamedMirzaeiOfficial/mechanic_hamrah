@@ -1,0 +1,49 @@
+{% extends 'workshop/base_workshop.html' %}
+{% load humanize mh_jalali_tags %}
+
+{% block workshop_content %}
+<div class="mh-card">
+    <div class="mh-card-body p-0">
+        {% if reminders %}
+        <div class="mh-data-table-wrap">
+            <table class="mh-data-table">
+                <thead>
+                    <tr>
+                        <th>عنوان</th>
+                        <th>مشتری</th>
+                        <th>خودرو</th>
+                        <th>تاریخ</th>
+                        <th>کیلومتر</th>
+                        <th>وضعیت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reminder in reminders %}
+                    <tr>
+                        <td><strong>{{ reminder.title }}</strong></td>
+                        <td>{% if reminder.customer %}{{ reminder.customer.full_name }}{% else %}—{% endif %}</td>
+                        <td>{% if reminder.vehicle %}{{ reminder.vehicle.plate }}{% else %}—{% endif %}</td>
+                        <td>{% if reminder.due_date %}{{ reminder.due_date|jalali_date }}{% else %}—{% endif %}</td>
+                        <td>{% if reminder.due_km %}{{ reminder.due_km|floatformat:0|intcomma:False }}{% else %}—{% endif %}</td>
+                        <td>
+                            {% if reminder.is_completed %}
+                            <span class="mh-badge mh-badge--paid">انجام شد</span>
+                            {% else %}
+                            <span class="mh-badge mh-badge--pending">فعال</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="mh-empty-state mh-empty-state--soft">
+            <i class="fas fa-bell"></i>
+            <h3>یادآوری ثبت نشده</h3>
+            <p>با ثبت برنامه سرویس برای خودروهای مشتریان، یادآورها اینجا نمایش داده می‌شوند.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

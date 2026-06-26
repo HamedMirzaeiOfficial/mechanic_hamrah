@@ -1,0 +1,70 @@
+{% extends 'workshop/base_workshop.html' %}
+{% load humanize mh_jalali_tags %}
+
+{% block workshop_actions %}
+<a href="{% url 'workshop:expense-add' %}" class="mh-btn mh-btn-primary">
+    <i class="fas fa-plus"></i> ثبت هزینه
+</a>
+{% endblock %}
+
+{% block workshop_content %}
+{% if report %}
+<div class="mh-stat-cards" style="grid-template-columns:repeat(2,1fr);">
+    <div class="mh-stat-card">
+        <div class="mh-stat-card-icon red"><i class="fas fa-receipt"></i></div>
+        <div>
+            <div class="mh-stat-card-value">{{ report.expenses_total|intcomma:False }}</div>
+            <div class="mh-stat-card-label">جمع هزینه این ماه</div>
+        </div>
+    </div>
+    <div class="mh-stat-card">
+        <div class="mh-stat-card-icon amber"><i class="fas fa-list"></i></div>
+        <div>
+            <div class="mh-stat-card-value">{{ report.expense_count }}</div>
+            <div class="mh-stat-card-label">تعداد ردیف</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="mh-card">
+    <div class="mh-card-body p-0">
+        {% if expenses %}
+        <div class="mh-data-table-wrap">
+            <table class="mh-data-table">
+                <thead>
+                    <tr>
+                        <th>تاریخ</th>
+                        <th>عنوان</th>
+                        <th>دسته</th>
+                        <th>روش پرداخت</th>
+                        <th>مبلغ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td>{{ expense.expense_date|jalali_date }}</td>
+                        <td>{{ expense.title }}{% if expense.vendor %}<small class="d-block text-muted">{{ expense.vendor }}</small>{% endif %}</td>
+                        <td>{{ expense.get_category_display }}</td>
+                        <td>{{ expense.get_payment_method_display }}</td>
+                        <td>{{ expense.amount|intcomma:False }} تومان</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.paginator.num_pages > 1 %}
+        <div class="p-3">{% include 'intro/includes/mh_pagination.html' with page_obj=page_obj %}</div>
+        {% endif %}
+        {% else %}
+        <div class="mh-empty-state mh-empty-state--soft">
+            <i class="fas fa-receipt"></i>
+            <h3>هزینه‌ای ثبت نشده</h3>
+            <p>اجاره، قطعه، حقوق و سایر هزینه‌های کارگاه را اینجا ثبت کنید.</p>
+            <a href="{% url 'workshop:expense-add' %}" class="mh-btn mh-btn-primary mh-btn--lg"><i class="fas fa-plus"></i> ثبت هزینه</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

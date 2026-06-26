@@ -1,0 +1,50 @@
+{% extends 'mh/layouts/internal_base.html' %}
+
+{% block sidebar_nav %}
+{% include 'accounts/includes/mh_profile_sidebar.html' %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'accounts:profile' as profile_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=profile_section_url section_label='پروفایل' section_icon='fas fa-user' %}
+{% endblock %}
+
+{% block content %}
+<div class="mh-card mh-card--elevated mh-card--form" style="max-width:36rem;margin:0 auto;">
+    <div class="mh-card-header">
+        <h2><i class="fas fa-envelope-circle-check" style="color:var(--mh-primary);margin-left:0.5rem;"></i> تأیید ایمیل</h2>
+    </div>
+    <div class="mh-card-body">
+        {% if request.user.valid_email %}
+        <div class="mh-empty-state mh-empty-state--soft">
+            <i class="fas fa-check-circle" style="color:var(--mh-success);"></i>
+            <h3>ایمیل تأیید شده</h3>
+            <p>{{ request.user.email }}</p>
+            <a href="{{ profile_url }}" class="mh-btn mh-btn-primary mt-2">بازگشت به پروفایل</a>
+        </div>
+        {% elif request.user.email %}
+        <p class="mb-3" style="font-size:0.95rem;color:var(--mh-text);">
+            ایمیل ثبت‌شده: <strong dir="ltr">{{ request.user.email }}</strong>
+        </p>
+        <p class="mh-form-hint mb-3">
+            اگر ایمیل اشتباه است، از
+            <a href="{{ profile_url }}">پروفایل</a>
+            آن را اصلاح کنید.
+        </p>
+        <form method="post" class="mh-form">
+            {% csrf_token %}
+            <input type="hidden" name="send_verify_code" value="1">
+            <button type="submit" class="mh-btn mh-btn-primary w-100">
+                <i class="fas fa-paper-plane"></i> ارسال کد تأیید به ایمیل
+            </button>
+        </form>
+        {% else %}
+        <div class="mh-alert mh-alert--warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            ایمیلی ثبت نشده است.
+            <a href="{{ profile_url }}">افزودن ایمیل در پروفایل</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

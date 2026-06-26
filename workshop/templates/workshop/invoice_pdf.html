@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <style>
+        @font-face {
+            font-family: Shabnam;
+            src: url('{{ font_regular }}');
+            font-weight: normal;
+        }
+        @font-face {
+            font-family: Shabnam;
+            src: url('{{ font_bold }}');
+            font-weight: bold;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: Shabnam, sans-serif;
+            font-size: 12px;
+            color: #1e293b;
+            margin: 0;
+            padding: 24px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #0f766e;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+        .brand h1 {
+            margin: 0 0 4px;
+            font-size: 20px;
+            color: #0f766e;
+        }
+        .brand p { margin: 2px 0; color: #64748b; }
+        .meta { text-align: left; }
+        .meta strong { display: block; font-size: 16px; }
+        .section { margin-bottom: 18px; }
+        .section h2 {
+            font-size: 13px;
+            margin: 0 0 8px;
+            color: #0f766e;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 8px 10px;
+            text-align: right;
+        }
+        th { background: #f8fafc; }
+        .total-row td {
+            font-weight: bold;
+            background: #ecfdf5;
+        }
+        .footer {
+            margin-top: 24px;
+            padding-top: 12px;
+            border-top: 1px dashed #cbd5e1;
+            color: #64748b;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="brand">
+            <h1>{{ workshop.name }}</h1>
+            {% if workshop.phone %}<p>تلفن: {{ workshop.phone }}</p>{% endif %}
+            {% if workshop.address %}<p>{{ workshop.address }}</p>{% endif %}
+        </div>
+        <div class="meta">
+            <strong>فاکتور {{ invoice.invoice_number }}</strong>
+            <span>{{ issued_at }}</span>
+            <span>وضعیت: {{ invoice.get_status_display }}</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>مشتری</h2>
+        <p><strong>{{ invoice.customer.full_name }}</strong> — {{ invoice.customer.phone }}</p>
+        {% if invoice.vehicle %}
+        <p>خودرو: {{ invoice.vehicle.plate }} — {{ invoice.vehicle.brand }} {{ invoice.vehicle.model }}</p>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>اقلام</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ردیف</th>
+                    <th>شرح</th>
+                    <th>تعداد</th>
+                    <th>قیمت واحد</th>
+                    <th>جمع</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.unit_price|floatformat:0 }}</td>
+                    <td>{{ item.line_total|floatformat:0 }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="total-row">
+                    <td colspan="4">جمع کل (تومان)</td>
+                    <td>{{ invoice.total_amount|floatformat:0 }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    {% if invoice.notes %}
+    <div class="section">
+        <h2>توضیحات</h2>
+        <p>{{ invoice.notes }}</p>
+    </div>
+    {% endif %}
+
+    <div class="footer">صدور از سامانه مکانیک همراه — mechanic-hamrah.ir</div>
+</body>
+</html>

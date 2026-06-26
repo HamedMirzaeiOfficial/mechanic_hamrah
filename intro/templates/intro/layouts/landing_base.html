@@ -1,0 +1,82 @@
+{% load static %}
+{% load thumbnail %}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <title>
+        {% block title %}مکانیک همراه | مدیریت هوشمند تعمیرگاه و تعویض‌روغنی{% endblock title %}
+    </title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="description" content="مکانیک همراه — پلتفرم مدیریت مشتریان، خودروها، فاکتورها و یادآور سرویس برای تعمیرگاه‌ها و تعویض‌روغنی‌ها">
+    <meta name="theme-color" content="#1a56db">
+
+    <meta property="og:title" content="مکانیک همراه" />
+    <meta property="og:description" content="مدیریت هوشمند تعمیرگاه و تعویض‌روغنی در جیب شما" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{ request.build_absolute_uri }}" />
+
+    <link rel="icon" href="{% static 'intro/img/favicon/mh-favicon.svg' %}" type="image/svg+xml">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'intro/img/favicon/mh-favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'intro/img/favicon/mh-favicon-16x16.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'intro/img/logo/mh-app-icon.png' %}">
+
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'intro/img/logo/mh-app-icon.png' %}">
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'intro/img/logo/mh-app-icon.png' %}">
+
+    <link rel="stylesheet" href="{% static 'intro/css/mh-fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/mh-icons.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/v4-shims.min.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/animate.min.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/mechanic-hamrah.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/mh-icons-fix.css' %}">
+
+    {% block stylesheets %}{% endblock stylesheets %}
+</head>
+
+<body class="mh-landing-page">
+
+    <div class="mh-landing">
+        {% include 'intro/includes/mh_header.html' %}
+        {% block content %}{% endblock content %}
+        {% include 'intro/includes/mh_footer.html' %}
+    </div>
+
+    <a href="#" id="scroll-top"><i class="fas fa-arrow-up"></i></a>
+
+    <script src="{% static 'intro/js/jquery-3.6.0.min.js' %}"></script>
+    <script src="{% static 'intro/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'intro/js/wow.min.js' %}"></script>
+
+    <script>
+        (function () {
+            const header = document.getElementById('mhHeader');
+            if (!header) return;
+
+            const scrollTop = document.getElementById('scroll-top');
+
+            function onScroll() {
+                header.classList.toggle('scrolled', window.scrollY > 50);
+                scrollTop?.classList.toggle('show', window.scrollY > 300);
+            }
+
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+
+            scrollTop?.addEventListener('click', function (e) {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        })();
+    </script>
+    <script src="{% static 'js/mh-scroll-nav.js' %}"></script>
+
+    {% block javascripts %}{% endblock javascripts %}
+</body>
+
+</html>

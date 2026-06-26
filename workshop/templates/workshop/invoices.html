@@ -1,0 +1,78 @@
+{% extends 'workshop/base_workshop.html' %}
+{% load humanize %}
+
+{% block workshop_actions %}
+<a href="{% url 'workshop:invoice-add' %}" class="mh-btn mh-btn-primary">
+    <i class="fas fa-plus"></i> فاکتور جدید
+</a>
+{% endblock %}
+
+{% block workshop_content %}
+{% if stats %}
+<div class="mh-stat-cards" style="grid-template-columns:repeat(3,1fr);">
+    <div class="mh-stat-card">
+        <div class="mh-stat-card-icon green"><i class="fas fa-check"></i></div>
+        <div>
+            <div class="mh-stat-card-value">{{ stats.invoices_paid|intcomma:False }}</div>
+            <div class="mh-stat-card-label">پرداخت‌شده</div>
+        </div>
+    </div>
+    <div class="mh-stat-card">
+        <div class="mh-stat-card-icon amber"><i class="fas fa-clock"></i></div>
+        <div>
+            <div class="mh-stat-card-value">{{ stats.invoices_pending|intcomma:False }}</div>
+            <div class="mh-stat-card-label">در انتظار</div>
+        </div>
+    </div>
+    <div class="mh-stat-card">
+        <div class="mh-stat-card-icon blue"><i class="fas fa-coins"></i></div>
+        <div>
+            <div class="mh-stat-card-value">{{ stats.revenue_today|floatformat:0|intcomma:False }}</div>
+            <div class="mh-stat-card-label">درآمد امروز</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="mh-card">
+    <div class="mh-card-body p-0">
+        {% if invoices %}
+        <div class="mh-data-table-wrap">
+            <table class="mh-data-table">
+                <thead>
+                    <tr>
+                        <th>شماره</th>
+                        <th>مشتری</th>
+                        <th>خودرو</th>
+                        <th>مبلغ</th>
+                        <th>وضعیت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in invoices %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'workshop:invoice-detail' invoice.pk %}">{{ invoice.invoice_number }}</a>
+                        </td>
+                        <td>{{ invoice.customer.full_name }}</td>
+                        <td>{% if invoice.vehicle %}{{ invoice.vehicle.plate }}{% else %}—{% endif %}</td>
+                        <td>{{ invoice.total_amount|floatformat:0|intcomma:False }} تومان</td>
+                        <td><span class="mh-badge mh-badge--{{ invoice.status }}">{{ invoice.get_status_display }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="mh-empty-state mh-empty-state--soft">
+            <i class="fas fa-file-invoice-dollar"></i>
+            <h3>فاکتوری ثبت نشده</h3>
+            <p>اولین فاکتور خود را ثبت کنید.</p>
+            <a href="{% url 'workshop:invoice-add' %}" class="mh-btn mh-btn-primary mh-btn--lg">
+                <i class="fas fa-plus"></i> ایجاد فاکتور
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

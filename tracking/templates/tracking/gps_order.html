@@ -1,0 +1,47 @@
+{% extends 'mh/layouts/internal_base.html' %}
+{% load humanize %}
+
+{% block sidebar_nav %}
+{% if request.user.is_verified_workshop_owner %}
+{% include 'mh/includes/workshop_sidebar_nav.html' %}
+{% else %}
+{% include 'mh/includes/tools_sidebar_nav.html' %}
+{% endif %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'tools:gps-index' as gps_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=gps_section_url section_label='ردیاب GPS' section_icon='fas fa-location-dot' %}
+{% endblock %}
+
+{% block content %}
+<div class="mh-card mh-card--elevated mh-card--form">
+    <div class="mh-card-header">
+        <h2><i class="fas fa-cart-shopping" style="color:var(--mh-primary);margin-left:0.5rem;"></i> فرم درخواست خرید ردیاب</h2>
+    </div>
+    <div class="mh-card-body">
+        <form method="post" class="mh-form" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-6">{% include 'mh/includes/form_field.html' with field=form.product %}</div>
+                <div class="col-md-6">{% include 'mh/includes/form_field.html' with field=form.vehicle_choice %}</div>
+                <div class="col-md-4">{% include 'mh/includes/form_field.html' with field=form.quantity %}</div>
+                <div class="col-md-4">{% include 'mh/includes/form_field.html' with field=form.contact_name %}</div>
+                <div class="col-md-4">{% include 'mh/includes/form_field.html' with field=form.contact_phone %}</div>
+                <div class="col-12">{% include 'mh/includes/form_field.html' with field=form.delivery_address %}</div>
+                <div class="col-12">{% include 'mh/includes/form_field.html' with field=form.notes %}</div>
+            </div>
+            <p class="mh-form-hint mt-2">
+                پس از ثبت درخواست، همکاران ما برای هماهنگی ارسال و نصب با شما تماس می‌گیرند.
+                پرداخت آنلاین به‌زودی فعال می‌شود؛ فعلاً ثبت درخواست کافی است.
+            </p>
+            <div class="mh-form-submit-wrap mt-3">
+                <button type="submit" class="mh-btn mh-btn-primary">
+                    <i class="fas fa-paper-plane"></i> ثبت درخواست
+                </button>
+                <a href="{% url 'tools:gps-index' %}" class="mh-btn mh-btn-ghost">انصراف</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

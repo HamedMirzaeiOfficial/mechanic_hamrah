@@ -12,9 +12,7 @@
         <div class="card-block d-flex" style="min-height:100px">
             <div class="row w-100 mx-1">
                 {% for date in date_list %}
-                    <!-- Call the custom template tag to render the user free time link -->
                     {% get_user_free_times_for_dashboard request.user.pk date users_work_time %}
-                    <span>{{ date|get_day_name }}</span>
                 {% endfor %}
             </div>
         </div>

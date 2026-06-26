@@ -159,25 +159,28 @@ class User(AbstractUser):
 
     @property
     def is_project_manager(self):
-        if self.projects.exists():
-            return True
         return False
-        
+
+    @property
+    def is_verified_customer(self):
+        try:
+            return self.customer_profile.is_verified
+        except CustomerProfile.DoesNotExist:
+            return False
+
+    @property
+    def is_verified_workshop_owner(self):
+        try:
+            return self.workshop_owner_profile.is_verified
+        except WorkshopOwnerProfile.DoesNotExist:
+            return False
 
     def get_users_of_manager(self):
-        if self.is_project_manager:
-            users_pk = self.projects.values_list('invited_users', flat=True)
-            return User.objects.filter(Q(pk__in=users_pk)) | User.objects.only('pk').filter(Q(pk=self.pk))
         return None
 
     def get_users(self):
         if self.is_manager:
             return User.objects.filter(Q(org=self.org))
-        
-        elif self.is_project_manager:
-            users_pk = self.projects.values_list('invited_users', flat=True)
-            return User.objects.filter(pk__in=users_pk, is_active=True) | User.objects.filter(is_active=True).only('pk').filter(Q(pk=self.pk))
-
         return None
 
     def get_orgs(self):
@@ -186,13 +189,6 @@ class User(AbstractUser):
         return Organization.objects.filter(Q(pk=self.org.pk))
 
     def get_orgs_of_manager(self):
-        if self.is_project_manager:
-            users_org_pk = self.projects.values_list('invited_users__org', flat=True)
-            if self.org:
-                return Organization.objects.filter(Q(pk__in=users_org_pk)) | \
-                    Organization.objects.only('pk').filter(Q(pk=self.org.pk))
-            else:
-                return Organization.objects.filter(Q(pk__in=users_org_pk))
         return None
         
     def __init__(self, *args, **kwargs):
@@ -381,6 +377,54 @@ class CustomerProfile(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.phone}"
+
+
+class CustomerVehicle(models.Model):
+    FUEL_PETROL = 'petrol'
+    FUEL_DIESEL = 'diesel'
+    FUEL_HYBRID = 'hybrid'
+    FUEL_CNG = 'cng'
+    FUEL_CHOICES = [
+        (FUEL_PETROL, 'بنزینی'),
+        (FUEL_DIESEL, 'دیزل'),
+        (FUEL_HYBRID, 'هیبریدی'),
+        (FUEL_CNG, 'دوگانه‌سوز'),
+    ]
+
+    owner = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='customer_vehicles', verbose_name='مالک',
+    )
+    plate = models.CharField(max_length=20, verbose_name='پلاک')
+    brand = models.CharField(max_length=60, verbose_name='برند')
+    model = models.CharField(max_length=60, verbose_name='مدل')
+    year = models.PositiveSmallIntegerField(verbose_name='سال ساخت')
+    fuel_type = models.CharField(
+        max_length=20, choices=FUEL_CHOICES, default=FUEL_PETROL, verbose_name='نوع سوخت',
+    )
+    current_km = models.PositiveIntegerField(default=0, verbose_name='کیلومتر فعلی')
+    color = models.CharField(max_length=40, blank=True, verbose_name='رنگ')
+    notes = models.TextField(blank=True, verbose_name='یادداشت')
+    is_primary = models.BooleanField(default=False, verbose_name='خودرو اصلی')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاریخ ثبت')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='آخرین ویرایش')
+
+    class Meta:
+        verbose_name = 'خودرو مشتری'
+        verbose_name_plural = 'خودروهای مشتریان'
+        ordering = ('-is_primary', '-created_at')
+        constraints = [
+            models.UniqueConstraint(fields=['owner', 'plate'], name='customer_vehicle_unique_plate'),
+        ]
+
+    def __str__(self):
+        return f'{self.plate} — {self.brand} {self.model}'
+
+    def save(self, *args, **kwargs):
+        if self.is_primary:
+            CustomerVehicle.objects.filter(owner=self.owner, is_primary=True).exclude(pk=self.pk).update(
+                is_primary=False,
+            )
+        super().save(*args, **kwargs)
 
 
 #----------------------------- WorkshopOwnerProfile ---------------------------------------

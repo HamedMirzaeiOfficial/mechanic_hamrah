@@ -1,0 +1,21 @@
+<div class="nav-label">مکانیک همراه</div>
+<a href="{% url 'tools:index' %}" class="{% if mh_panel_nav == 'tools' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-th-large"></i></span>
+    <span class="mh-nav-text">خانه</span>
+</a>
+<a href="{% url 'blog:customer-articles' %}" class="{% if mh_blog_customer_active %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-newspaper"></i></span>
+    <span class="mh-nav-text">مقالات</span>
+</a>
+<a href="{% url 'accounts:profile' %}" class="{% if mh_panel_nav == 'profile' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-user"></i></span>
+    <span class="mh-nav-text">پروفایل من</span>
+</a>
+<a href="{% url 'accounts:my-vehicles' %}" class="{% if mh_panel_nav == 'vehicles' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-car"></i></span>
+    <span class="mh-nav-text">خودروهای من</span>
+</a>
+<a href="{% url 'tools:gps-index' %}" class="{% if mh_panel_nav == 'gps' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-location-dot"></i></span>
+    <span class="mh-nav-text">ردیاب GPS</span>
+</a>

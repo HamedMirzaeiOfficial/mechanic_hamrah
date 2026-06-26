@@ -5,7 +5,6 @@ from django.db import transaction
 from .models import UserBale, WaitingUser, ChatSession, Message, PhoneWaiting, BaleUserBinding
 from accounts.models import User
 from django.utils import timezone
-from work.models import WorkTask
 from .utils import _send_and_log
 
 
@@ -169,18 +168,7 @@ def today_tasks(bale_user):
     except BaleUserBinding.DoesNotExist:
         return False
 
-    today = timezone.now().date()
-
-    tasks = WorkTask.objects.filter(deadline=today, assigned_to=binding.user)
-
-    if tasks.exists():
-        lines = [f"- {t.title}" for t in tasks]
-        body = "\n".join(lines)
-        message = f"تسک های امروز شما:\n\n{body}"
-    else:
-        message = "امروز تسک خاصی ندارید."
-
-    send_message(binding.bale_user.bale_id, message)
+    send_message(binding.bale_user.bale_id, "امروز تسک خاصی ندارید.")
     return True
 
 

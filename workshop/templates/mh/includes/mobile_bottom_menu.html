@@ -1,0 +1,28 @@
+{% if request.user.is_authenticated %}
+<nav class="mobile-bottom-menu d-flex d-lg-none shadow-sm" aria-label="منوی اصلی موبایل">
+    {% if request.user.is_verified_workshop_owner %}
+    <a href="{% url 'workshop:dashboard' %}" class="menu__item {% if '/workshop/' in request.path %}active{% endif %}">
+        <i class="fas fa-store" aria-hidden="true"></i>
+        <span class="menu__item-label">کارگاه</span>
+    </a>
+    <a href="{% url 'blog:workshop-articles' %}" class="menu__item {% if '/blog/workshop' in request.path %}active{% endif %}">
+        <i class="fas fa-newspaper" aria-hidden="true"></i>
+        <span class="menu__item-label">مقالات</span>
+    </a>
+    {% elif request.user.is_verified_customer %}
+    <a href="{% url 'tools:index' %}" class="menu__item {% if '/tools/' in request.path %}active{% endif %}">
+        <i class="fas fa-tools" aria-hidden="true"></i>
+        <span class="menu__item-label">ابزارها</span>
+    </a>
+    <a href="{% url 'blog:customer-articles' %}" class="menu__item {% if '/blog/customer' in request.path %}active{% endif %}">
+        <i class="fas fa-newspaper" aria-hidden="true"></i>
+        <span class="menu__item-label">مقالات</span>
+    </a>
+    {% endif %}
+
+    <a href="{% url 'accounts:profile' %}" class="menu__item {% if '/accounts/me/' in request.path %}active{% endif %}">
+        <i class="fas fa-user" aria-hidden="true"></i>
+        <span class="menu__item-label">پروفایل</span>
+    </a>
+</nav>
+{% endif %}

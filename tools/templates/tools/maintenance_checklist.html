@@ -1,0 +1,363 @@
+{% extends 'mh/layouts/internal_base.html' %}
+
+{% block sidebar_nav %}
+{% include 'mh/includes/tools_sidebar_nav.html' %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'tools:index' as tools_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=tools_section_url section_label='ابزارها' section_icon='fas fa-toolbox' %}
+{% endblock %}
+
+{% block content %}
+<div class="mh-tool-page-head mh-tool-page-head--purple">
+    <div class="mh-tool-page-head__icon" aria-hidden="true">
+        <i class="fas fa-list-check"></i>
+    </div>
+    <div>
+        <h2>چک‌لیست سرویس دوره‌ای</h2>
+        <p>برای هر دوره سرویس، اقلام را جداگانه تیک بزنید و دوره بعدی را شروع کنید.</p>
+    </div>
+</div>
+
+<div class="mh-card mh-card--elevated">
+    <div class="mh-card-header">
+        <h2>اقلام سرویس</h2>
+        <div class="mh-checklist-progress-wrap">
+            <div class="mh-checklist-progress-bar" aria-hidden="true">
+                <div class="mh-checklist-progress-bar__fill" id="checklistProgressBar"></div>
+            </div>
+            <span class="mh-checklist-progress" id="checklistProgress">۰ از {{ items|length }}</span>
+        </div>
+    </div>
+    <div class="mh-card-body">
+        <div class="mh-checklist-periods">
+            <div class="mh-checklist-period-toolbar">
+                <div class="mh-select">
+                    <select class="mh-form-control" id="periodSelect" aria-label="انتخاب دوره سرویس"></select>
+                    <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                </div>
+                <button type="button" class="mh-btn mh-btn-primary" id="toggleNewPeriodBtn">
+                    <i class="fas fa-plus"></i> دوره جدید
+                </button>
+            </div>
+
+            <div class="mh-checklist-period-meta" id="periodMeta"></div>
+
+            <div class="mh-checklist-new-period" id="newPeriodPanel" hidden>
+                <h3><i class="fas fa-calendar-plus"></i> شروع دوره سرویس جدید</h3>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <div class="mh-form-group mb-0">
+                            <label for="newPeriodTitle">عنوان دوره</label>
+                            <input type="text" id="newPeriodTitle" class="mh-form-control" placeholder="مثلاً دوره ۲">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mh-form-group mb-0">
+                            <label for="newPeriodKm">کیلومتر شروع</label>
+                            <input type="number" id="newPeriodKm" class="mh-form-control" min="0" placeholder="مثلاً ۸۵۰۰۰">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mh-form-group mb-0">
+                            <label for="newPeriodDate">تاریخ شروع</label>
+                            {% include 'mh/includes/jalali_date_input.html' with input_id='newPeriodDate' placeholder='۱۴۰۴/۱۰/۲۰' %}
+                        </div>
+                    </div>
+                </div>
+                <div class="mh-checklist-new-period__actions">
+                    <button type="button" class="mh-btn mh-btn-primary" id="createPeriodBtn">
+                        <i class="fas fa-check"></i> شروع دوره
+                    </button>
+                    <button type="button" class="mh-btn mh-btn-ghost" id="cancelNewPeriodBtn">انصراف</button>
+                </div>
+            </div>
+
+            <div class="mh-checklist-complete-banner" id="completeBanner" hidden>
+                <span><i class="fas fa-circle-check"></i> این دوره کامل شده است.</span>
+                <button type="button" class="mh-btn mh-btn-primary" id="startNextFromBanner">
+                    <i class="fas fa-plus"></i> دوره بعدی
+                </button>
+            </div>
+        </div>
+
+        <div class="mh-checklist" id="checklistItems">
+            {% for item in items %}
+            <label class="mh-checklist-item" data-id="{{ item.id }}">
+                <input type="checkbox" class="mh-checklist-input">
+                <span class="mh-checklist-check"><i class="fas fa-check"></i></span>
+                <span class="mh-checklist-body">
+                    <strong>{{ item.label }}</strong>
+                    <small>{{ item.interval }}</small>
+                </span>
+            </label>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+(function () {
+    const STORAGE_KEY = 'mh_checklist_periods_{{ request.user.id }}';
+    const LEGACY_KEY = 'mh_checklist_{{ request.user.id }}';
+    const ITEM_IDS = [{% for item in items %}'{{ item.id }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
+    const TOTAL = ITEM_IDS.length;
+
+    const periodSelect = document.getElementById('periodSelect');
+    const periodMeta = document.getElementById('periodMeta');
+    const newPeriodPanel = document.getElementById('newPeriodPanel');
+    const toggleNewPeriodBtn = document.getElementById('toggleNewPeriodBtn');
+    const createPeriodBtn = document.getElementById('createPeriodBtn');
+    const cancelNewPeriodBtn = document.getElementById('cancelNewPeriodBtn');
+    const completeBanner = document.getElementById('completeBanner');
+    const startNextFromBanner = document.getElementById('startNextFromBanner');
+    const progress = document.getElementById('checklistProgress');
+    const progressBar = document.getElementById('checklistProgressBar');
+    const inputs = document.querySelectorAll('.mh-checklist-input');
+    const items = document.querySelectorAll('.mh-checklist-item');
+
+    const formatNum = n => {
+        const num = Number(n);
+        if (!Number.isFinite(num)) return String(n);
+        const negative = num < 0;
+        const digits = String(Math.trunc(Math.abs(num)));
+        return (negative ? '-' : '') + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    };
+
+    function emptyChecks() {
+        const checks = {};
+        ITEM_IDS.forEach(id => { checks[id] = false; });
+        return checks;
+    }
+
+    function newPeriodId() {
+        return 'p_' + Date.now();
+    }
+
+    function defaultTitle(count) {
+        return 'دوره ' + count;
+    }
+
+    function todayJalali() {
+        try {
+            const parts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+            }).formatToParts(new Date());
+            const y = parts.find(p => p.type === 'year')?.value;
+            const m = parts.find(p => p.type === 'month')?.value;
+            const d = parts.find(p => p.type === 'day')?.value;
+            return y && m && d ? y + '/' + m + '/' + d : '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function loadData() {
+        let data = null;
+        try {
+            data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        } catch (e) {}
+
+        if (!data) {
+            try {
+                const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null');
+                if (legacy && typeof legacy === 'object' && !legacy.periods) {
+                    const id = newPeriodId();
+                    data = {
+                        activePeriodId: id,
+                        periods: [{
+                            id,
+                            title: defaultTitle(1),
+                            startedAt: '',
+                            km: null,
+                            checks: { ...emptyChecks(), ...legacy },
+                            completedAt: null,
+                        }],
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                    localStorage.removeItem(LEGACY_KEY);
+                }
+            } catch (e) {}
+        }
+
+        if (!data || !data.periods || !data.periods.length) {
+            const id = newPeriodId();
+            data = {
+                activePeriodId: id,
+                periods: [{
+                    id,
+                    title: defaultTitle(1),
+                    startedAt: todayJalali(),
+                    km: null,
+                    checks: emptyChecks(),
+                    completedAt: null,
+                }],
+            };
+            saveData(data);
+        }
+
+        if (!data.periods.find(p => p.id === data.activePeriodId)) {
+            data.activePeriodId = data.periods[data.periods.length - 1].id;
+            saveData(data);
+        }
+
+        return data;
+    }
+
+    function saveData(data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    let data = loadData();
+
+    function getActivePeriod() {
+        return data.periods.find(p => p.id === data.activePeriodId);
+    }
+
+    function isPeriodComplete(period) {
+        return ITEM_IDS.every(id => period.checks[id]);
+    }
+
+    function renderPeriodSelect() {
+        periodSelect.innerHTML = '';
+        [...data.periods].reverse().forEach(period => {
+            const opt = document.createElement('option');
+            opt.value = period.id;
+            const done = isPeriodComplete(period);
+            opt.textContent = period.title + (done ? ' (تکمیل)' : '');
+            periodSelect.appendChild(opt);
+        });
+        periodSelect.value = data.activePeriodId;
+    }
+
+    function renderPeriodMeta(period) {
+        periodMeta.innerHTML = '';
+        if (period.startedAt) {
+            periodMeta.innerHTML += '<span class="mh-checklist-period-chip"><i class="fas fa-calendar"></i> شروع: ' + period.startedAt + '</span>';
+        }
+        if (period.km != null && period.km !== '') {
+            periodMeta.innerHTML += '<span class="mh-checklist-period-chip"><i class="fas fa-gauge"></i> ' + formatNum(period.km) + ' km</span>';
+        }
+        if (period.completedAt) {
+            periodMeta.innerHTML += '<span class="mh-checklist-period-chip mh-checklist-period-chip--done"><i class="fas fa-check"></i> تکمیل: ' + period.completedAt + '</span>';
+        } else if (isPeriodComplete(period)) {
+            periodMeta.innerHTML += '<span class="mh-checklist-period-chip mh-checklist-period-chip--done"><i class="fas fa-check"></i> همه اقلام انجام شد</span>';
+        }
+    }
+
+    function setItemsLocked(locked) {
+        items.forEach(item => {
+            item.classList.toggle('is-locked', locked);
+            const input = item.querySelector('.mh-checklist-input');
+            input.disabled = locked;
+        });
+    }
+
+    function applyPeriodToUI() {
+        const period = getActivePeriod();
+        if (!period) return;
+
+        ITEM_IDS.forEach(id => {
+            const row = document.querySelector('.mh-checklist-item[data-id="' + id + '"]');
+            if (!row) return;
+            const input = row.querySelector('.mh-checklist-input');
+            input.checked = !!period.checks[id];
+        });
+
+        const complete = isPeriodComplete(period);
+        const locked = !!period.completedAt;
+
+        setItemsLocked(locked);
+        completeBanner.hidden = !locked;
+        toggleNewPeriodBtn.disabled = false;
+
+        renderPeriodMeta(period);
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const period = getActivePeriod();
+        if (!period) return;
+        const done = ITEM_IDS.filter(id => period.checks[id]).length;
+        progress.textContent = formatNum(done) + ' از ' + formatNum(TOTAL);
+        if (progressBar) {
+            progressBar.style.width = TOTAL ? ((done / TOTAL) * 100) + '%' : '0%';
+        }
+    }
+
+    function switchPeriod(periodId) {
+        data.activePeriodId = periodId;
+        saveData(data);
+        applyPeriodToUI();
+    }
+
+    function openNewPeriodPanel() {
+        const titleInput = document.getElementById('newPeriodTitle');
+        const kmInput = document.getElementById('newPeriodKm');
+        const dateInput = document.getElementById('newPeriodDate');
+        titleInput.value = defaultTitle(data.periods.length + 1);
+        kmInput.value = '';
+        dateInput.value = todayJalali();
+        newPeriodPanel.hidden = false;
+        titleInput.focus();
+    }
+
+    function closeNewPeriodPanel() {
+        newPeriodPanel.hidden = true;
+    }
+
+    function createNewPeriod() {
+        const titleInput = document.getElementById('newPeriodTitle');
+        const kmInput = document.getElementById('newPeriodKm');
+        const dateInput = document.getElementById('newPeriodDate');
+        const id = newPeriodId();
+        const period = {
+            id,
+            title: titleInput.value.trim() || defaultTitle(data.periods.length + 1),
+            startedAt: dateInput.value.trim() || todayJalali(),
+            km: kmInput.value ? +kmInput.value : null,
+            checks: emptyChecks(),
+            completedAt: null,
+        };
+        data.periods.push(period);
+        data.activePeriodId = id;
+        saveData(data);
+        renderPeriodSelect();
+        closeNewPeriodPanel();
+        applyPeriodToUI();
+    }
+
+    periodSelect.addEventListener('change', () => switchPeriod(periodSelect.value));
+
+    inputs.forEach(input => {
+        input.addEventListener('change', () => {
+            const period = getActivePeriod();
+            if (!period || period.completedAt) return;
+            const id = input.closest('.mh-checklist-item').dataset.id;
+            period.checks[id] = input.checked;
+            if (isPeriodComplete(period)) {
+                period.completedAt = period.completedAt || todayJalali();
+            } else {
+                period.completedAt = null;
+            }
+            saveData(data);
+            renderPeriodSelect();
+            applyPeriodToUI();
+        });
+    });
+
+    toggleNewPeriodBtn.addEventListener('click', openNewPeriodPanel);
+    cancelNewPeriodBtn.addEventListener('click', closeNewPeriodPanel);
+    createPeriodBtn.addEventListener('click', createNewPeriod);
+    startNextFromBanner.addEventListener('click', openNewPeriodPanel);
+
+    renderPeriodSelect();
+    applyPeriodToUI();
+})();
+</script>
+{% endblock %}

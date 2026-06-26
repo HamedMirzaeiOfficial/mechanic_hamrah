@@ -1,0 +1,53 @@
+{% load static %}
+
+<header class="mh-header" id="mhHeader">
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            {% include 'intro/includes/mh_logo.html' %}
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mhNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-btn-icon"><i class="fas fa-bars"></i></span>
+            </button>
+            <div class="collapse navbar-collapse mh-header-collapse" id="mhNav">
+                <ul class="navbar-nav mh-header-nav">
+                    <li class="nav-item">
+                        <a class="nav-link {% if mh_landing_nav == 'home' %}active{% endif %}" href="{% url 'intro:index' %}" data-mh-section-nav="home">صفحه اصلی</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'intro:index' %}#features" data-mh-section-nav="features">امکانات</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'intro:index' %}#how-it-works" data-mh-section-nav="how-it-works">نحوه کار</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'intro:index' %}#tools" data-mh-section-nav="tools">ابزارها</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if mh_landing_nav == 'blog_customer' %}active{% endif %}" href="{% url 'blog:customer-articles' %}">مقالات مشتری</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if mh_landing_nav == 'blog_workshop' %}active{% endif %}" href="{% url 'blog:workshop-articles' %}">مقالات تعمیرکار</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if mh_landing_nav == 'about' %}active{% endif %}" href="{% url 'intro:about' %}">درباره ما</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if mh_landing_nav == 'contact' %}active{% endif %}" href="{% url 'intro:contact' %}">تماس</a>
+                    </li>
+                </ul>
+                <div class="mh-header-actions">
+                    {% if is_mh_app_user %}
+                    <a href="{{ mh_app_home_url }}" class="mh-btn mh-btn-primary{% if mh_app_panel_active %} mh-btn--nav-active{% endif %}">پنل من</a>
+                    <a href="{% url 'accounts:profile' %}" class="mh-btn mh-btn-outline{% if mh_profile_active %} mh-btn--nav-active{% endif %}">پروفایل</a>
+                    <form method="post" action="{% url 'accounts:logout' %}" class="mh-header-logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="mh-btn mh-btn-outline mh-btn-logout-header">خروج</button>
+                    </form>
+                    {% else %}
+                    <a href="{% url 'mh_auth:customer-login' %}" class="mh-btn mh-btn-outline">ورود مشتری</a>
+                    <a href="{% url 'mh_auth:workshop-login' %}" class="mh-btn mh-btn-primary">ورود کسب‌وکار</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>

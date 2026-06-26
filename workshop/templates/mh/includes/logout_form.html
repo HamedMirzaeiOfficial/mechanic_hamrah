@@ -1,0 +1,7 @@
+<form method="post" action="{% url 'accounts:logout' %}" class="mh-logout-form{% if css_class %} {{ css_class }}{% endif %}">
+    {% csrf_token %}
+    <button type="submit" class="mh-logout-btn{% if btn_class %} {{ btn_class }}{% endif %}">
+        <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
+        <span>{{ label|default:"خروج از حساب" }}</span>
+    </button>
+</form>

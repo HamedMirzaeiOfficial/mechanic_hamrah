@@ -1,0 +1,276 @@
+{% extends 'workshop/base_workshop.html' %}
+{% load humanize mh_jalali_tags %}
+
+{% block workshop_actions %}
+<div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'workshop:sms-panel' %}" class="mh-btn mh-btn-ghost mh-btn-sm">
+        <i class="fas fa-crown"></i> اشتراک پیامک
+    </a>
+    <a href="{% url 'workshop:sms-segments' %}" class="mh-btn mh-btn-ghost mh-btn-sm">
+        <i class="fas fa-tags"></i> دسته مشتریان
+    </a>
+    {% if has_subscription %}
+    <span class="mh-badge mh-badge--success"><i class="fas fa-check"></i> اشتراک فعال</span>
+    {% elif sms_quota %}
+    <span class="mh-badge mh-badge--info">
+        <i class="fas fa-sms"></i>
+        {{ sms_quota.remaining }} / {{ sms_quota.monthly_limit }}
+    </span>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block page_subtitle %}
+<p class="mh-page-subtitle">
+    {% if has_subscription %}
+    ارسال پیامک با اشتراک مکانیک همراه — بدون نیاز به پنل جداگانه.
+    {% else %}
+    سهمیه رایگان محدود، یا خرید اشتراک برای ارسال بیشتر به مشتریان و دسته‌های مختلف.
+    {% endif %}
+</p>
+{% endblock %}
+
+{% block workshop_content %}
+{% if not workshop %}
+<div class="mh-card">
+    <div class="mh-card-body">
+        <div class="mh-empty-state"><p>ابتدا کارگاه خود را در تنظیمات تکمیل کنید.</p></div>
+    </div>
+</div>
+{% else %}
+{% if not has_subscription and sms_quota.remaining == 0 %}
+<div class="mh-alert mh-alert--warning mb-3">
+    <i class="fas fa-exclamation-triangle"></i>
+    سهمیه پیامک تمام شده.
+    <a href="{% url 'workshop:sms-panel' %}">اشتراک پیامک بخرید</a>
+    تا ارسال انبوه ادامه پیدا کند.
+</div>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        {% if not has_subscription %}
+        <div class="mh-card mh-card--accent">
+            <div class="mh-card-header"><h2>{% if sms_quota.tier == 'free' %}سهمیه رایگان{% else %}سهمیه پیامک{% endif %}</h2></div>
+            <div class="mh-card-body">
+                <div class="mh-sms-quota">
+                    <div class="mh-sms-quota__ring" style="--quota-pct: {% widthratio sms_quota.used sms_quota.monthly_limit 100 %}%;">
+                        <strong>{{ sms_quota.remaining }}</strong>
+                        <small>باقی‌مانده</small>
+                    </div>
+                    <ul class="mh-sms-quota__stats">
+                        <li><span>سقف ماهانه</span><strong>{{ sms_quota.monthly_limit }}</strong></li>
+                        <li><span>ارسال‌شده</span><strong>{{ sms_quota.used }}</strong></li>
+                        <li><span>مشتریان فعال</span><strong>{{ active_customers_count|intcomma:False }}</strong></li>
+                    </ul>
+                </div>
+                <a href="{% url 'workshop:sms-panel' %}" class="mh-btn mh-btn-primary mh-btn-sm mt-3 mh-btn-block">
+                    <i class="fas fa-crown"></i> خرید اشتراک پیامک
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="mh-card mh-card--accent">
+            <div class="mh-card-header"><h2>اشتراک فعال</h2></div>
+            <div class="mh-card-body">
+                <p><i class="fas fa-sms"></i> <strong>{{ subscription.plan_name }}</strong></p>
+                <p class="mh-form-hint mb-1">سقف: {{ subscription.monthly_sms_limit|intcomma:False }} پیامک / ماه</p>
+                {% if subscription.paid_until %}
+                <p class="mh-form-hint mb-0">اعتبار تا {{ subscription.paid_until }}</p>
+                {% endif %}
+                <a href="{% url 'workshop:sms-panel' %}" class="mh-btn mh-btn-ghost mh-btn-sm mt-2">جزئیات اشتراک</a>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="mh-card mt-3">
+            <div class="mh-card-header"><h2>لینک دعوت مشتری</h2></div>
+            <div class="mh-card-body">
+                <div class="mh-copy-field">
+                    <input type="text" class="mh-form-control" value="{{ customer_app_url }}" readonly id="customer-app-url">
+                    <button type="button" class="mh-btn mh-btn-ghost mh-btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('customer-app-url').value)">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {% if customer_segments %}
+        <div class="mh-card mt-3">
+            <div class="mh-card-header"><h2>دسته‌های مشتری</h2></div>
+            <div class="mh-card-body">
+                <ul class="mh-sms-quota__stats">
+                    {% for seg in customer_segments %}
+                    <li><span>{{ seg.name }}</span><strong>{{ seg.customers.count }}</strong></li>
+                    {% endfor %}
+                </ul>
+                <a href="{% url 'workshop:sms-segments' %}" class="mh-btn mh-btn-ghost mh-btn-sm mt-2">مدیریت دسته‌ها</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-8">
+        <div class="mh-card mh-card--form">
+            <div class="mh-card-header"><h2>ارسال پیامک انبوه</h2></div>
+            <div class="mh-card-body">
+                {% if active_customers_count == 0 %}
+                <div class="mh-alert mh-alert--warning">
+                    <i class="fas fa-user-plus"></i>
+                    هنوز مشتری ثبت نکرده‌اید.
+                    <a href="{% url 'workshop:customers' %}">افزودن مشتری</a>
+                </div>
+                {% endif %}
+
+                <form method="post" class="mh-form" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="mh-alert mh-alert--danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="mh-form-group">
+                        <label>{{ form.template.label }}</label>
+                        <div class="mh-sms-template-grid">
+                            {% for radio in form.template %}
+                            <label class="mh-sms-template-option">
+                                {{ radio.tag }}
+                                <span>{{ radio.choice_label }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mh-form-group" id="custom-message-field" style="display:none;">
+                        {% include 'mh/includes/form_field.html' with field=form.custom_message %}
+                    </div>
+
+                    <div class="mh-form-group">
+                        <label class="mh-checkbox">
+                            {{ form.send_to_all }}
+                            <span>{{ form.send_to_all.label }} ({{ active_customers_count }} نفر)</span>
+                        </label>
+                    </div>
+
+                    <div class="mh-form-group">
+                        <label class="mh-checkbox">
+                            {{ form.send_to_segment }}
+                            <span>{{ form.send_to_segment.label }}</span>
+                        </label>
+                    </div>
+
+                    <div class="mh-form-group" id="segment-select-field" style="display:none;">
+                        <label>{{ form.segment.label }}</label>
+                        <div class="mh-select">
+                            {{ form.segment }}
+                            <span class="mh-select__chevron"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                        {% if not customer_segments %}
+                        <p class="mh-form-hint mt-1">
+                            <a href="{% url 'workshop:sms-segments' %}">ابتدا دسته مشتری بسازید</a>
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    <div class="mh-form-group" id="customer-select-field">
+                        <label>{{ form.customers.label }}</label>
+                        <div class="mh-sms-customer-list">
+                            {% for checkbox in form.customers %}
+                            <label class="mh-sms-customer-item">
+                                {{ checkbox.tag }}
+                                <span>{{ checkbox.choice_label }}</span>
+                            </label>
+                            {% empty %}
+                            <p class="text-muted mb-0" style="font-size:0.9rem;">مشتری فعالی نیست.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {% with can_send=has_subscription or sms_quota.remaining %}
+                    <button type="submit" class="mh-btn mh-btn-primary" {% if not can_send %}disabled{% endif %}>
+                        <i class="fas fa-paper-plane"></i>
+                        {% if not can_send %}سهمیه تمام شده{% else %}ارسال پیامک{% endif %}
+                    </button>
+                    {% endwith %}
+                </form>
+            </div>
+        </div>
+
+        <div class="mh-card mt-3">
+            <div class="mh-card-header"><h2>پیش‌نمایش قالب‌ها</h2></div>
+            <div class="mh-card-body mh-template-list">
+                {% for tpl in sms_templates %}
+                <div class="mh-template-item">
+                    <strong>{{ tpl.title }}</strong>
+                    <small>{{ tpl.preview }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if recent_sms_logs %}
+<div class="mh-card mt-3">
+    <div class="mh-card-header"><h2>آخرین ارسال‌ها</h2></div>
+    <div class="mh-card-body p-0">
+        <div class="mh-data-table-wrap">
+            <table class="mh-data-table">
+                <thead>
+                    <tr><th>موبایل</th><th>موضوع</th><th>وضعیت</th><th>تاریخ</th></tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_sms_logs %}
+                    <tr>
+                        <td dir="ltr">{{ log.phone }}</td>
+                        <td>{{ log.subject }}</td>
+                        <td>
+                            {% if log.is_sent %}<span class="mh-badge mh-badge--success">ارسال شد</span>
+                            {% else %}<span class="mh-badge mh-badge--muted">ناموفق</span>{% endif %}
+                        </td>
+                        <td>{{ log.created_at|jalali_datetime }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block javascripts %}
+{{ block.super }}
+<script>
+(function () {
+    const templateInputs = document.querySelectorAll('input[name="template"]');
+    const customField = document.getElementById('custom-message-field');
+    const sendAll = document.querySelector('input[name="send_to_all"]');
+    const sendSegment = document.querySelector('input[name="send_to_segment"]');
+    const customerField = document.getElementById('customer-select-field');
+    const segmentField = document.getElementById('segment-select-field');
+
+    function syncTemplate() {
+        const selected = document.querySelector('input[name="template"]:checked');
+        if (customField && selected) {
+            customField.style.display = selected.value === 'custom' ? '' : 'none';
+        }
+    }
+
+    function syncAudience() {
+        const all = sendAll && sendAll.checked;
+        const seg = sendSegment && sendSegment.checked;
+        if (customerField) customerField.style.display = (!all && !seg) ? '' : 'none';
+        if (segmentField) segmentField.style.display = seg ? '' : 'none';
+        if (all && sendSegment) sendSegment.checked = false;
+        if (seg && sendAll) sendAll.checked = false;
+    }
+
+    templateInputs.forEach((el) => el.addEventListener('change', syncTemplate));
+    if (sendAll) sendAll.addEventListener('change', syncAudience);
+    if (sendSegment) sendSegment.addEventListener('change', syncAudience);
+    syncTemplate();
+    syncAudience();
+})();
+</script>
+{% endblock %}

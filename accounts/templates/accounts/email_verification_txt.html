@@ -180,14 +180,15 @@
         <table>
           <tr>
             <td align="center" class="masthead">
-              <h1 style="text-align:center">تایید ایمیل</h1>
+              <h1 style="text-align:center">تأیید ایمیل</h1>
             </td>
           </tr>
           <tr>
             <td class="content">
               <h3>سلام {{ user.get_full_name|default:"کاربر" }} گرامی</h3>
-              <p>کد تایید ایمیل: <h4>{{ code }}</h4></p>
-              <span>درصورتیکه این ایمیل از طرف شما ارسال نشده است، آنرا نادیده بگیرید.</span>
+              <p>کد تأیید ایمیل شما در {{ site_name|default:"مکانیک همراه" }}:</p>
+              <h4 style="letter-spacing:0.15em;text-align:center;margin:1rem 0;">{{ code }}</h4>
+              <span>اگر این درخواست از طرف شما نبوده، این ایمیل را نادیده بگیرید.</span>
 			</td>
           </tr>
         </table>
@@ -201,7 +202,7 @@
         <table>
           <tr>
             <td class="content footer" align="center">
-              <p><a href="http://{{ domain }}">سامانه مدیریتی Sdo</a></p>
+              <p><a href="http://{{ domain }}">{{ site_name|default:"مکانیک همراه" }}</a></p>
             </td>
           </tr>
         </table>

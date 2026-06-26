@@ -1,87 +1,74 @@
-{% extends 'intro/layouts/base.html' %}
+{% extends 'intro/layouts/landing_base.html' %}
 {% load static %}
 
-{% block title %}
-sdo | مقالات و اخبار
-{% endblock title %}
-
-{% block stylesheets %}{% endblock stylesheets %}
+{% block title %}{{ page_title }} — مکانیک همراه{% endblock %}
 
 {% block content %}
 
+{% include 'intro/includes/mh_page_hero.html' with page_title=page_title page_tag=page_tag page_desc=page_desc %}
 
-
-<main class="main">
-
-    <div class="site-breadcrumb" style="padding-top:100px">
-        <div class="container">
-            {% comment %} <ul class="breadcrumb-menu">
-                <li><a href="/">صفحه اصلی</a></li>
-                <i class="ti-control-backward"></i>
-                <li class="active">وبلاگ ما</li>
-            </ul> {% endcomment %}
+<section class="mh-section mh-section-alt">
+    <div class="container">
+        <div class="mh-blog-audience-switch mb-4">
+            <a href="{% url other_audience_url %}" class="mh-btn mh-btn-ghost mh-btn-sm">
+                <i class="fas fa-arrow-left"></i>
+                {{ other_audience_label }}
+            </a>
         </div>
-        <div class="hero-shape">
-            <img src="{% static "intro/img/shape/03.svg" %}" alt>
-        </div>
-        <div class="hero-right-circles"></div>
-    </div>
 
-    <div class="blog-area py-120 pt-3">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-6 mx-auto">
-                    <div class="site-heading text-center">
-                        
-                        <h2 class="site-title">
-                            آخرین مقالات و اخبار
-                        </h2>
+        {% if articles %}
+        <div class="mh-blog-grid">
+            {% for item in articles %}
+            <a href="{{ item.get_absolute_url }}" class="mh-blog-card wow animate__animated animate__fadeInUp">
+                <div class="mh-blog-img">
+                    {% if item.thumbnail %}
+                    <img src="{{ item.thumbnail.url }}" loading="lazy" alt="{{ item.title }}">
+                    {% else %}
+                    <div class="mh-blog-img-placeholder">
+                        <i class="fas fa-newspaper"></i>
                     </div>
+                    {% endif %}
+                    {% if item.category %}
+                    <span class="mh-blog-category">{{ item.category.title }}</span>
+                    {% endif %}
                 </div>
-            </div>
-            <div class="row">
-                {% for item in articles %}
-                <div class="col-md-6 col-lg-4">
-                    <div class="blog-item">
-                        <div class="blog-item-img" style="max-height:280px">
-                            <a href="{{ item.get_absolute_url }}">
-                                <img src="{{ item.thumbnail.url }}" loading='lazy' alt="{{ item.meta_title }}">
-                            </a>
-                        </div>
-                        <div class="blog-item-info">
-                            <h4 class="blog-title d-none">
-                                <a href="{{ item.get_absolute_url }}">{{ item.title|truncatewords:4 }}</a>
-                            </h4>
-                            <div  class="float-right mb-1">
-                                <ul>
-                                    <li>
-                                        <i class="far fa-calendar-alt"></i>
-                                        {{ item.get_shamsi_created_at }}
-                                    </li>
-                                </ul>
-                            </div>
-
-                            <a href="{{ item.get_absolute_url }}" class="text-dark">
-                                {{ item.meta_description|truncatewords:15 }}
-                            </a>
-                        </div>
+                <div class="mh-blog-body">
+                    <div class="mh-blog-meta">
+                        <span class="mh-blog-date">
+                            <i class="far fa-calendar-days"></i>
+                            {{ item.get_shamsi_created_at }}
+                        </span>
+                        <span class="mh-blog-read">
+                            <i class="far fa-clock"></i>
+                            {{ item.reed_time|default:3 }} دقیقه
+                        </span>
                     </div>
+                    <h3>{{ item.title }}</h3>
+                    <p>{{ item.meta_description|truncatewords:18 }}</p>
                 </div>
-                {% endfor %}
-                
-                
-            </div>
-
-            {% include 'includes/pagination.html' %}
+            </a>
+            {% endfor %}
         </div>
+
+        <div class="mh-pagination-wrap">
+            {% include 'intro/includes/mh_pagination.html' %}
+        </div>
+        {% else %}
+        <div class="mh-empty-state wow animate__animated animate__fadeInUp">
+            <div class="mh-empty-icon"><i class="fas fa-newspaper"></i></div>
+            <h3>هنوز مقاله‌ای در این بخش منتشر نشده</h3>
+            <p>به زودی مطالب آموزشی مرتبط در اینجا قرار می‌گیرد.</p>
+            <a href="/" class="mh-btn mh-btn-primary">
+                <i class="fas fa-house"></i>
+                بازگشت به صفحه اصلی
+            </a>
+        </div>
+        {% endif %}
     </div>
+</section>
 
-</main>
-
-
-
-{% endblock content %}
+{% endblock %}
 
 {% block javascripts %}
-
-{% endblock javascripts %}
+<script>new WOW().init();</script>
+{% endblock %}

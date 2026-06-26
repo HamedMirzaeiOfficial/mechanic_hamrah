@@ -1,0 +1,29 @@
+{% extends 'tools/partials/calculator_layout.html' %}
+{% load humanize %}
+{% load humanize %}
+
+{% block calculator_head_class %}mh-tool-page-head--amber{% endblock %}
+{% block calculator_icon %}fa-oil-can{% endblock %}
+{% block calculator_subtitle %}زمان بعدی تعویض روغن را بر اساس کیلومتر فعلی محاسبه کنید.{% endblock %}
+
+{% block result_content %}
+<div class="mh-result-status mh-result-status--{{ result.status }}">
+    {% if result.overdue %}
+    <i class="fas fa-triangle-exclamation"></i> زمان تعویض روغن گذشته است!
+    {% elif result.status == 'soon' %}
+    <i class="fas fa-clock"></i> به زودی نیاز به تعویض روغن دارید
+    {% else %}
+    <i class="fas fa-circle-check"></i> وضعیت روغن مناسب است
+    {% endif %}
+</div>
+<div class="mh-result-grid">
+    <div class="mh-result-item mh-result-item--highlight">
+        <span class="mh-result-label">کیلومتر بعدی تعویض</span>
+        <span class="mh-result-value">{{ result.next_km|floatformat:0|intcomma:False }} <small>km</small></span>
+    </div>
+    <div class="mh-result-item">
+        <span class="mh-result-label">{% if result.overdue %}گذشته از موعد{% else %}مانده تا سرویس{% endif %}</span>
+        <span class="mh-result-value">{{ result.remaining_km|floatformat:0|intcomma:False }} <small>km</small></span>
+    </div>
+</div>
+{% endblock %}

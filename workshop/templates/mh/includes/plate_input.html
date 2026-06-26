@@ -1,0 +1,67 @@
+<div class="mh-plate-input" data-mh-plate-input>
+    <input
+        type="hidden"
+        name="{{ widget.name }}"
+        id="{{ widget.attrs.id }}"
+        class="mh-plate-input__hidden"
+        value="{{ widget.value|default:'' }}"
+        {% if widget.attrs.required %}required{% endif %}
+    >
+    <div class="mh-plate-input__plate" dir="ltr" role="group" aria-label="پلاک خودرو">
+        <div class="mh-plate-input__strip">
+            <span class="mh-plate-input__ir" aria-hidden="true">I.R.</span>
+            <span class="mh-plate-input__iran" aria-hidden="true">IRAN</span>
+            <input
+                type="text"
+                class="mh-plate-input__cell mh-plate-input__cell--iran"
+                data-part="iran"
+                maxlength="2"
+                inputmode="numeric"
+                pattern="[0-9۰-۹]*"
+                autocomplete="off"
+                placeholder="67"
+                value="{{ plate_parts.iran }}"
+                aria-label="کد ایران"
+                tabindex="4"
+            >
+        </div>
+        <span class="mh-plate-input__divider" aria-hidden="true"></span>
+        <input
+            type="text"
+            class="mh-plate-input__cell mh-plate-input__cell--mid"
+            data-part="mid"
+            maxlength="3"
+            inputmode="numeric"
+            pattern="[0-9۰-۹]*"
+            autocomplete="off"
+            placeholder="345"
+            value="{{ plate_parts.mid }}"
+            aria-label="سه رقم وسط"
+            tabindex="3"
+        >
+        <select
+            class="mh-plate-input__cell mh-plate-input__cell--letter"
+            data-part="letter"
+            aria-label="حرف پلاک"
+            tabindex="2"
+        >
+            <option value=""></option>
+            {% for letter in plate_letters %}
+            <option value="{{ letter }}"{% if plate_parts.letter == letter %} selected{% endif %}>{{ letter }}</option>
+            {% endfor %}
+        </select>
+        <input
+            type="text"
+            class="mh-plate-input__cell mh-plate-input__cell--series"
+            data-part="series"
+            maxlength="2"
+            inputmode="numeric"
+            pattern="[0-9۰-۹]*"
+            autocomplete="off"
+            placeholder="12"
+            value="{{ plate_parts.series }}"
+            aria-label="دو رقم سمت راست"
+            tabindex="1"
+        >
+    </div>
+</div>

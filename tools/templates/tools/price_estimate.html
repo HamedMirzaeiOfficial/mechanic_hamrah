@@ -1,0 +1,102 @@
+{% extends 'tools/partials/calculator_layout.html' %}
+{% load humanize %}
+
+{% block calculator_head_class %}mh-tool-page-head--blue{% endblock %}
+{% block calculator_icon %}fa-calculator{% endblock %}
+{% block calculator_subtitle %}قیمت قطعات از بازار آنلاین + دستمزد تعمیرگاه برای سرویس‌های ثابت.{% endblock %}
+
+{% block result_content %}
+<div class="mh-result-grid">
+    <div class="mh-result-item">
+        <span class="mh-result-label">قطعه آنلاین</span>
+        <span class="mh-result-value">{{ result.parts_avg|floatformat:0|intcomma:False }} <small>تومان</small></span>
+        <span class="mh-result-range">{{ result.parts_low|floatformat:0|intcomma:False }} – {{ result.parts_high|floatformat:0|intcomma:False }}</span>
+    </div>
+    <div class="mh-result-item">
+        <span class="mh-result-label">دستمزد</span>
+        <span class="mh-result-value">{{ result.labor_avg|floatformat:0|intcomma:False }} <small>تومان</small></span>
+        <span class="mh-result-range">{{ result.labor_low|floatformat:0|intcomma:False }} – {{ result.labor_high|floatformat:0|intcomma:False }}</span>
+    </div>
+    <div class="mh-result-item mh-result-item--highlight">
+        <span class="mh-result-label">جمع کل</span>
+        <span class="mh-result-value">{{ result.avg|floatformat:0|intcomma:False }} <small>تومان</small></span>
+        <span class="mh-result-range">{{ result.low|floatformat:0|intcomma:False }} – {{ result.high|floatformat:0|intcomma:False }}</span>
+    </div>
+</div>
+{% if result.source_name %}
+<p class="mh-result-source">
+    <i class="fas fa-globe"></i>
+    منبع: {{ result.source_name }}
+    {% if result.is_online %}<span class="mh-badge mh-badge--live">آنلاین</span>{% endif %}
+</p>
+{% endif %}
+{% endblock %}
+
+{% block calculator_note %}
+<div class="mh-card mh-card--elevated mt-3">
+    <div class="mh-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h2><i class="fas fa-tags" style="color:var(--mh-primary);margin-left:0.5rem;"></i> قیمت‌های آنلاین سرویس‌های ثابت</h2>
+        <label class="mh-inline-filter">
+            <span>نوع خودرو</span>
+            <select id="onlinePriceVehicle" class="mh-form-control mh-form-control--sm">
+                {% for key, label in vehicle_labels.items %}
+                <option value="{{ key }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    </div>
+    <div class="mh-card-body p-0">
+        <div class="mh-data-table-wrap">
+            <table class="mh-data-table mh-online-price-table" id="onlinePriceTable">
+                <thead>
+                    <tr>
+                        <th>سرویس</th>
+                        <th>قطعه آنلاین</th>
+                        <th>دستمزد</th>
+                        <th>جمع</th>
+                        <th>منبع</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in online_prices %}
+                    <tr data-vehicle="{{ row.vehicle_type }}">
+                        <td><strong>{{ row.service_label }}</strong></td>
+                        <td>{{ row.parts_low|floatformat:0|intcomma:False }} – {{ row.parts_high|floatformat:0|intcomma:False }}</td>
+                        <td>{{ row.labor_low|floatformat:0|intcomma:False }} – {{ row.labor_high|floatformat:0|intcomma:False }}</td>
+                        <td><strong>{{ row.low|floatformat:0|intcomma:False }} – {{ row.high|floatformat:0|intcomma:False }}</strong></td>
+                        <td class="mh-online-price-table__source">{{ row.source_name }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="mh-card mt-3">
+    <div class="mh-card-body" style="font-size:0.85rem;color:var(--mh-text);line-height:1.8;">
+        <i class="fas fa-circle-info" style="color:var(--mh-primary);"></i>
+        قیمت قطعات بر اساس میانگین فروشگاه‌های آنلاین (ترب، دیجی‌کالا و …) است. دستمزد تقریبی تعمیرگاه‌های شهری محاسبه شده و هزینه نهایی به برند قطعه و شهر بستگی دارد.
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+(function () {
+    const select = document.getElementById('onlinePriceVehicle');
+    const rows = document.querySelectorAll('#onlinePriceTable tbody tr');
+    if (!select || !rows.length) return;
+
+    function filterRows() {
+        const vehicle = select.value;
+        rows.forEach(function (row) {
+            row.style.display = row.dataset.vehicle === vehicle ? '' : 'none';
+        });
+    }
+
+    select.addEventListener('change', filterRows);
+    filterRows();
+})();
+</script>
+{% endblock %}

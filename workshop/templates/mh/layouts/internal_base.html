@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1a56db">
+    <title>{% block title %}{{ page_title|default:"مکانیک همراه" }}{% endblock %} — مکانیک همراه</title>
+
+    <link rel="icon" href="{% static 'intro/img/favicon/mh-favicon.svg' %}" type="image/svg+xml">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'intro/img/logo/mh-app-icon.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'intro/img/logo/mh-app-icon.png' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/mh-fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/mh-icons.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/v4-shims.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/mh-internal.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/mh-icons-fix.css' %}">
+    {% include 'mh/includes/jalali_datepicker_assets.html' %}
+    {% block stylesheets %}{% endblock %}
+</head>
+<body class="mh-internal mh-has-mobile-nav">
+
+<div class="mh-sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="mh-internal-layout">
+    <aside class="mh-sidebar" id="mhSidebar" aria-label="منوی کناری">
+        <a href="/" class="mh-sidebar-brand">
+            {% include 'mh/includes/mh_brand_logo.html' with size=36 eager=True css_class='mh-sidebar-brand__mark' %}
+            <span>مکانیک همراه</span>
+        </a>
+
+        <nav class="mh-sidebar-nav" id="mhSidebarNav">
+            {% block sidebar_nav %}
+            <div class="nav-label">منو</div>
+            {% endblock %}
+        </nav>
+
+        <div class="mh-sidebar-footer">
+            <a href="{% url 'accounts:profile' %}" class="mh-sidebar-user">
+                <div class="mh-sidebar-avatar" aria-hidden="true">
+                    {{ request.user.first_name|slice:":1"|default:"?" }}
+                </div>
+                <div class="mh-sidebar-user-info">
+                    <strong>{{ request.user.first_name|default:request.user.phone }}</strong>
+                    <small>{{ request.user.phone }}</small>
+                </div>
+                <span class="mh-sidebar-user-chevron" aria-hidden="true"><i class="fas fa-chevron-left"></i></span>
+            </a>
+            {% include 'mh/includes/logout_form.html' with btn_class='mh-logout-btn--sidebar' label='خروج' %}
+        </div>
+    </aside>
+
+    <div class="mh-main">
+        <header class="mh-topbar">
+            <div class="mh-topbar-start">
+                <button class="mh-sidebar-toggle" id="sidebarToggle" type="button" aria-label="باز کردن منو">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="mh-topbar-titles">
+                    {% block breadcrumb %}
+                    {% include 'mh/includes/breadcrumb.html' %}
+                    {% endblock %}
+                </div>
+            </div>
+            <div class="mh-topbar-actions">
+                {% block topbar_actions %}{% endblock %}
+                <a href="{{ mh_app_home_url }}" class="mh-topbar-btn" title="صفحه اصلی"><i class="fas fa-house"></i></a>
+            </div>
+        </header>
+
+        <main class="mh-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+{% if request.user.is_authenticated %}
+{% include 'mh/includes/mobile_bottom_menu.html' %}
+{% endif %}
+
+<script src="{% static 'intro/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'plugins/jalalidatepicker/jalalidatepicker.js' %}"></script>
+<script>
+    (function () {
+        function initMhJalaliDatepicker() {
+            if (typeof jalaliDatepicker === 'undefined') return;
+            jalaliDatepicker.startWatch({
+                changeMonthRotateYear: true,
+                zIndex: 2500,
+                separatorChar: '/',
+            });
+        }
+        window.initMhJalaliDatepicker = initMhJalaliDatepicker;
+        initMhJalaliDatepicker();
+    })();
+</script>
+<script>
+    (function () {
+        const sidebar = document.getElementById('mhSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggle = document.getElementById('sidebarToggle');
+
+        function closeSidebar() {
+            sidebar?.classList.remove('open');
+            overlay?.classList.remove('open');
+        }
+
+        if (toggle) {
+            toggle.addEventListener('click', () => {
+                sidebar?.classList.toggle('open');
+                overlay?.classList.toggle('open');
+            });
+        }
+        overlay?.addEventListener('click', closeSidebar);
+
+        sidebar?.querySelectorAll('.mh-sidebar-nav a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 992) closeSidebar();
+            });
+        });
+
+        document.querySelectorAll('.mh-internal select.mh-form-control').forEach(sel => {
+            if (sel.closest('.mh-select')) return;
+            const wrap = document.createElement('div');
+            wrap.className = 'mh-select';
+            sel.parentNode.insertBefore(wrap, sel);
+            wrap.appendChild(sel);
+            const chev = document.createElement('span');
+            chev.className = 'mh-select__chevron';
+            chev.setAttribute('aria-hidden', 'true');
+            chev.innerHTML = '<i class="fas fa-chevron-down"></i>';
+            wrap.appendChild(chev);
+        });
+    })();
+</script>
+{% include 'mh/includes/mh_notifications.html' %}
+{% include 'mh/includes/confirm_dialog.html' %}
+{% block javascripts %}{% endblock %}
+<script src="{% static 'js/mh-scroll-nav.js' %}"></script>
+<script src="{% static 'js/mh-plate-input.js' %}"></script>
+<script src="{% static 'js/mh-select.js' %}"></script>
+</body>
+</html>

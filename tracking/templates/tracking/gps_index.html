@@ -1,0 +1,130 @@
+{% extends 'mh/layouts/internal_base.html' %}
+{% load humanize %}
+
+{% block sidebar_nav %}
+{% if request.user.is_verified_workshop_owner %}
+{% include 'mh/includes/workshop_sidebar_nav.html' %}
+{% else %}
+{% include 'mh/includes/tools_sidebar_nav.html' %}
+{% endif %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'tools:index' as tools_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=tools_section_url section_label='ابزارها' section_icon='fas fa-toolbox' %}
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'tools:gps-order' %}" class="mh-btn mh-btn-primary">
+    <i class="fas fa-cart-shopping"></i> سفارش ردیاب
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="mh-tool-page-head mh-tool-page-head--indigo">
+    <div class="mh-tool-page-head__icon" aria-hidden="true">
+        <i class="fas fa-location-dot"></i>
+    </div>
+    <div>
+        <h2>ردیاب GPS مکانیک همراه</h2>
+        <p>ردیاب را از ما بخرید؛ بعد از نصب، موقعیت و کیلومتر خودرو در پنل شما نمایش داده می‌شود.</p>
+    </div>
+</div>
+
+{% for product in products %}
+<div class="mh-gps-product-card mb-3">
+    <div class="mh-gps-product-card__body">
+        <div class="row g-3 align-items-center">
+            <div class="col-lg-7">
+                <h3>{{ product.name }}</h3>
+                <p class="mh-gps-product-card__desc">{{ product.description }}</p>
+                {% if product.feature_list %}
+                <ul class="mh-gps-feature-list">
+                    {% for feature in product.feature_list %}
+                    <li><i class="fas fa-check"></i> {{ feature }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            <div class="col-lg-5">
+                <div class="mh-gps-price-box">
+                    <div class="mh-gps-price-box__price">{{ product.price|intcomma:False }} <small>تومان</small></div>
+                    {% if product.monthly_fee %}
+                    <div class="mh-gps-price-box__fee">+ {{ product.monthly_fee|intcomma:False }} تومان / ماه اشتراک داده</div>
+                    {% endif %}
+                    <a href="{% url 'tools:gps-order' %}" class="mh-btn mh-btn-primary w-100 mt-2">
+                        <i class="fas fa-cart-plus"></i> ثبت درخواست خرید
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="mh-card mh-card--elevated">
+            <div class="mh-card-header"><h2>سفارش‌های من</h2></div>
+            <div class="mh-card-body p-0">
+                {% if orders %}
+                <div class="mh-data-table-wrap">
+                    <table class="mh-data-table">
+                        <thead>
+                            <tr><th>#</th><th>وضعیت</th><th>مبلغ</th><th>تاریخ</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td>{{ order.pk }}</td>
+                                <td><span class="mh-badge mh-badge--{% if order.status == 'installed' %}paid{% elif order.status == 'cancelled' %}pending{% else %}pending{% endif %}">{{ order.get_status_display }}</span></td>
+                                <td>{{ order.total_price|intcomma:False }} تومان</td>
+                                <td>{{ order.created_at|date:'Y/m/d' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="mh-form-hint p-3 mb-0">هنوز سفارشی ثبت نکرده‌اید.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="mh-card mh-card--elevated">
+            <div class="mh-card-header"><h2>دستگاه‌های فعال</h2></div>
+            <div class="mh-card-body">
+                {% if devices %}
+                {% for device in devices %}
+                <div class="mh-gps-device-row">
+                    <div>
+                        <strong dir="ltr">{{ device.imei }}</strong>
+                        <small>{{ device.vehicle_label }}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="mh-badge mh-badge--{% if device.status == 'active' %}paid{% else %}pending{% endif %}">{{ device.get_status_display }}</span>
+                        {% if device.last_seen_at %}
+                        <small class="d-block mt-1">آخرین داده: {{ device.last_seen_at|date:'Y/m/d H:i' }}</small>
+                        {% if device.last_odometer_km %}
+                        <small>{{ device.last_odometer_km|intcomma:False }} km</small>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="mh-form-hint mb-0">پس از نصب ردیاب، داده موقعیت و کیلومتر اینجا نمایش داده می‌شود.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mh-card mt-3">
+    <div class="mh-card-body" style="font-size:0.85rem;line-height:1.8;color:var(--mh-text);">
+        <i class="fas fa-circle-info" style="color:var(--mh-primary);"></i>
+        پس از تأیید سفارش، دستگاه برای شما فعال می‌شود و داده‌ها از طریق API امن به پلتفرم مکانیک همراه ارسال می‌گردد.
+    </div>
+</div>
+{% endblock %}

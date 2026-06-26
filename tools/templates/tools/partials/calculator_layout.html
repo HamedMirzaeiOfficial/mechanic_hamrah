@@ -1,0 +1,75 @@
+{% extends 'mh/layouts/internal_base.html' %}
+
+{% block sidebar_nav %}
+{% if request.user.is_verified_workshop_owner %}
+{% include 'mh/includes/workshop_sidebar_nav.html' %}
+{% else %}
+{% include 'mh/includes/tools_sidebar_nav.html' %}
+{% endif %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'tools:index' as tools_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=tools_section_url section_label='ابزارها' section_icon='fas fa-toolbox' %}
+{% endblock %}
+
+{% block content %}
+{% block calculator_head %}
+<div class="mh-tool-page-head {% block calculator_head_class %}mh-tool-page-head--blue{% endblock %}">
+    <div class="mh-tool-page-head__icon" aria-hidden="true">
+        <i class="fas {% block calculator_icon %}fa-calculator{% endblock %}"></i>
+    </div>
+    <div>
+        <h2>{% block calculator_title %}{{ page_title }}{% endblock %}</h2>
+        <p>{% block calculator_subtitle %}مقادیر را وارد کنید و نتیجه را ببینید.{% endblock %}</p>
+    </div>
+</div>
+{% endblock %}
+
+<div class="mh-calculator-layout">
+<div class="row g-3">
+    <div class="col-lg-5 order-lg-1 order-2">
+        <div class="mh-card mh-card--elevated mh-card--form">
+            <div class="mh-card-header">
+                <h2><i class="fas fa-sliders" style="color:var(--mh-primary);margin-left:0.5rem;"></i> ورودی‌ها</h2>
+            </div>
+            <div class="mh-card-body">
+                <form method="post" class="mh-form" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                    {% include 'mh/includes/form_field.html' with field=field %}
+                    {% endfor %}
+                    <div class="mh-form-submit-wrap">
+                        <button type="submit" class="mh-btn mh-btn-primary w-100">
+                            <i class="fas fa-calculator"></i> محاسبه
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7 order-lg-2 order-1">
+        <div class="mh-card mh-card--elevated mh-card--result mh-card--accent">
+            <div class="mh-card-header">
+                <h2><i class="fas fa-chart-line" style="color:#059669;margin-left:0.5rem;"></i> نتیجه</h2>
+            </div>
+            <div class="mh-card-body">
+                {% block calculator_result %}
+                {% if result %}
+                <div class="mh-result-animate">
+                    {% block result_content %}{% endblock %}
+                </div>
+                {% else %}
+                <div class="mh-result-placeholder">
+                    <i class="fas fa-car-side"></i>
+                    <p>اطلاعات را وارد کنید و دکمه <strong>محاسبه</strong> را بزنید.</p>
+                </div>
+                {% endif %}
+                {% endblock %}
+            </div>
+        </div>
+        {% block calculator_note %}{% endblock %}
+    </div>
+</div>
+</div>
+{% endblock %}

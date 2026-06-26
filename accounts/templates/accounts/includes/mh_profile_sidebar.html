@@ -1,0 +1,15 @@
+{% if is_workshop_owner %}
+{% include 'mh/includes/workshop_sidebar_nav.html' %}
+{% elif is_customer %}
+{% include 'mh/includes/tools_sidebar_nav.html' %}
+{% else %}
+<div class="nav-label">حساب کاربری</div>
+<a href="{% url 'main:dashboard' %}">
+    <span class="mh-nav-icon"><i class="fas fa-th-large"></i></span>
+    <span class="mh-nav-text">میز کار</span>
+</a>
+<a href="{% url 'accounts:profile' %}" class="{% if mh_panel_nav == 'profile' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-user"></i></span>
+    <span class="mh-nav-text">پروفایل من</span>
+</a>
+{% endif %}

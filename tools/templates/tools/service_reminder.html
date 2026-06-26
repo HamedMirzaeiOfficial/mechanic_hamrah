@@ -1,0 +1,128 @@
+{% extends 'mh/layouts/internal_base.html' %}
+
+{% block sidebar_nav %}
+{% include 'mh/includes/tools_sidebar_nav.html' %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'tools:index' as tools_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=tools_section_url section_label='ابزارها' section_icon='fas fa-toolbox' %}
+{% endblock %}
+
+{% block content %}
+<div class="mh-tool-page-head mh-tool-page-head--rose">
+    <div class="mh-tool-page-head__icon" aria-hidden="true">
+        <i class="fas fa-bell"></i>
+    </div>
+    <div>
+        <h2>یادآور سرویس</h2>
+        <p>یادآورهای شخصی خودرو را ثبت و پیگیری کنید.</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="mh-card mh-card--elevated mh-card--form">
+            <div class="mh-card-header"><h2><i class="fas fa-plus-circle" style="color:var(--mh-primary);margin-left:0.5rem;"></i> یادآور جدید</h2></div>
+            <div class="mh-card-body">
+                <form id="reminderForm" class="mh-form">
+                    <div class="mh-form-group">
+                        <label for="remTitle">عنوان</label>
+                        <input type="text" id="remTitle" class="mh-form-control" placeholder="مثلاً تعویض روغن" required>
+                    </div>
+                    <div class="mh-form-group">
+                        <label for="remKm">کیلومتر هدف</label>
+                        <input type="number" id="remKm" class="mh-form-control" min="0" placeholder="مثلاً ۹۰۰۰۰">
+                    </div>
+                    <div class="mh-form-group">
+                        <label for="remDate">تاریخ هدف</label>
+                        {% include 'mh/includes/jalali_date_input.html' with input_id='remDate' placeholder='انتخاب تاریخ شمسی' %}
+                    </div>
+                    <div class="mh-form-group">
+                        <label for="remNote">یادداشت</label>
+                        <textarea id="remNote" class="mh-form-control" rows="2" placeholder="اختیاری"></textarea>
+                    </div>
+                    <button type="submit" class="mh-btn mh-btn-primary w-100">
+                        <i class="fas fa-plus"></i> افزودن یادآور
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="mh-card mh-card--elevated">
+            <div class="mh-card-header"><h2><i class="fas fa-list" style="color:var(--mh-primary);margin-left:0.5rem;"></i> یادآورهای من</h2></div>
+            <div class="mh-card-body">
+                <div id="reminderList" class="mh-reminder-list"></div>
+                <div id="reminderEmpty" class="mh-empty-state mh-empty-state--soft" style="padding:2rem 1rem;">
+                    <i class="fas fa-bell"></i>
+                    <h3>یادآوری ثبت نشده</h3>
+                    <p>اولین یادآور سرویس خودرو را اضافه کنید.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+(function () {
+    const key = 'mh_reminders_{{ request.user.id }}';
+    const form = document.getElementById('reminderForm');
+    const list = document.getElementById('reminderList');
+    const empty = document.getElementById('reminderEmpty');
+    let items = [];
+    try { items = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+
+    const formatNum = n => {
+        const num = Number(n);
+        if (!Number.isFinite(num)) return String(n);
+        const negative = num < 0;
+        const digits = String(Math.trunc(Math.abs(num)));
+        return (negative ? '-' : '') + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    };
+
+    function save() { localStorage.setItem(key, JSON.stringify(items)); }
+
+    function render() {
+        list.innerHTML = '';
+        empty.style.display = items.length ? 'none' : 'block';
+        items.forEach((item, idx) => {
+            const el = document.createElement('div');
+            el.className = 'mh-reminder-item';
+            el.innerHTML = `
+                <div class="mh-reminder-item__body">
+                    <strong>${item.title}</strong>
+                    <small>${item.km ? 'کیلومتر: ' + formatNum(item.km) : ''}${item.km && item.date ? ' · ' : ''}${item.date ? 'تاریخ: ' + item.date : ''}</small>
+                    ${item.note ? '<p>' + item.note + '</p>' : ''}
+                </div>
+                <button type="button" class="mh-reminder-delete" data-idx="${idx}" title="حذف"><i class="fas fa-trash"></i></button>`;
+            list.appendChild(el);
+        });
+        list.querySelectorAll('.mh-reminder-delete').forEach(btn => {
+            btn.addEventListener('click', () => {
+                items.splice(+btn.dataset.idx, 1);
+                save();
+                render();
+            });
+        });
+    }
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        items.unshift({
+            title: document.getElementById('remTitle').value.trim(),
+            km: document.getElementById('remKm').value ? +document.getElementById('remKm').value : null,
+            date: document.getElementById('remDate').value,
+            note: document.getElementById('remNote').value.trim(),
+        });
+        save();
+        form.reset();
+        document.getElementById('remDate').value = '';
+        render();
+    });
+    render();
+})();
+</script>
+{% endblock %}

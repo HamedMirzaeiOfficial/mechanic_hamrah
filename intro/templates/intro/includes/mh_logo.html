@@ -1,0 +1,6 @@
+{% load static %}
+
+<a class="navbar-brand mh-brand{% if variant %} mh-brand--{{ variant }}{% endif %}" href="/" aria-label="مکانیک همراه — صفحه اصلی">
+    {% include 'mh/includes/mh_brand_logo.html' with size=40 eager=True %}
+    <span class="mh-brand-text">مکانیک همراه</span>
+</a>

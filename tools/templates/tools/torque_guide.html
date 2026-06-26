@@ -1,0 +1,23 @@
+{% extends 'tools/partials/reference_layout.html' %}
+
+{% block ref_icon %}fa-screwdriver-wrench{% endblock %}
+{% block ref_subtitle %}مقادیر تقریبی — همیشه دفترچه سازنده را ملاک قرار دهید.{% endblock %}
+
+{% block ref_content %}
+<div class="mh-ref-table-wrap">
+    <table class="mh-ref-table">
+        <thead>
+            <tr><th>قطعه</th><th>گشتاور</th><th>واحد</th></tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.part }}</td>
+                <td dir="ltr">{{ item.torque }}</td>
+                <td>{{ item.unit }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

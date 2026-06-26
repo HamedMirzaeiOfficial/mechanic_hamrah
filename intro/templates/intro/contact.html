@@ -1,138 +1,120 @@
-{% extends 'intro/layouts/base.html' %}
+{% extends 'intro/layouts/landing_base.html' %}
 {% load static %}
 
-{% block title %}
-اس دو - SDO | سامانه مدیریتی یکپارچه
-{% endblock title %}
-
-{% block stylesheets %}{% endblock stylesheets %}
+{% block title %}تماس با ما — مکانیک همراه{% endblock %}
 
 {% block content %}
 
+{% include 'intro/includes/mh_page_hero.html' with page_title='تماس با ما' page_tag='پشتیبانی' page_desc='سوال، پیشنهاد یا درخواست همکاری دارید؟ تیم ما پاسخگوی شماست' %}
 
+<section class="mh-section">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-7">
+                <div class="mh-contact-form-card wow animate__animated animate__fadeInUp">
+                    <div class="mh-contact-form-header">
+                        <h2>ارسال پیام</h2>
+                        <p>فرم زیر را پر کنید. معمولاً ظرف ۲۴ ساعت پاسخ می‌دهیم.</p>
+                    </div>
 
-<main class="main">
+                    {% if messages %}
+                    {% for message in messages %}
+                    <div class="mh-alert mh-alert-{{ message.tags|default:'success' }}" role="alert">
+                        <i class="fas fa-circle-check"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
 
-    <div class="site-breadcrumb">
-        <div class="container">
-            <h1 class="breadcrumb-title">
-                تماس با ما
-            </h1>
-            <ul class="breadcrumb-menu">
-                <li><a href="/">صفحه اصلی</a></li>
-                
-                <i class="ti-control-backward"></i>
-                <li class="active">
-                    تماس با ما
-                </li>
-            </ul>
-        </div>
-        <div class="hero-shape">
-            <img src="{% static "intro/img/shape/03.svg" %}" alt>
-        </div>
-        <div class="hero-right-circles"></div>
-    </div>
+                    {% if form.errors %}
+                    <div class="mh-alert mh-alert-error" role="alert">
+                        <i class="fas fa-circle-exclamation"></i>
+                        <span>لطفاً خطاهای فرم را بررسی کنید.</span>
+                    </div>
+                    {% endif %}
 
-    <div class="contact-area py-120">
-        <div class="container">
-            <div class="contact-wrapper">
-                <div class="row">
-                    <div class="col-lg-8 align-self-center">
-                        {% if messages %}
-                                <div class="col-md-12 mt-3">
-                                {% for message in messages %}
-                                    <div class="alert alert-{{ message.tags }}">
-                                        {{ message }}
-                                    </div>
-                                {% endfor %}
-                                </div>
-                                {% endif %}
-                        <div class="contact-form">
-                            <div class="contact-form-header">
-                                <h2>
-                                    تماس با ما
-                                </h2>
-                                <p>
-                                    اگر درباره هر یک از محصولات اس دو سوال دارید، همین حالا با ما تماس بگیرید
-                                </p>
+                    <form method="post" class="mh-contact-form">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="mh-form-label" for="id_full_name">نام و نام خانوادگی</label>
+                                <input type="text" class="mh-form-control" id="id_full_name" name="full_name"
+                                    placeholder="مثال: علی محمدی" required
+                                    value="{{ form.full_name.value|default:'' }}">
                             </div>
-                                <form method="POST" action="." id="contact-form">
-                                {% csrf_token %}
-                                {{ form.errors }}
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="text" class="form-control" name="full_name" placeholder="نام شما / کمپانی" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="email" class="form-control" name="email" placeholder="ایمیل شما / کمپانی" required>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="form-group">
-                                    <textarea required name="message" cols="30" rows="5" class="form-control" placeholder="پیام خود را بنویسید. درصورت نیاز به ارتباط سریع، شماره تماس خود را در انتهای پیام اضافه کنید."></textarea>
-                                </div>
-                                <button type="submit" class="theme-btn">ارسال
-                                    پیام <i class="far fa-paper-plane"></i></button>
-                            </form>
+                            <div class="col-md-6">
+                                <label class="mh-form-label" for="id_email">ایمیل</label>
+                                <input type="email" class="mh-form-control" id="id_email" name="email"
+                                    placeholder="example@email.com" required dir="ltr"
+                                    value="{{ form.email.value|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <label class="mh-form-label" for="id_message">پیام شما</label>
+                            <textarea class="mh-form-control" id="id_message" name="message" rows="5" required
+                                placeholder="موضوع پیام، شماره تماس (در صورت نیاز) و جزئیات درخواست خود را بنویسید...">{{ form.message.value|default:'' }}</textarea>
+                        </div>
+                        <button type="submit" class="mh-btn mh-btn-primary mh-btn-block mt-4">
+                            <i class="fas fa-paper-plane"></i>
+                            ارسال پیام
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="mh-contact-info-stack">
+                    <div class="mh-contact-info-card wow animate__animated animate__fadeInUp">
+                        <div class="mh-contact-info-icon"><i class="fas fa-envelope"></i></div>
+                        <div>
+                            <h3>ایمیل</h3>
+                            <p dir="ltr">info@mechanichamrah.ir</p>
                         </div>
                     </div>
-                    <div class="col-lg-4">
-                        <div class="contact-content">
-                            <div class="contact-info">
-                                <div class="contact-info-icon">
-                                    <i class="fas fa-map-marker-alt"></i>
-                                </div>
-                                <div class="contact-info-content">
-                                    <h5>آدرس</h5>
-                                    <p>
-                                        تهران، شهرزیبا، انتهای احمد کاشانی، خ پردیس، ساختمان پردیس 1، واحد 6
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="contact-info">
-                                <div class="contact-info-icon">
-                                    <i class="fas fa-phone"></i>
-                                </div>
-                                <div class="contact-info-content">
-                                    <h5>تلفن</h5>
-                                    <p>60 36 44 40 021</p>
-                                </div>
-                            </div>
-                            <div class="contact-info">
-                                <div class="contact-info-icon">
-                                    <i class="fas fa-envelope"></i>
-                                </div>
-                                <div class="contact-info-content">
-                                    <h5>پست الکترونیک</h5>
-                                    <p><a href="" class="__cf_email__">info@sdo.ir</a></p>
-                                </div>
-                            </div>
-                            <div class="contact-info">
-                                <div class="contact-info-icon">
-                                    <i class="fas fa-clock"></i>
-                                </div>
-                                <div class="contact-info-content">
-                                    <h5>ساعت کاری</h5>
-                                    <p>هر روز بغیر از روز های تعطیل از 9 الی 18</p>
-                                </div>
-                            </div>
+                    <div class="mh-contact-info-card wow animate__animated animate__fadeInUp" data-wow-delay="0.1s">
+                        <div class="mh-contact-info-icon"><i class="fas fa-headset"></i></div>
+                        <div>
+                            <h3>پشتیبانی</h3>
+                            <p>پاسخگویی آنلاین در ساعات اداری</p>
+                        </div>
+                    </div>
+                    <div class="mh-contact-info-card wow animate__animated animate__fadeInUp" data-wow-delay="0.2s">
+                        <div class="mh-contact-info-icon"><i class="fas fa-clock"></i></div>
+                        <div>
+                            <h3>ساعات کاری</h3>
+                            <p>شنبه تا پنج‌شنبه — ۹ تا ۱۸</p>
+                        </div>
+                    </div>
+                    <div class="mh-contact-info-card wow animate__animated animate__fadeInUp" data-wow-delay="0.3s">
+                        <div class="mh-contact-info-icon"><i class="fas fa-location-dot"></i></div>
+                        <div>
+                            <h3>دفتر مرکزی</h3>
+                            <p>تهران — پشتیبانی از سراسر کشور</p>
+                        </div>
+                    </div>
+
+                    <div class="mh-contact-quick-links wow animate__animated animate__fadeInUp" data-wow-delay="0.4s">
+                        <h3>دسترسی سریع</h3>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{% url 'mh_auth:workshop-register' %}" class="mh-btn mh-btn-outline mh-btn-sm">
+                                <i class="fas fa-store"></i> ثبت‌نام کسب‌وکار
+                            </a>
+                            <a href="{% url 'mh_auth:customer-register' %}" class="mh-btn mh-btn-outline mh-btn-sm">
+                                <i class="fas fa-user"></i> ثبت‌نام مشتری
+                            </a>
+                            <a href="/blog/" class="mh-btn mh-btn-outline mh-btn-sm">
+                                <i class="fas fa-newspaper"></i> مقالات
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+</section>
 
-</main>
-
-
-
-{% endblock content %}
+{% endblock %}
 
 {% block javascripts %}
-
-{% endblock javascripts %}
+<script>new WOW().init();</script>
+{% endblock %}

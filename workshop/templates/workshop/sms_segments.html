@@ -1,0 +1,80 @@
+{% extends 'workshop/base_workshop.html' %}
+
+{% block workshop_actions %}
+<a href="{% url 'workshop:sms' %}" class="mh-btn mh-btn-ghost">
+    <i class="fas fa-arrow-right"></i> بازگشت
+</a>
+{% endblock %}
+
+{% block page_subtitle %}
+<p class="mh-page-subtitle">مشتریان را در دسته‌هایی مثل VIP، تعویض روغن یا بدهکار گروه‌بندی کنید و پیامک هدفمند بفرستید.</p>
+{% endblock %}
+
+{% block workshop_content %}
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="mh-card mh-card--form">
+            <div class="mh-card-header"><h2>دسته جدید</h2></div>
+            <div class="mh-card-body">
+                <form method="post" class="mh-form" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                    {% include 'mh/includes/form_field.html' with field=field %}
+                    {% endfor %}
+                    <button type="submit" class="mh-btn mh-btn-primary">
+                        <i class="fas fa-plus"></i> افزودن دسته
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="mh-card">
+            <div class="mh-card-header"><h2>دسته‌های شما</h2></div>
+            <div class="mh-card-body p-0">
+                {% if segments %}
+                <div class="mh-data-table-wrap">
+                    <table class="mh-data-table">
+                        <thead>
+                            <tr>
+                                <th>دسته</th>
+                                <th>مشتریان فعال</th>
+                                <th>توضیح</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for segment in segments %}
+                            <tr>
+                                <td>
+                                    <span class="mh-segment-dot" style="background:{{ segment.color }}"></span>
+                                    {{ segment.name }}
+                                </td>
+                                <td>{{ segment.customer_count }}</td>
+                                <td>{{ segment.description|default:"—" }}</td>
+                                <td>
+                                    <form method="post" action="{% url 'workshop:sms-segment-delete' segment.pk %}" onsubmit="return confirm('حذف شود؟');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="mh-btn mh-btn-ghost mh-btn-sm text-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="mh-empty-state" style="padding:2rem;">
+                    <p>هنوز دسته‌ای ساخته نشده. مثلاً «مشتریان روغن» یا «VIP».</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <p class="mh-form-hint mt-2">
+            هنگام <a href="{% url 'workshop:customer-add' %}">ثبت مشتری</a> می‌توانید او را در این دسته‌ها قرار دهید.
+        </p>
+    </div>
+</div>
+{% endblock %}

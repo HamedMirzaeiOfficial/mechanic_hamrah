@@ -1,11 +1,10 @@
 from django.db import models
 from django.urls import reverse
-from work.models import TimeGeneral
+from config.base_models import TimeGeneral
 from jalali_date import datetime2jalali, date2jalali
 from colorfield.fields import ColorField
 from simple_history.models import HistoricalRecords
 from datetime import *
-from work.utils import get_shamsi_date
 from django.utils.text import slugify
 from django.core.validators import MaxLengthValidator
 from . managers import PublishedManager
@@ -94,8 +93,23 @@ class Tag(TimeGeneral):
     
 
 class Article(SEO, TimeGeneral):
+    AUDIENCE_CUSTOMER = 'customer'
+    AUDIENCE_WORKSHOP = 'workshop'
+    AUDIENCE_ALL = 'all'
+    AUDIENCE_CHOICES = [
+        (AUDIENCE_CUSTOMER, 'مشتری'),
+        (AUDIENCE_WORKSHOP, 'مکانیک / کارگاه'),
+        (AUDIENCE_ALL, 'همه'),
+    ]
+
     publish = models.BooleanField(default=True, verbose_name="در سایت منتشر شود", \
         help_text="غیرفعال بودن این فیلد به معنی پیش نویس بودن مقاله و عدم انتشار آن در سایت می‌باشد.")
+    audience = models.CharField(
+        max_length=20,
+        choices=AUDIENCE_CHOICES,
+        default=AUDIENCE_ALL,
+        verbose_name='مخاطب',
+    )
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='articles')
     thumbnail = models.ImageField(null=True, upload_to='blogs/images/', \
         verbose_name="تصویر شاخص", help_text="ابعاد عکس مربعی و حجم آن کمتر از 1 مگابایت باشد.")

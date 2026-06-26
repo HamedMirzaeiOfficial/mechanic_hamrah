@@ -1,0 +1,97 @@
+{% extends 'workshop/base_workshop.html' %}
+{% load humanize %}
+
+{% block workshop_actions %}
+<a href="{% url 'workshop:customer-add' %}" class="mh-btn mh-btn-primary">
+    <i class="fas fa-user-plus"></i> مشتری جدید
+</a>
+{% endblock %}
+
+{% block workshop_content %}
+<div class="mh-page-head">
+    <div class="mh-page-head__main">
+        <div class="mh-page-head__icon mh-page-head__icon--green" aria-hidden="true">
+            <i class="fas fa-users"></i>
+        </div>
+        <div>
+            <h2>لیست مشتریان</h2>
+            <p>مدیریت اطلاعات تماس و خودروهای ثبت‌شده برای هر مشتری.</p>
+        </div>
+    </div>
+    {% if customers %}
+    <div class="mh-page-head__stats">
+        <div class="mh-page-head__stat">
+            <strong>{{ customers_count|intcomma:False }}</strong>
+            <span>کل مشتریان</span>
+        </div>
+        <div class="mh-page-head__stat">
+            <strong>{{ customers_active_count|intcomma:False }}</strong>
+            <span>فعال</span>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="mh-filter-panel">
+    <div class="mh-filter-panel__head">
+        <h3><i class="fas fa-filter"></i> فیلتر و جستجو</h3>
+    </div>
+    <form method="get" class="mh-filter-bar">
+        <div class="mh-input-icon mh-filter-bar__search">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ filter_q }}" class="mh-form-control" placeholder="جستجو نام یا تلفن...">
+        </div>
+        <div class="mh-select mh-filter-bar__select">
+            <select name="status" class="mh-form-control" onchange="this.form.submit()">
+                <option value="" {% if not filter_status %}selected{% endif %}>همه مشتریان</option>
+                <option value="active" {% if filter_status == 'active' %}selected{% endif %}>فعال</option>
+                <option value="inactive" {% if filter_status == 'inactive' %}selected{% endif %}>غیرفعال</option>
+            </select>
+            <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+        </div>
+        <button type="submit" class="mh-btn mh-btn-primary mh-btn--sm">اعمال</button>
+    </form>
+</div>
+
+{% if customers %}
+<div class="mh-customer-grid">
+    {% for customer in customers %}
+    <article class="mh-customer-card">
+        <div class="mh-customer-card__top">
+            <div class="mh-customer-card__avatar{% if not forloop.counter0|divisibleby:2 %} mh-customer-card__avatar--alt{% endif %}">
+                {{ customer.full_name|slice:":1" }}
+            </div>
+            <div class="mh-customer-card__info">
+                <strong>{{ customer.full_name }}</strong>
+                <span>{{ customer.phone }}</span>
+            </div>
+            {% if customer.is_active %}
+            <span class="mh-badge mh-badge--paid">فعال</span>
+            {% else %}
+            <span class="mh-badge mh-badge--pending">غیرفعال</span>
+            {% endif %}
+        </div>
+        <div class="mh-customer-card__meta">
+            <span class="mh-customer-card__vehicles">
+                <i class="fas fa-car"></i>
+                {{ customer.vehicles.count|intcomma:False }} خودرو
+            </span>
+            <a href="{% url 'workshop:customer-vehicle-add' customer.pk %}" class="mh-btn mh-btn-ghost mh-btn--sm">
+                <i class="fas fa-plus"></i> خودرو
+            </a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="mh-card">
+    <div class="mh-card-body">
+        <div class="mh-empty-state mh-empty-state--soft">
+            <i class="fas fa-users"></i>
+            <h3>مشتریی ثبت نشده</h3>
+            <p>اولین مشتری را با دکمه «مشتری جدید» اضافه کنید.</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

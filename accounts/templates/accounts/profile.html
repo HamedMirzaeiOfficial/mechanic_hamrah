@@ -1,152 +1,181 @@
-{% extends "layouts/base.html" %}
-{% load static %}
-{% load crispy_forms_tags %}
-{% load widget_tweaks %}
-{% load jalali_tags %}
+{% extends 'mh/layouts/internal_base.html' %}
 
-{% block title %}مشخصات فردی{% endblock %}
-
+{% block sidebar_nav %}
+{% include 'accounts/includes/mh_profile_sidebar.html' %}
+{% endblock %}
 
 {% block breadcrumb %}
-<ul class="breadcrumb">
-	<li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
-	<li class="breadcrumb-item"><a href="">مشخصات فردی</a></li>
-</ul>
-{% endblock breadcrumb %}
-
+{% if is_workshop_owner %}
+{% url 'workshop:dashboard' as profile_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=profile_section_url section_label='کارگاه' section_icon='fas fa-store' %}
+{% elif is_customer %}
+{% url 'tools:index' as profile_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=profile_section_url section_label='ابزارها' section_icon='fas fa-toolbox' %}
+{% else %}
+{% include 'mh/includes/breadcrumb.html' %}
+{% endif %}
+{% endblock %}
 
 {% block content %}
-<!-- [ list name ] end -->
-<div class="main-body">
-	<div class="page-wrapper">
-		<!-- [ Main Content ] start -->
-		<div class="row">
-			<!-- [ configuration table ] start -->
-			<div class="col-sm-12">
-				<div class="card">
-					<div class="card-block">
-						<div class="row px-3">
-							{% if form.errors %}
-								{% for field in form %}
-									{% for error in field.errors %}
-										<div class="alert alert-danger">
-											<strong>{{ field.label }}:&nbsp;</strong><span>{{ error|escape }}</strong>
-										</div>
-									{% endfor %}
-								{% endfor %}
-								{% for error in form.non_field_errors %}
-									<div class="alert alert-danger">
-										<strong>{{ error|escape }}</strong>
-									</div>
-								{% endfor %}
-							{% endif %}
-							<div class="col-md-12">
-								<form action="." method="POST" enctype="multipart/form-data">
-									{% csrf_token %}
-									<div class="row">
-										<div class="col-lg-12 col-md-12 col-12 form-group mb-4">
-											{% if request.user.avatar %}
-												<img src="{{ user.avatar.url }}" class="rounded-circle shadow-sm d-flex mx-auto" width="200px" height="200px" alt="" loading="lazy">
-											{% endif %}
-										</div>
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="mh-card mh-card--elevated mh-profile-summary">
+            <div class="mh-card-body text-center">
+                <div class="mh-profile-avatar-wrap">
+                    {% if request.user.avatar %}
+                    <img src="{{ request.user.avatar.url }}" alt="" class="mh-profile-avatar" loading="lazy">
+                    {% else %}
+                    <div class="mh-profile-avatar mh-profile-avatar--placeholder" aria-hidden="true">
+                        {{ request.user.first_name|slice:":1"|default:"?" }}
+                    </div>
+                    {% endif %}
+                </div>
+                <h2 class="mh-profile-name">{{ request.user.get_full_name|default:request.user.phone }}</h2>
+                <p class="mh-profile-username" dir="ltr">@{{ request.user.username }}</p>
 
-										<div class="col-lg-2 col-md-4 col-12 form-group mb-4">
-											{{ form.username|as_crispy_field }}
-										</div>
+                <div class="mh-profile-badges">
+                    {% if is_workshop_owner %}
+                    <span class="mh-badge mh-badge--paid"><i class="fas fa-store"></i> صاحب کارگاه</span>
+                    {% endif %}
+                    {% if is_customer %}
+                    <span class="mh-badge mh-badge--paid"><i class="fas fa-car"></i> مشتری</span>
+                    {% endif %}
+                    {% if request.user.valid_phone %}
+                    <span class="mh-badge mh-badge--paid">موبایل تأیید‌شده</span>
+                    {% else %}
+                    <span class="mh-badge mh-badge--pending">موبایل تأیید نشده</span>
+                    {% endif %}
+                </div>
 
-										<div class="col-lg-2 col-md-4 col-12 form-group mb-4">
-											{{ form.first_name|as_crispy_field }}
-										</div>
+                {% if workshop %}
+                <p class="mh-profile-workshop"><i class="fas fa-wrench"></i> {{ workshop.name }}</p>
+                {% endif %}
 
-										<div class="col-lg-2 col-md-4 col-12 form-group mb-4">
-											{{ form.last_name|as_crispy_field }}
-										</div>
+                <ul class="mh-profile-meta">
+                    <li><i class="fas fa-calendar"></i> عضویت: {{ request.user.get_date_joined }}</li>
+                    {% if national_id %}
+                    <li><i class="fas fa-id-card"></i> کد ملی: <span dir="ltr">{{ national_id }}</span></li>
+                    {% endif %}
+                </ul>
 
-                                        <div class="col-lg-2 col-md-4 col-12 form-group mb-4">
-											<label for="id_last_name" class="">
-												جنسیت
-											</label>
-											{% render_field form.gender class='form-control js-example-basic-single' %}
-										</div>
+                <div class="mh-profile-quick-links">
+                    <a href="{% url 'accounts:password-change' %}" class="mh-btn mh-btn-ghost w-100">
+                        <i class="fas fa-key"></i> تغییر کلمه عبور
+                    </a>
+                    {% if is_workshop_owner %}
+                    <a href="{% url 'workshop:dashboard' %}" class="mh-btn mh-btn-ghost w-100">
+                        <i class="fas fa-store"></i> داشبورد کارگاه
+                    </a>
+                    {% elif is_customer %}
+                    <a href="{% url 'tools:index' %}" class="mh-btn mh-btn-ghost w-100">
+                        <i class="fas fa-toolbox"></i> ابزارهای مشتری
+                    </a>
+                    <a href="{% url 'accounts:my-vehicles' %}" class="mh-btn mh-btn-ghost w-100">
+                        <i class="fas fa-car"></i> خودروهای من
+                    </a>
+                    <a href="{% url 'tools:gps-index' %}" class="mh-btn mh-btn-ghost w-100">
+                        <i class="fas fa-location-dot"></i> ردیاب GPS
+                    </a>
+                    {% endif %}
+                    {% include 'mh/includes/logout_form.html' with btn_class='mh-logout-btn--profile' css_class='mt-2' %}
+                </div>
+            </div>
+        </div>
+    </div>
 
-										<div class="col-lg-2 col-md-4 col-12 form-group mb-4">
-											<label for="id_birth_date" class="">
-												تاریخ تولد
-											</label>
-											{% render_field form.birth_date class='form-control' data-jdp='data-jdp' %}
-										</div>
+    <div class="col-lg-8">
+        <div class="mh-card mh-card--elevated">
+            <div class="mh-card-header">
+                <h2><i class="fas fa-user-pen" style="color:var(--mh-primary);margin-left:0.5rem;"></i> ویرایش مشخصات</h2>
+            </div>
+            <div class="mh-card-body">
+                {% if form.non_field_errors %}
+                <div class="mh-alert mh-alert--danger mb-3">{{ form.non_field_errors.0 }}</div>
+                {% endif %}
 
-										<div class="col-lg-2 col-md-4 col-12 form-group mb-4">
-											<label for="id_last_name" class="">
-												سمت
-											</label>
-											{% render_field form.role class='form-control js-example-basic-single' %}
-										</div>
-
-                                        <div class="col-lg-2 col-md-4 col-12 form-group mb-4">
-											{{ form.phone|as_crispy_field }}
-											{% if request.user.valid_phone %}
-											<span class="text-success d-flex" style="margin-top:-8px">تایید شده</span>
-											{% endif %}
-										</div>
-
-                                        <div class="col-lg-3 col-md-4 col-12 form-group mb-4">
-											{{ form.email|as_crispy_field }}
-											{% if request.user.valid_email %}
-											<span class="text-success d-flex" style="margin-top:-8px">تایید شده</span>
-											{% endif %}
-										</div>
-
-										<div class="col-lg-4 col-md-4 col-12 form-group mb-4">
-											<label for="id_avatar" class=" requiredField">
-												عکس پروفایل
-											</label>
-											<div class="input-group mb-3">
-												<div class="custom-file">
-													<input type="file" accept=".png, .jpg, .jpeg" id="avatar_upload"
-													class="e_upload_file custom-file-input" name="avatar">
-													<label class="custom-file-label" for="avatar_upload"></label>
-												</div>
-											</div>
-											<span class="d-block">
-												<i class="feather icon-info"></i>
-												ابعاد عکس 1x1 (مربعی) و حجم آن کمتر از 2 مگابایت باشد.</span>
-
-											{% if form.errors %}
-												{% for field in form %}
-													{% if field.name == 'avatar' %}
-														{% for error in field.errors %}
-															<span class="text-danger">
-																{{ error|escape }}
-															</span>
-														{% endfor %}
-													{% endif %}
-												{% endfor %}
-											{% endif %}
-
-										</div>
-									</div>
-									<span class="font-15">
-										<i class="feather icon-calendar"></i>
-										تاریخ عضویت: 
-									</span>
-									<span>{{ request.user.date_joined|date:"Y/m/d ساعت H:i" }} </span>
-									<br>
-									<center>
-                                        <button type="submit" class="btn btn-success">ثبت تغییرات</button>
-									</center>
-								</form>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<!-- [ Responsive table ] end -->
-		</div>
-		<!-- [Content Page] end -->
-	</div>
-	<!-- [ Main Content ] end -->
+                <form method="post" enctype="multipart/form-data" class="mh-form" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {% include 'mh/includes/form_field.html' with field=form.first_name %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include 'mh/includes/form_field.html' with field=form.last_name %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include 'mh/includes/form_field.html' with field=form.gender %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include 'mh/includes/form_field.html' with field=form.birth_date %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include 'mh/includes/form_field.html' with field=form.phone %}
+                            {% if request.user.valid_phone %}
+                            <div class="mh-form-hint mh-form-hint--success"><i class="fas fa-check-circle"></i> تأیید شده</div>
+                            {% else %}
+                            <div class="mh-form-hint"><a href="{% url 'accounts:phone-verification' %}">تأیید شماره موبایل</a></div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include 'mh/includes/form_field.html' with field=form.email %}
+                            {% if request.user.email %}
+                                {% if request.user.valid_email %}
+                                <div class="mh-form-hint mh-form-hint--success"><i class="fas fa-check-circle"></i> تأیید شده</div>
+                                {% else %}
+                                <div class="mh-form-hint"><a href="{% url 'accounts:email-verification' %}">تأیید ایمیل</a></div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <div class="col-12">
+                            <div class="mh-form-group">
+                                <label for="{{ form.avatar.id_for_label }}">{{ form.avatar.label }}</label>
+                                {{ form.avatar }}
+                                <div class="mh-form-hint">ابعاد ۱×۱ (مربعی) و حجم کمتر از ۲ مگابایت.</div>
+                                {% if form.avatar.errors %}<div class="mh-form-error">{{ form.avatar.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mh-form-submit-wrap mt-2">
+                        <button type="submit" class="mh-btn mh-btn-primary">
+                            <i class="fas fa-save"></i> ذخیره تغییرات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 
-
-{% endblock content %}
+{% if is_customer %}
+<div class="row g-3 mt-1">
+    <div class="col-12">
+        <div class="mh-card mh-card--elevated">
+            <div class="mh-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h2><i class="fas fa-car" style="color:var(--mh-primary);margin-left:0.5rem;"></i> خودروهای من</h2>
+                <a href="{% url 'accounts:my-vehicle-add' %}" class="mh-btn mh-btn-ghost mh-btn--sm">
+                    <i class="fas fa-plus"></i> افزودن
+                </a>
+            </div>
+            <div class="mh-card-body">
+                {% if customer_vehicles %}
+                <div class="mh-vehicle-grid mh-vehicle-grid--compact">
+                    {% for v in customer_vehicles %}
+                    <div class="mh-vehicle-card mh-vehicle-card--compact">
+                        <strong>{{ v.brand }} {{ v.model }}</strong>
+                        <span dir="ltr">{{ v.plate }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'accounts:my-vehicles' %}" class="mh-btn mh-btn-ghost mt-2">مشاهده همه</a>
+                {% else %}
+                <p class="mh-form-hint mb-2">هنوز خودرویی ثبت نکرده‌اید.</p>
+                <a href="{% url 'accounts:my-vehicle-add' %}" class="mh-btn mh-btn-primary mh-btn--sm">
+                    <i class="fas fa-plus"></i> ثبت خودرو
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

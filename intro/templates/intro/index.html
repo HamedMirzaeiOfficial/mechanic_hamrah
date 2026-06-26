@@ -1,466 +1,452 @@
-{% extends 'intro/layouts/base.html' %}
+{% extends 'intro/layouts/landing_base.html' %}
 {% load static %}
 
-{% block title %}
-اس دو - SDO | سامانه مدیریتی یکپارچه
-{% endblock title %}
-
-{% block stylesheets %}{% endblock stylesheets %}
+{% block title %}مکانیک همراه | مدیریت هوشمند تعمیرگاه و تعویض‌روغنی{% endblock %}
 
 {% block content %}
 
+<section class="mh-hero" data-mh-scroll-section="home">
+    <div class="mh-hero-grid"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="mh-hero-badge wow animate__animated animate__fadeInUp">
+                    <span class="dot"></span>
+                    وب + اپ موبایل — یک پلتفرم
+                </div>
+                <h1 class="wow animate__animated animate__fadeInUp" data-wow-delay="0.1s">
+                    مدیریت <span>تعمیرگاه</span> در جیب شما
+                </h1>
+                <p class="mh-hero-desc wow animate__animated animate__fadeInUp" data-wow-delay="0.2s">
+                    مکانیک همراه، پلتفرم یکپارچه برای مدیریت مشتریان، خودروها، فاکتورها، پیامک یادآور و ابزارهای محاسباتی — مخصوص تعمیرگاه‌ها و تعویض‌روغنی‌ها.
+                </p>
 
-
-<main class="main">
-
-    <div class="hero-section">
-        <div class="hero-single custom-hero-single">
-            <div class="container">
-                <div class="row align-items-center">
-                    <div class="col-md-6 col-lg-6">
-                        <div class="hero-content">
-                            <h6 class="hero-sub-title wow animate__animated animate__fadeInUp" data-wow-duration="1s" data-wow-delay=".25s"># مدیریت آسان شد</h6>
-                            <h1 class="hero-title wow animate__animated animate__fadeInUp" data-wow-duration="1s" data-wow-delay=".50s">
-                                ما راه حل های بهتری ارائه می دهیم
-                            </h1>
-                            <p class="wow animate__animated animate__fadeInUp" data-wow-duration="1s" data-wow-delay=".75s">
-                                اس دو، ارائه دهنده خدمات مشاوره مدیریت و نرم افزاری یکپارچه سازمانی
-                            </p>
-                            <div class="hero-btn wow animate__animated animate__fadeInUp" data-wow-duration="1s" data-wow-delay="1s">
-                                <a href="{% url "accounts:login" %}" class="theme-btn">
-                                    ورود به حساب کاربری
-                                    <i class="fa fa-arrow-left"></i></a>
-                                {% comment %} <div class="hero-intro">
-                                    <div class="video-btn">
-                                        <a href="#" class="play-btn popup-youtube"><i class="fas fa-play"></i></a>
-                                    </div>
-                                    <p>ویدیوی معرفی</p>
-                                </div> {% endcomment %}
-                            </div>
+                <div class="mh-cta-cards wow animate__animated animate__fadeInUp" data-wow-delay="0.3s">
+                    {% if is_mh_app_user %}
+                    <a href="{{ mh_app_home_url }}" class="mh-cta-card" style="grid-column: 1 / -1;">
+                        <div class="mh-cta-card-icon customer">
+                            <i class="fas fa-gauge-high"></i>
                         </div>
-                    </div>
-                    <div class="col-md-6 col-lg-6">
-                        <div class="hero-img">
-                            <img src="{% static "intro/img/slider/hero-2.png" %}" alt="SDO | اس دو">
+                        <h3>خوش آمدید، {{ mh_user_display_name }}</h3>
+                        <p>به پنل مکانیک همراه خود برگردید و از ابزارها و خدمات استفاده کنید.</p>
+                        <span class="mh-link">ورود به پنل <i class="fas fa-arrow-left"></i></span>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'mh_auth:customer-register' %}" class="mh-cta-card">
+                        <div class="mh-cta-card-icon customer">
+                            <i class="fas fa-user"></i>
                         </div>
-                    </div>
+                        <h3>مشتری خودرو</h3>
+                        <p>تخمین قیمت، محاسبه تعویض روغن و مقالات آموزشی</p>
+                        <span class="mh-link">ثبت‌نام / ورود <i class="fas fa-arrow-left"></i></span>
+                    </a>
+                    <a href="{% url 'mh_auth:workshop-register' %}" class="mh-cta-card">
+                        <div class="mh-cta-card-icon workshop">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <h3>صاحب کسب‌وکار</h3>
+                        <p>مدیریت مشتریان، فاکتور و {{ WORKSHOP_MONTHLY_SMS_QUOTA|default:30 }} پیامک رایگان ماهانه برای دعوت مشتریان به اپ</p>
+                        <span class="mh-link">ثبت‌نام / ورود <i class="fas fa-arrow-left"></i></span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex gap-3 flex-wrap wow animate__animated animate__fadeInUp" data-wow-delay="0.4s">
+                    <a href="#features" class="mh-btn mh-btn-ghost" style="background: rgba(255,255,255,0.1); color: #fff !important; border-color: rgba(255,255,255,0.2);">
+                        <i class="fas fa-circle-play"></i>
+                        بیشتر بدانید
+                    </a>
+                    <a href="{% url 'blog:customer-articles' %}" class="mh-btn mh-btn-ghost" style="background: rgba(255,255,255,0.1); color: #fff !important; border-color: rgba(255,255,255,0.2);">
+                        <i class="fas fa-newspaper"></i>
+                        مقالات
+                    </a>
                 </div>
             </div>
-            <div class="hero-shape">
-                <img src="{% static "intro/img/shape/01.png" %}" alt="SDO | اس دو">
-            </div>
-            <div class="hero-right-circles"></div>
-        </div>
-    </div>
 
+            <div class="col-lg-6">
+                <div class="mh-hero-visual wow animate__animated animate__fadeInRight" data-wow-delay="0.3s">
+                    <div class="mh-float-card card-1">
+                        <div class="mh-float-icon sms">
+                            <i class="fas fa-sms"></i>
+                        </div>
+                        <div class="mh-float-text">
+                            <h5>پیامک یادآور</h5>
+                            <p>ارسال خودکار به مشتری</p>
+                        </div>
+                    </div>
+                    <div class="mh-float-card card-2">
+                        <div class="mh-float-icon reminder">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div class="mh-float-text">
+                            <h5>یادآور سرویس</h5>
+                            <p>بر اساس کیلومتر یا ماه</p>
+                        </div>
+                    </div>
 
-    <div class="feature-area pt-120">
-        <div class="container">
-            <div class="feature-wrapper">
-                <div class="row">
-                    <div class="col-md-6 col-lg-4">
-                        <div class="feature-item">
-                            <div class="feature-top">
-                                <div class="feature-icon">
-                                    <i class="ti-bookmark-alt"></i>
+                    <div class="mh-phone">
+                        <div class="mh-phone-screen">
+                            <div class="mh-phone-notch"></div>
+                            <div class="mh-phone-content">
+                                <div class="mh-phone-header">
+                                <div class="mh-phone-avatar">
+                                    {% include 'mh/includes/mh_brand_logo.html' with size=32 eager=True %}
                                 </div>
-                                <h4>
-                                    تضمین امنیت
-                                </h4>
-                            </div>
-                            <div class="feature-content">
-                                <p>
-                                    امنیت اطلاعات هر کسب و کار، اهمیت بالایی دارد و باید محرمانه باشد، تیم SDO امنیت تمام اطلاعات شما را تضمین می‌کند.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-4">
-                        <div class="feature-item">
-                            <div class="feature-top">
-                                <div class="feature-icon">
-                                    <i class="ti-paint-bucket"></i>
-                                </div>
-                                <h4>
-                                    تکنولوژی های روز
-                                </h4>
-                            </div>
-                            <div class="feature-content">
-                                <p>
-                                    استفاده از به روز ترین تکنولوژی های روز دنیا در پلتفرم اس دو، باعث شده تا نسبت به سایر رقبای خود، برتری های زیادی داشته باشد.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-4">
-                        <div class="feature-item">
-                            <div class="feature-top">
-                                <div class="feature-icon">
-                                    <i class="ti-layers-alt"></i>
-                                </div>
-                                <h4>پشتیبانی آنلاین</h4>
-                            </div>
-                            <div class="feature-content">
-                                <p>
-                                    تیم پشتیبانی اس دو هر روز هقته آماده پاسخگویی به شما عزیزان می‌باشد تا در صورت بروز هرگونه مشکل احتمالی، آن را در سریع ترین زمان ممکن رفع کنیم.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-    <div class="about-area py-120">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-6">
-                    <div class="about-left">
-                        <div class="about-img">
-                            <img src="{% static "intro/img/about/01.png" %}" alt="SDO | اس دو">
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6">
-                    <div class="about-right">
-                        <div class="site-heading mb-3">
-                            <span class="site-title-tagline">درباره ما</span>
-                            <h2 class="site-title">
-                                ارائه <span>بهترین راه کار</span> مدیریت
-                            </h2>
-                        </div>
-                        <p class="about-text text-justify font-12">
-                           
-                                ما در SDO باور داریم که مدیریت تسک‌ها نباید پیچیده و زمان‌بر باشد. پلتفرم ما با هدف ساده‌سازی فرآیند مدیریت پروژه‌ها و بهبود بهره‌وری تیم‌ها طراحی شده است. با استفاده از هوش مصنوعی، ما به کاربران خود کمک می‌کنیم تا با دقت بیشتری وظایف خود را مدیریت کرده و از پیشرفت پروژه‌هایشان مطلع شوند.
-                                 این پلتفرم انعطاف‌پذیر، کاربردی و قابل دسترسی برای انواع مختلف سازمان‌ها و تیم‌های پروژه است.
-                                 <br>
-                                 <strong style="color:#4565ff">
-                                  با SDO، دنیای مدیریت تسک‌ها را متحول کنید و بهره‌وری تیم خود را به سطح بالاتری ببرید.
-                                 </strong>
-                        </p>
-                        <div class="about-list-wrapper">
-                            <ul class="about-list list-unstyled">
-                                <li>
-                                    استفاده از هوش مصنوعی برای مدیریت کسب و کار
-                                </li>
-                                <li>
-                                    طراحی زیبا و کاربر پسند محیط کاربری
-                                </li>
-                                <li>
-                                    استفاده از به روز ترین تکنولوژی های روز دنیا
-                                </li>
-                            </ul>
-                        </div>
-                        <a href="/about" class="theme-btn mt-4">بیشتر بدانید<i class="fa fa-arrow-left"></i></a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-    <div class="service-area bg py-120">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-6 mx-auto">
-                    <div class="site-heading text-center">
-                        <span class="site-title-tagline">خدمات</span>
-                        <h2 class="site-title">پلتفرم SDO <span> چه محصولاتی دارد؟</span></h2>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-6 col-lg-4">
-                    <div class="service-item">
-                        <div class="service-icon">
-                            <i class="fas fa-tasks"></i>
-                        </div>
-                        <div class="service-content">
-                            <h3 class="service-title">
-                                <a href="#">
-                                    سامانه مدیریت کار
-                                </a>
-                            </h3>
-                            <p class="service-text">
-                                مهم ترین محصول اس دو، سامانه هوشمند مدیریت کار هاست که به شما در مدیریت کسب و کار کمک می‌کند.
-                            </p>
-                            <div class="service-arrow">
-                                <a href="#">ادامه مطلب <i class="fa fa-arrow-left"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-4">
-                    <div class="service-item">
-                        <div class="service-icon">
-                            <i class="fas fa-money-check-alt"></i>
-                        </div>
-                        <div class="service-content">
-                            <h3 class="service-title">
-                                <a href="#">
-                                    سامانه قیمت گذاری
-                                </a>
-                            </h3>
-                            <p class="service-text">
-                                اس دو با پلتفرم قیمت گذاری هوشمند، یکی از دغدغه های اصلی کسب و کار ها را رفع کرده است.
-                            </p>
-                            <div class="service-arrow">
-                                <a href="#">ادامه مطلب <i class="fa fa-arrow-left"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-4">
-                    <div class="service-item">
-                        <div class="service-icon">
-                            <i class="fas fa-users"></i>
-                        </div>
-                        <div class="service-content">
-                            <h3 class="service-title">
-                                <a href="#">
-                                    مدیریت ارتباط با مشتری
-                                </a>
-                            </h3>
-                            <p class="service-text">
-                                یکی از محصولات پلتفرم SDO، نرم افزار CRM مدیریت ارتباط با مشتریان می‌باشد.
-                            </p>
-                            <div class="service-arrow">
-                                <a href="#"> ادامه مطلب <i class="fa fa-arrow-left"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-            </div>
-        </div>
-    </div>
-
-    <div class="counter-area pt-80 pb-80">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-3 col-sm-6">
-                    <div class="counter-box">
-                        <div class="icon">
-                            <i class="ti-stats-up"></i>
-                        </div>
-                        <div>
-                            <span class="counter" data-count="+" data-to="30" data-speed="3000">50</span>
-                            <h6 class="title">+ شرکت و سازمان
-                            </h6>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-sm-6">
-                    <div class="counter-box">
-                        <div class="icon">
-                            <i class="ti-timer"></i>
-                        </div>
-                        <div>
-                            <span class="counter" data-count="+" data-to="5" data-speed="3500">5</span>
-                            <h6 class="title">+ 
-                                سال تجربه
-                            </h6>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-sm-6">
-                    <div class="counter-box">
-                        <div class="icon">
-                            <i class="ti-pulse"></i>
-                        </div>
-                        <div>
-                            <span class="counter" data-count="+" data-to="30" data-speed="4000">30</span>
-                            <h6 class="title">+ 
-                                تیم تخصصی توسعه
-                            </h6>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-sm-6">
-                    <div class="counter-box">
-                        <div class="icon">
-                            <i class="ti-package"></i>
-                        </div>
-                        <div>
-                            <span class="counter" data-count="+" data-to="150" data-speed="5000">150</span>
-                            <h6 class="title">+ 
-                                کاربر استفاده کننده
-                            </h6>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-    <div class="choose-area py-120">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-6">
-                    <div class="choose-content">
-                        <div class="site-heading mb-3">
-                            <span class="site-title-tagline">
-                                مزایای اس دو
-                            </span>
-                            <h2 class="site-title">
-                                برخی از <span>مزایای SDO</span> در دنیای امروز
-                            </h2>
-                        </div>
-                        <p>
-                            برای استفاده از پلتفرم اس دو، نیاز دارید تا اطلاعات زیر را بدانید
-                        </p>
-                        <div class="choose-wrapper mt-4">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="choose-item">
-                                        <i class="far fa-check-double"></i>
-                                        <h6>پایگاه داده ایمن</h6>
+                                    <div class="mh-phone-header-text">
+                                        <h4>تعمیرگاه آریا</h4>
+                                        <p>داشبورد امروز</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="choose-item">
-                                        <i class="far fa-check-double"></i>
-                                        <h6>
-                                            استفاده از تکنولوژی های به روز
-                                        </h6>
+                                <div class="mh-stat-row">
+                                    <div class="mh-mini-stat">
+                                        <span class="num">۱۲</span>
+                                        <span class="lbl">مشتری امروز</span>
+                                    </div>
+                                    <div class="mh-mini-stat">
+                                        <span class="num">۸</span>
+                                        <span class="lbl">فاکتور جدید</span>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="choose-item">
-                                        <i class="far fa-check-double"></i>
-                                        <h6>
-                                            سرعت بالا در استفاده
-                                        </h6>
+                                <div class="mh-invoice-item">
+                                    <div class="info">
+                                        <h5>پژو ۲۰۶ — تعویض روغن</h5>
+                                        <p>علی محمدی</p>
                                     </div>
+                                    <span class="price">۸۵۰,۰۰۰</span>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="choose-item">
-                                        <i class="far fa-check-double"></i>
-                                        <h6>
-                                            رابط کاربری جذاب و آسان
-                                        </h6>
+                                <div class="mh-invoice-item">
+                                    <div class="info">
+                                        <h5>سمند — تنظیم موتور</h5>
+                                        <p>رضا احمدی</p>
                                     </div>
+                                    <span class="price">۱,۲۰۰,۰۰۰</span>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="choose-item">
-                                        <i class="far fa-check-double"></i>
-                                        <h6>
-                                            امکان اتصال به سایر نرم افزار ها
-                                        </h6>
+                                <div class="mh-invoice-item">
+                                    <div class="info">
+                                        <h5>تیبا — تعویض لنت</h5>
+                                        <p>مریم کریمی</p>
                                     </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="choose-item">
-                                        <i class="far fa-check-double"></i>
-                                        <h6>
-                                            استفاده از سرور ابری
-                                        </h6>
-                                    </div>
+                                    <span class="price">۶۵۰,۰۰۰</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-6">
-                    <div class="choose-img">
-                        <img src="{% static "intro/img/choose/01.png" %}" alt>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
+</section>
 
 
-    <div class="blog-area bg py-120">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-6 mx-auto">
-                    <div class="site-heading text-center">
-                        <span class="site-title-tagline">وبلاگ ما</span>
-                        <h2 class="site-title">
-                            آخرین مقالات اس دو
-                        </h2>
-                    </div>
-                </div>
+<section class="mh-stats">
+    <div class="container">
+        <div class="mh-stats-grid">
+            <div class="mh-stat-item wow animate__animated animate__fadeInUp">
+                <span class="number">۱۰۰<span>+</span></span>
+                <span class="label">تعمیرگاه فعال</span>
             </div>
-            <div class="row">
-                {% for item in articles %}
-                <div class="col-md-6 col-lg-4">
-                    <div class="blog-item">
-                        <div class="blog-item-img" style="max-height:280px">
-                            <a href="{{ item.get_absolute_url }}">
-                                <img src="{{ item.thumbnail.url }}" loading='lazy' alt="{{ item.meta_title }}">
-                            </a>
-                        </div>
-                        <div class="blog-item-info">
-                            <h4 class="blog-title d-none">
-                                <a href="{{ item.get_absolute_url }}">{{ item.title|truncatewords:4 }}</a>
-                            </h4>
-                            <div  class="float-right mb-1">
-                                <ul>
-                                    <li>
-                                        <i class="far fa-calendar-alt"></i>
-                                        {{ item.get_shamsi_created_at }}
-                                    </li>
-                                </ul>
-                            </div>
-
-                            <a href="{{ item.get_absolute_url }}" class="text-dark">
-                                {{ item.meta_description|truncatewords:15 }}
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
+            <div class="mh-stat-item wow animate__animated animate__fadeInUp" data-wow-delay="0.1s">
+                <span class="number">۵,۰۰۰<span>+</span></span>
+                <span class="label">فاکتور صادر شده</span>
+            </div>
+            <div class="mh-stat-item wow animate__animated animate__fadeInUp" data-wow-delay="0.2s">
+                <span class="number">۲۰,۰۰۰<span>+</span></span>
+                <span class="label">پیامک یادآور</span>
+            </div>
+            <div class="mh-stat-item wow animate__animated animate__fadeInUp" data-wow-delay="0.3s">
+                <span class="number">۹۹<span>%</span></span>
+                <span class="label">رضایت کاربران</span>
             </div>
         </div>
     </div>
+</section>
 
 
-    <div class="cta-area pt-80 pb-80">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-7 text-center text-lg-end">
-                    <div class="cta-text cta-divider">
-                        <h2 class="text-white mb-4">همین حالا شروع کنید!</h2>
-                        <p>
-                            پلتفرم اس دو، با تکیه بر هوش مصنوعی و کمک به هوشمند سازی تمام فعالیت های کسب و کار، اکنون آماده است تا تمام فعالیت های مدیریت کسب و کار شما را به صورت هوشمند و حرفه ای انجام دهد.
-                        </p>
-                    </div>
-                </div>
-                <div class="col-lg-5 text-center text-lg-start">
-                    <div class="mb-20">
-                        <a href="tel:+982140443660" class="cta-border-btn"><i class="fas fa-headset"></i>60 36 44 40 021</a>
-                    </div>
-                    <div>
-                        <a href="/contact" class="theme-btn">تماس با اس دو<i class="fa fa-arrow-left"></i></a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-
-</main>
-
-
-
-{% comment %} 
 {% if company_brands %}
-{% include 'intro/company_brands.html' %}
+<section class="mh-partners">
+    <div class="container">
+        <p class="mh-partners-label wow animate__animated animate__fadeInUp">مورد اعتماد تعمیرگاه‌های سراسر کشور</p>
+        <div class="mh-partners-logos wow animate__animated animate__fadeInUp" data-wow-delay="0.1s">
+            {% for brand in company_brands %}
+            <div class="mh-partner-item" title="{{ brand.title }}">
+                <img src="{{ brand.image.url }}" alt="{{ brand.title }}" loading="lazy">
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
 {% endif %}
 
-{% if licenses %}
-{% include 'intro/licenses.html' %}
-{% endif %} {% endcomment %}
+
+<section class="mh-section" id="features" data-mh-scroll-section="features">
+    <div class="container">
+        <div class="mh-section-header wow animate__animated animate__fadeInUp">
+            <span class="mh-section-tag">امکانات</span>
+            <h2>همه چیز برای مدیریت حرفه‌ای کسب‌وکار</h2>
+            <p>از ثبت مشتری تا ارسال پیامک یادآور — همه در یک پلتفرم real-time و بدون نیاز به نصب نرم‌افزار</p>
+        </div>
+        <div class="mh-features-grid">
+            <div class="mh-feature-card wow animate__animated animate__fadeInUp">
+                <div class="mh-feature-icon blue">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>مدیریت مشتریان</h3>
+                <p>ثبت اطلاعات مشتری، خودروها و سوابق سرویس با جستجوی سریع و real-time</p>
+            </div>
+            <div class="mh-feature-card wow animate__animated animate__fadeInUp" data-wow-delay="0.1s">
+                <div class="mh-feature-icon green">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <h3>فاکتور هوشمند</h3>
+                <p>صدور فاکتور با ردیف‌های خدمات، تخفیف، خروجی PDF و ارسال مستقیم برای مشتری</p>
+            </div>
+            <div class="mh-feature-card wow animate__animated animate__fadeInUp" data-wow-delay="0.2s">
+                <div class="mh-feature-icon amber">
+                    <i class="fas fa-sms"></i>
+                </div>
+                <h3>پیامک گروهی</h3>
+                <p>ارسال پیامک تبلیغاتی و اطلاع‌رسانی به مشتریان با گزارش وضعیت ارسال</p>
+            </div>
+            <div class="mh-feature-card wow animate__animated animate__fadeInUp" data-wow-delay="0.3s">
+                <div class="mh-feature-icon purple">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <h3>یادآور هوشمند</h3>
+                <p>یادآوری خودکار تعویض روغن و سرویس بر اساس کیلومتر یا بازه زمانی</p>
+            </div>
+            <div class="mh-feature-card wow animate__animated animate__fadeInUp" data-wow-delay="0.4s">
+                <div class="mh-feature-icon rose">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3>به‌روزرسانی لحظه‌ای</h3>
+                <p>تغییرات فاکتور و مشتری بدون reload صفحه — با WebSocket و HTMX</p>
+            </div>
+            <div class="mh-feature-card wow animate__animated animate__fadeInUp" data-wow-delay="0.5s">
+                <div class="mh-feature-icon cyan">
+                    <i class="fas fa-mobile-screen-button"></i>
+                </div>
+                <h3>اپ موبایل Flutter</h3>
+                <p>اپ بومی اندروید و iOS در کنار وب — با همان حساب کاربری و API یکپارچه</p>
+            </div>
+        </div>
+    </div>
+</section>
 
 
-{% endblock content %}
+<section class="mh-section mh-section-alt" id="how-it-works" data-mh-scroll-section="how-it-works">
+    <div class="container">
+        <div class="mh-section-header wow animate__animated animate__fadeInUp">
+            <span class="mh-section-tag">نحوه کار</span>
+            <h2>در سه قدم شروع کنید</h2>
+            <p>راه‌اندازی سریع و آسان — بدون نیاز به آموزش پیچیده</p>
+        </div>
+        <div class="mh-steps">
+            <div class="mh-step wow animate__animated animate__fadeInUp">
+                <div class="mh-step-num">۱</div>
+                <h3>ثبت‌نام کنید</h3>
+                <p>با شماره موبایل و کد ملی ثبت‌نام کنید. تأیید هویت با OTP در کمتر از یک دقیقه.</p>
+            </div>
+            <div class="mh-step wow animate__animated animate__fadeInUp" data-wow-delay="0.15s">
+                <div class="mh-step-num">۲</div>
+                <h3>کسب‌وکار را بسازید</h3>
+                <p>تعمیرگاه یا تعویض‌روغنی خود را ثبت کنید و مشتریان و خودروهایشان را اضافه کنید.</p>
+            </div>
+            <div class="mh-step wow animate__animated animate__fadeInUp" data-wow-delay="0.3s">
+                <div class="mh-step-num">۳</div>
+                <h3>مدیریت کنید</h3>
+                <p>فاکتور صادر کنید، پیامک بفرستید و یادآور سرویس تنظیم کنید — همه از موبایل.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<section class="mh-section">
+    <div class="container">
+        <div class="mh-section-header wow animate__animated animate__fadeInUp">
+            <span class="mh-section-tag">مناسب برای</span>
+            <h2>هر نوع کسب‌وکار خودرویی</h2>
+            <p>چه تعویض‌روغنی باشید چه مکانیک عمومی — مکانیک همراه با شماست</p>
+        </div>
+        <div class="mh-types-grid">
+            <div class="mh-type-card oil wow animate__animated animate__fadeInUp">
+                <div class="icon"><i class="fas fa-oil-can"></i></div>
+                <h3>تعویض‌روغنی</h3>
+                <p>مدیریت مشتریان دوره‌ای، یادآور تعویض روغن بر اساس کیلومتر و ارسال پیامک خودکار.</p>
+                <ul class="mh-type-list">
+                    <li><i class="fas fa-circle-check"></i> یادآور کیلومتر‌محور</li>
+                    <li><i class="fas fa-circle-check"></i> فاکتور سریع سرویس</li>
+                    <li><i class="fas fa-circle-check"></i> پیامک تبلیغاتی فصلی</li>
+                </ul>
+            </div>
+            <div class="mh-type-card mechanic wow animate__animated animate__fadeInUp" data-wow-delay="0.15s">
+                <div class="icon"><i class="fas fa-tools"></i></div>
+                <h3>مکانیک و تعمیرگاه</h3>
+                <p>ثبت سوابق تعمیرات، مدیریت قطعات و خدمات، و پیگیری وضعیت خودروهای مشتریان.</p>
+                <ul class="mh-type-list">
+                    <li><i class="fas fa-circle-check"></i> سوابق کامل خودرو</li>
+                    <li><i class="fas fa-circle-check"></i> فاکتور چند ردیفه</li>
+                    <li><i class="fas fa-circle-check"></i> خروجی PDF فاکتور</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<section class="mh-section mh-section-alt" id="tools" data-mh-scroll-section="tools">
+    <div class="container">
+        <div class="mh-section-header wow animate__animated animate__fadeInUp">
+            <span class="mh-section-tag">ابزارها</span>
+            <h2>ابزارهای رایگان برای مشتریان</h2>
+            <p>حتی بدون ثبت‌نام کسب‌وکار، از ابزارهای محاسباتی استفاده کنید</p>
+        </div>
+        <div class="mh-tools-grid">
+            <a href="{% url 'tools:price-estimate' %}" class="mh-tool-card wow animate__animated animate__fadeInUp">
+                <div class="icon"><i class="fas fa-calculator"></i></div>
+                <h3>تخمین قیمت سرویس</h3>
+                <p>برآورد هزینه تعویض روغن، لنت و فیلتر</p>
+            </a>
+            <a href="{% url 'tools:oil-interval' %}" class="mh-tool-card wow animate__animated animate__fadeInUp" data-wow-delay="0.1s">
+                <div class="icon"><i class="fas fa-clock"></i></div>
+                <h3>محاسبه تعویض روغن</h3>
+                <p>زمان بعدی تعویض روغن بر اساس کیلومتر</p>
+            </a>
+            <a href="{% url 'tools:tire-pressure' %}" class="mh-tool-card wow animate__animated animate__fadeInUp" data-wow-delay="0.2s">
+                <div class="icon"><i class="fas fa-gauge-high"></i></div>
+                <h3>فشار باد تایر</h3>
+                <p>فشار استاندارد باد تایر بر اساس مدل خودرو</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+
+<section class="mh-section">
+    <div class="container">
+        <div class="mh-pwa-banner wow animate__animated animate__fadeInUp">
+            <div class="mh-pwa-icon">
+                <i class="fas fa-mobile-screen-button"></i>
+            </div>
+            <div class="mh-pwa-text flex-grow-1">
+                <h3>اپ موبایل مکانیک همراه</h3>
+                <p>به‌زودی اپ Flutter برای اندروید و iOS منتشر می‌شود. وب و موبایل از یک API مشترک استفاده می‌کنند.</p>
+            </div>
+            <a href="/api/v1/" class="mh-btn mh-btn-primary">
+                <i class="fas fa-code"></i>
+                مستندات API
+            </a>
+        </div>
+    </div>
+</section>
+
+
+{% if customer_articles or workshop_articles %}
+<section class="mh-section mh-section-alt">
+    <div class="container">
+        {% if customer_articles %}
+        <div class="mh-section-header wow animate__animated animate__fadeInUp">
+            <span class="mh-section-tag">برای رانندگان</span>
+            <h2>مقالات مشتریان</h2>
+            <p>نگهداری خودرو و نکات کاربردی</p>
+        </div>
+        <div class="mh-blog-grid mb-5">
+            {% for item in customer_articles %}
+            <a href="{{ item.get_absolute_url }}" class="mh-blog-card wow animate__animated animate__fadeInUp">
+                <div class="mh-blog-img">
+                    {% if item.thumbnail %}
+                    <img src="{{ item.thumbnail.url }}" loading="lazy" alt="{{ item.meta_title }}">
+                    {% else %}
+                    <div style="height:100%;display:flex;align-items:center;justify-content:center;color:#94a3b8;">
+                        <i class="fas fa-newspaper fa-3x"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="mh-blog-body">
+                    <div class="mh-blog-date">
+                        <i class="far fa-calendar-days"></i>
+                        {{ item.get_shamsi_created_at }}
+                    </div>
+                    <h3>{{ item.title|truncatewords:10 }}</h3>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        <div class="text-center mb-5">
+            <a href="{% url 'blog:customer-articles' %}" class="mh-btn mh-btn-ghost">
+                همه مقالات مشتریان
+                <i class="fas fa-arrow-left"></i>
+            </a>
+        </div>
+        {% endif %}
+
+        {% if workshop_articles %}
+        <div class="mh-section-header wow animate__animated animate__fadeInUp">
+            <span class="mh-section-tag">برای تعمیرکاران</span>
+            <h2>مقالات کارگاه</h2>
+            <p>مدیریت کسب‌وکار و نکات فنی</p>
+        </div>
+        <div class="mh-blog-grid">
+            {% for item in workshop_articles %}
+            <a href="{{ item.get_absolute_url }}" class="mh-blog-card wow animate__animated animate__fadeInUp">
+                <div class="mh-blog-img">
+                    {% if item.thumbnail %}
+                    <img src="{{ item.thumbnail.url }}" loading="lazy" alt="{{ item.meta_title }}">
+                    {% else %}
+                    <div style="height:100%;display:flex;align-items:center;justify-content:center;color:#94a3b8;">
+                        <i class="fas fa-newspaper fa-3x"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="mh-blog-body">
+                    <div class="mh-blog-date">
+                        <i class="far fa-calendar-days"></i>
+                        {{ item.get_shamsi_created_at }}
+                    </div>
+                    <h3>{{ item.title|truncatewords:10 }}</h3>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'blog:workshop-articles' %}" class="mh-btn mh-btn-ghost">
+                همه مقالات تعمیرکاران
+                <i class="fas fa-arrow-left"></i>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+
+<section class="mh-cta-section">
+    <div class="container">
+        <div class="mh-cta-box wow animate__animated animate__fadeInUp">
+            <h2>همین حالا شروع کنید</h2>
+            <p>ثبت‌نام رایگان — {{ WORKSHOP_MONTHLY_SMS_QUOTA|default:30 }} پیامک رایگان ماهانه برای دعوت مشتریان ثبت‌شده به اپ.</p>
+            <div class="mh-cta-actions">
+                <a href="{% url 'mh_auth:workshop-register' %}" class="mh-btn mh-btn-accent">
+                    <i class="fas fa-store"></i>
+                    ثبت‌نام کسب‌وکار
+                </a>
+                <a href="{% url 'mh_auth:customer-register' %}" class="mh-btn mh-btn-outline">
+                    <i class="fas fa-user"></i>
+                    ثبت‌نام مشتری
+                </a>
+                <a href="/contact/" class="mh-btn mh-btn-outline">
+                    <i class="fas fa-headset"></i>
+                    تماس با پشتیبانی
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
 
 {% block javascripts %}
-
-{% endblock javascripts %}
+<script>
+    new WOW().init();
+</script>
+{% endblock %}

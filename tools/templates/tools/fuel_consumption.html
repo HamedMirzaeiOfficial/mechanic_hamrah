@@ -1,0 +1,30 @@
+{% extends 'tools/partials/calculator_layout.html' %}
+{% load humanize %}
+
+{% block calculator_head_class %}mh-tool-page-head--green{% endblock %}
+{% block calculator_icon %}fa-gas-pump{% endblock %}
+{% block calculator_subtitle %}مصرف سوخت و هزینه سفر را از مسافت و بنزین مصرفی محاسبه کنید.{% endblock %}
+
+{% block result_content %}
+{% if result %}
+<div class="mh-result-grid">
+    <div class="mh-result-item mh-result-item--highlight">
+        <span class="mh-result-label">مصرف هر ۱۰۰ کیلومتر</span>
+        <span class="mh-result-value">{{ result.per_100km }} <small>لیتر</small></span>
+    </div>
+    <div class="mh-result-item">
+        <span class="mh-result-label">هزینه کل سوخت</span>
+        <span class="mh-result-value">{{ result.total_cost|floatformat:0|intcomma:False }} <small>تومان</small></span>
+    </div>
+    <div class="mh-result-item">
+        <span class="mh-result-label">هزینه هر کیلومتر</span>
+        <span class="mh-result-value">{{ result.cost_per_km|floatformat:0|intcomma:False }} <small>تومان</small></span>
+    </div>
+</div>
+{% else %}
+<div class="mh-result-placeholder">
+    <i class="fas fa-exclamation-circle"></i>
+    <p>مقادیر وارد شده معتبر نیستند.</p>
+</div>
+{% endif %}
+{% endblock %}

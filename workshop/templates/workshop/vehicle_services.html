@@ -1,0 +1,265 @@
+{% extends 'workshop/base_workshop.html' %}
+{% load humanize mh_jalali_tags %}
+
+{% block workshop_actions %}
+<a href="{% url 'workshop:vehicles' %}" class="mh-btn mh-btn-ghost">
+    <i class="fas fa-arrow-right"></i> لیست خودروها
+</a>
+{% endblock %}
+
+{% block workshop_content %}
+<div class="mh-card mh-card--elevated mb-3">
+    <div class="mh-card-body">
+        <div class="mh-vehicle-summary mh-vehicle-summary--rich">
+            <span class="mh-vehicle-summary__icon"><i class="fas fa-car"></i></span>
+            <div class="mh-vehicle-summary__main">
+                <h2>{{ vehicle.brand }} {{ vehicle.model }} <small>({{ vehicle.year }})</small></h2>
+                <ul class="mh-vehicle-summary__meta">
+                    <li>
+                        <span>پلاک</span>
+                        <strong dir="ltr">{{ vehicle.plate }}</strong>
+                    </li>
+                    <li>
+                        <span>مشتری</span>
+                        <strong>{{ vehicle.customer.full_name }}</strong>
+                    </li>
+                    <li>
+                        <span>کیلومتر</span>
+                        <strong>{{ vehicle.current_km|intcomma:False }} km</strong>
+                    </li>
+                </ul>
+                {% if vehicle.customer_vehicle %}
+                <span class="mh-badge mh-badge--paid mt-2"><i class="fas fa-link"></i> لینک به پروفایل مشتری</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if active_plans %}
+<div class="mh-card mb-3">
+    <div class="mh-card-header"><h2><i class="fas fa-calendar-check"></i> سررسیدهای پیش‌رو</h2></div>
+    <div class="mh-card-body p-0">
+        <div class="mh-data-table-wrap">
+            <table class="mh-data-table">
+                <thead>
+                    <tr>
+                        <th>سرویس</th>
+                        <th>km سررسید</th>
+                        <th>تاریخ سررسید</th>
+                        <th>وضعیت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for plan in active_plans %}
+                    <tr>
+                        <td><strong>{{ plan.display_title }}</strong></td>
+                        <td>{% if plan.next_due_km %}{{ plan.next_due_km|intcomma:False }}{% else %}—{% endif %}</td>
+                        <td>{% if plan.next_due_date %}{{ plan.next_due_date|jalali_date }}{% else %}—{% endif %}</td>
+                        <td>
+                            {% if vehicle.current_km and plan.next_due_km and vehicle.current_km >= plan.next_due_km %}
+                            <span class="mh-badge mh-badge--pending">سررسید گذشته</span>
+                            {% elif plan.next_due_km and vehicle.current_km and plan.next_due_km|add:"-1000" <= vehicle.current_km %}
+                            <span class="mh-badge mh-badge--pending">نزدیک</span>
+                            {% else %}
+                            <span class="mh-badge mh-badge--paid">عادی</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="mh-card mh-card--elevated mh-card--form">
+    <div class="mh-card-header">
+        <div>
+            <h2><i class="fas fa-screwdriver-wrench" style="color:var(--mh-primary);margin-left:0.5rem;"></i> برنامه سرویس و نگهداری</h2>
+            <p class="mh-form-hint mb-0 mt-1">بازه کیلومتر یا ماه را تعیین کنید تا سررسید بعدی محاسبه شود.</p>
+        </div>
+    </div>
+    <div class="mh-card-body">
+        <div class="mh-service-presets" id="servicePresets">
+            <span class="mh-service-presets__label">افزودن سریع:</span>
+            {% for preset in service_presets %}
+            <button type="button" class="mh-service-preset-btn" data-preset-type="{{ preset.type }}"
+                    data-interval-km="{{ preset.interval_km }}" data-interval-months="{{ preset.interval_months }}">
+                {{ preset.label }}
+            </button>
+            {% endfor %}
+        </div>
+
+        <form method="post" class="mh-form" id="servicePlanForm" novalidate>
+            {% csrf_token %}
+            {{ plan_formset.management_form }}
+
+            {% if plan_formset.non_form_errors %}
+            <div class="mh-alert mh-alert--danger mb-3">{{ plan_formset.non_form_errors }}</div>
+            {% endif %}
+
+            <div class="mh-service-plan-list" id="servicePlanList">
+                {% for plan_form in plan_formset %}
+                <article class="mh-service-plan-card{% if not plan_form.instance.pk %} mh-service-plan-card--draft{% endif %}"
+                         data-plan-card>
+                    <header class="mh-service-plan-card__head">
+                        <div class="mh-service-plan-card__title">
+                            <span class="mh-service-plan-card__index">{{ forloop.counter }}</span>
+                            <strong>{% if plan_form.instance.pk %}{{ plan_form.instance.display_title }}{% else %}سرویس جدید{% endif %}</strong>
+                        </div>
+                        <div class="mh-service-plan-card__actions">
+                            <label class="mh-checkbox mh-checkbox--compact">
+                                {{ plan_form.is_active }}
+                                <span class="mh-checkbox__box" aria-hidden="true"><i class="fas fa-check"></i></span>
+                                <span>فعال</span>
+                            </label>
+                            {% if plan_form.DELETE %}
+                            <label class="mh-checkbox mh-checkbox--danger mh-checkbox--compact">
+                                {{ plan_form.DELETE }}
+                                <span class="mh-checkbox__box" aria-hidden="true"><i class="fas fa-trash"></i></span>
+                                <span>حذف</span>
+                            </label>
+                            {% endif %}
+                        </div>
+                    </header>
+
+                    {{ plan_form.id }}
+
+                    <div class="mh-service-plan-card__body">
+                        <div class="mh-service-plan-card__section">
+                            <h3>نوع سرویس</h3>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <label class="mh-form-label">دسته</label>
+                                    <div class="mh-select">{{ plan_form.service_type }}</div>
+                                    {% if plan_form.service_type.errors %}
+                                    <div class="mh-form-error">{{ plan_form.service_type.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6 mh-service-custom-wrap" hidden>
+                                    <label class="mh-form-label">عنوان سفارشی</label>
+                                    {{ plan_form.custom_title }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mh-service-plan-card__section">
+                            <h3>بازه تکرار</h3>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <label class="mh-form-label">هر چند کیلومتر</label>
+                                    {{ plan_form.interval_km }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="mh-form-label">هر چند ماه</label>
+                                    {{ plan_form.interval_months }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mh-service-plan-card__section">
+                            <h3>آخرین انجام</h3>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <label class="mh-form-label">کیلومتر</label>
+                                    {{ plan_form.last_service_km }}
+                                </div>
+                                <div class="col-md-6">
+                                    {% include 'mh/includes/form_field.html' with field=plan_form.last_service_date group_class='mb-0' %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mh-service-plan-card__section">
+                            <label class="mh-form-label">یادداشت</label>
+                            {{ plan_form.notes }}
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+
+            <div class="mh-form-submit-wrap mt-3">
+                <button type="submit" class="mh-btn mh-btn-primary">
+                    <i class="fas fa-save"></i> ذخیره برنامه سرویس
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ block.super }}
+<script>
+(function () {
+    const SERVICE_OTHER = 'other';
+    const cards = document.querySelectorAll('[data-plan-card]');
+
+    function syncCustomTitle(card) {
+        const select = card.querySelector('select[name$="-service_type"]');
+        const wrap = card.querySelector('.mh-service-custom-wrap');
+        if (!select || !wrap) return;
+        const show = select.value === SERVICE_OTHER;
+        wrap.hidden = !show;
+    }
+
+    function syncDeleteState(card) {
+        const del = card.querySelector('input[name$="-DELETE"]');
+        if (!del) return;
+        card.classList.toggle('mh-service-plan-card--deleted', del.checked);
+    }
+
+    cards.forEach((card) => {
+        const select = card.querySelector('select[name$="-service_type"]');
+        select?.addEventListener('change', () => syncCustomTitle(card));
+        const del = card.querySelector('input[name$="-DELETE"]');
+        del?.addEventListener('change', () => syncDeleteState(card));
+        syncCustomTitle(card);
+        syncDeleteState(card);
+    });
+
+    document.querySelectorAll('.mh-service-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const type = btn.dataset.presetType;
+            const km = btn.dataset.intervalKm;
+            const months = btn.dataset.intervalMonths;
+            let target = null;
+
+            cards.forEach((card) => {
+                if (target) return;
+                const del = card.querySelector('input[name$="-DELETE"]');
+                if (del?.checked) return;
+                const select = card.querySelector('select[name$="-service_type"]');
+                if (select && !select.value) target = card;
+            });
+
+            if (!target) {
+                target = Array.from(cards).find((card) => {
+                    const del = card.querySelector('input[name$="-DELETE"]');
+                    return !del?.checked;
+                });
+            }
+            if (!target) return;
+
+            const select = target.querySelector('select[name$="-service_type"]');
+            const kmInput = target.querySelector('input[name$="-interval_km"]');
+            const monthInput = target.querySelector('input[name$="-interval_months"]');
+            if (select) {
+                select.value = type;
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            if (kmInput) kmInput.value = km;
+            if (monthInput) monthInput.value = months;
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    });
+
+    if (typeof window.initMhJalaliDatepicker === 'function') {
+        window.initMhJalaliDatepicker();
+    }
+})();
+</script>
+{% endblock %}

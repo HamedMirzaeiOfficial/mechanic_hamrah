@@ -1,0 +1,17 @@
+<div class="mh-input-icon mh-input-icon--calendar">
+    <input
+        type="text"
+        id="{{ input_id }}"
+        name="{{ input_name|default:input_id }}"
+        class="mh-form-control mh-jalali-date"
+        data-jdp
+        autocomplete="off"
+        dir="ltr"
+        inputmode="numeric"
+        placeholder="{{ placeholder|default:'۱۴۰۴/۰۶/۰۵' }}"
+        {% if required %}required{% endif %}
+        {% if disabled %}disabled{% endif %}
+        {% if value %}value="{{ value }}"{% endif %}
+    >
+    <i class="fas fa-calendar-days" aria-hidden="true"></i>
+</div>

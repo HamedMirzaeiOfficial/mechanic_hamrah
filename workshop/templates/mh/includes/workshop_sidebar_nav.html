@@ -1,0 +1,58 @@
+<div class="nav-label">کارگاه</div>
+<a href="{% url 'workshop:dashboard' %}" class="{% if mh_panel_nav == 'dashboard' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-th-large"></i></span>
+    <span class="mh-nav-text">داشبورد</span>
+</a>
+<a href="{% url 'workshop:customers' %}" class="{% if mh_panel_nav == 'customers' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-users"></i></span>
+    <span class="mh-nav-text">مشتریان</span>
+</a>
+<a href="{% url 'workshop:vehicles' %}" class="{% if mh_panel_nav == 'vehicles' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-car"></i></span>
+    <span class="mh-nav-text">خودروها</span>
+</a>
+<a href="{% url 'workshop:invoices' %}" class="{% if mh_panel_nav == 'invoices' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-file-invoice-dollar"></i></span>
+    <span class="mh-nav-text">فاکتورها</span>
+</a>
+<a href="{% url 'workshop:accounting' %}" class="{% if mh_panel_nav == 'accounting' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-chart-line"></i></span>
+    <span class="mh-nav-text">حسابداری</span>
+</a>
+<a href="{% url 'workshop:reports' %}" class="{% if mh_panel_nav == 'reports' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-chart-pie"></i></span>
+    <span class="mh-nav-text">گزارشات</span>
+</a>
+<a href="{% url 'workshop:expenses' %}" class="{% if mh_panel_nav == 'expenses' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-receipt"></i></span>
+    <span class="mh-nav-text">هزینه‌ها</span>
+</a>
+<a href="{% url 'workshop:reminders' %}" class="{% if mh_panel_nav == 'reminders' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-bell"></i></span>
+    <span class="mh-nav-text">یادآورها</span>
+</a>
+<a href="{% url 'workshop:appointments' %}" class="{% if mh_panel_nav == 'appointments' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-calendar-check"></i></span>
+    <span class="mh-nav-text">نوبت‌ها</span>
+    {% if appointments_pending_count %}
+    <span class="mh-nav-badge">{{ appointments_pending_count }}</span>
+    {% endif %}
+</a>
+<a href="{% url 'workshop:sms' %}" class="{% if mh_panel_nav == 'sms' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-sms"></i></span>
+    <span class="mh-nav-text">پیامک</span>
+</a>
+
+<div class="nav-label mt-2">تنظیمات</div>
+<a href="{% url 'workshop:settings' %}" class="{% if mh_panel_nav == 'settings' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-cog"></i></span>
+    <span class="mh-nav-text">تنظیمات کارگاه</span>
+</a>
+<a href="{% url 'blog:workshop-articles' %}" class="{% if mh_blog_workshop_active %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-newspaper"></i></span>
+    <span class="mh-nav-text">مقالات فنی</span>
+</a>
+<a href="{% url 'accounts:profile' %}" class="{% if mh_panel_nav == 'profile' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-user"></i></span>
+    <span class="mh-nav-text">پروفایل من</span>
+</a>

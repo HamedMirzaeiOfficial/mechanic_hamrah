@@ -1,0 +1,21 @@
+{% load mh_jalali_tags %}
+<div class="mh-alert mh-alert--warning mh-appointment-banner" role="status">
+    <div class="mh-appointment-banner__main">
+        <i class="fas fa-calendar-check"></i>
+        <div>
+            <strong>{{ appointments_pending_count }} نوبت در انتظار تأیید</strong>
+            <p class="mb-0">
+                {% for appointment in pending_appointments|slice:":3" %}
+                <span class="mh-appointment-banner__item">
+                    {{ appointment.customer.first_name|default:appointment.customer.phone }}
+                    — {{ appointment.get_service_type_display }}
+                    ({{ appointment.preferred_date|jalali_date }}{% if appointment.preferred_time %} {{ appointment.preferred_time }}{% endif %})
+                </span>{% if not forloop.last %} · {% endif %}
+                {% endfor %}
+            </p>
+        </div>
+    </div>
+    <a href="{% url 'workshop:appointments' %}?status=pending" class="mh-btn mh-btn-primary mh-btn--sm">
+        <i class="fas fa-eye"></i> مشاهده و تأیید
+    </a>
+</div>

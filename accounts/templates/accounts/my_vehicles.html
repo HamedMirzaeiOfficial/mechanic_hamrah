@@ -1,0 +1,79 @@
+{% extends 'mh/layouts/internal_base.html' %}
+{% load humanize %}
+
+{% block sidebar_nav %}
+{% include 'mh/includes/tools_sidebar_nav.html' %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'accounts:profile' as profile_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=profile_section_url section_label='پروفایل' section_icon='fas fa-user' %}
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'accounts:my-vehicle-add' %}" class="mh-btn mh-btn-primary mh-btn--sm">
+    <i class="fas fa-plus"></i> خودرو جدید
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="mh-page-hero" style="margin-bottom:1.25rem;">
+    <div class="mh-page-hero__inner">
+        <h2>خودروهای من</h2>
+        <p>مدل و مشخصات خودروهایتان را ثبت کنید تا کارگاه‌ها سرویس‌ها را دقیق‌تر پیگیری کنند.</p>
+    </div>
+</div>
+
+{% if vehicles %}
+<div class="mh-vehicle-grid">
+    {% for vehicle in vehicles %}
+    <div class="mh-vehicle-card{% if vehicle.is_primary %} mh-vehicle-card--primary{% endif %}">
+        <div class="mh-vehicle-card__head">
+            <span class="mh-vehicle-card__icon"><i class="fas fa-car"></i></span>
+            <div>
+                <h3>{{ vehicle.brand }} {{ vehicle.model }}</h3>
+                <p dir="ltr">{{ vehicle.plate }}</p>
+            </div>
+            {% if vehicle.is_primary %}
+            <span class="mh-badge mh-badge--paid">اصلی</span>
+            {% endif %}
+        </div>
+        <ul class="mh-vehicle-card__meta">
+            <li><i class="fas fa-calendar"></i> سال {{ vehicle.year }}</li>
+            <li><i class="fas fa-gas-pump"></i> {{ vehicle.get_fuel_type_display }}</li>
+            <li><i class="fas fa-gauge"></i> {{ vehicle.current_km|intcomma:False }} km</li>
+        </ul>
+        <div class="mh-vehicle-card__actions">
+            <a href="{% url 'accounts:my-vehicle-edit' vehicle.pk %}" class="mh-btn mh-btn-ghost mh-btn--sm">
+                <i class="fas fa-pen"></i> ویرایش
+            </a>
+            <form method="post" action="{% url 'accounts:my-vehicle-delete' vehicle.pk %}">
+                {% csrf_token %}
+                <button type="button" class="mh-btn mh-btn-ghost mh-btn--sm" style="color:#dc2626;"
+                    data-mh-confirm
+                    data-mh-confirm-danger
+                    data-mh-confirm-title="حذف خودرو"
+                    data-mh-confirm-message="خودرو «{{ vehicle.brand }} {{ vehicle.model }}» با پلاک {{ vehicle.plate }} حذف شود؟"
+                    data-mh-confirm-ok="حذف">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="mh-card">
+    <div class="mh-card-body">
+        <div class="mh-empty-state mh-empty-state--soft">
+            <i class="fas fa-car"></i>
+            <h3>خودرویی ثبت نشده</h3>
+            <p>برند، مدل و پلاک خودرو را اضافه کنید.</p>
+            <a href="{% url 'accounts:my-vehicle-add' %}" class="mh-btn mh-btn-primary mh-btn--lg">
+                <i class="fas fa-plus"></i> ثبت خودرو
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

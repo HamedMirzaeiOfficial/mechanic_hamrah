@@ -1,0 +1,67 @@
+{% load static %}
+<div id="mhToastContainer" class="mh-toast-container" aria-live="polite" aria-atomic="true"></div>
+<script>
+(function () {
+    const ICONS = {
+        success: 'fa-circle-check',
+        danger: 'fa-circle-xmark',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info',
+    };
+
+    function normalizeType(type) {
+        if (!type) return 'info';
+        if (type === 'error') return 'danger';
+        if (type.includes(' ')) return type.split(' ').filter(Boolean)[0] || 'info';
+        return type;
+    }
+
+    window.mhNotify = function (message, type) {
+        const container = document.getElementById('mhToastContainer');
+        if (!container || !message) return;
+
+        const toastType = normalizeType(type);
+        const toast = document.createElement('div');
+        toast.className = 'mh-toast mh-toast--' + toastType;
+        toast.setAttribute('role', 'alert');
+        toast.innerHTML =
+            '<i class="fas ' + (ICONS[toastType] || ICONS.info) + '" aria-hidden="true"></i>' +
+            '<span class="mh-toast__text"></span>' +
+            '<button type="button" class="mh-toast__close" aria-label="بستن"><i class="fas fa-xmark"></i></button>';
+        toast.querySelector('.mh-toast__text').textContent = message;
+
+        const close = () => {
+            toast.classList.add('mh-toast--hide');
+            setTimeout(() => toast.remove(), 280);
+        };
+
+        toast.querySelector('.mh-toast__close').addEventListener('click', close);
+        container.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('mh-toast--show'));
+
+        const delay = window.innerWidth < 768 ? 5000 : 6000;
+        const timer = setTimeout(close, delay);
+        toast.addEventListener('mouseenter', () => clearTimeout(timer));
+    };
+
+    window.notify = window.mhNotify;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const dataEl = document.getElementById('mh-django-messages');
+        if (!dataEl) return;
+        try {
+            const items = JSON.parse(dataEl.textContent);
+            items.forEach(function (item) {
+                mhNotify(item.text, item.type);
+            });
+        } catch (e) {}
+        dataEl.remove();
+    });
+})();
+</script>
+{% if messages %}
+<script id="mh-django-messages" type="application/json">[
+{% for message in messages %}{"text": "{{ message|escapejs }}", "type": "{{ message.tags }}"}{% if not forloop.last %},{% endif %}
+{% endfor %}
+]</script>
+{% endif %}

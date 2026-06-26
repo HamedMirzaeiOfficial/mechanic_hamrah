@@ -1,0 +1,45 @@
+{% extends 'mh/layouts/internal_base.html' %}
+
+{% block sidebar_nav %}
+{% include 'mh/includes/tools_sidebar_nav.html' %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'accounts:my-vehicles' as vehicles_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=vehicles_section_url section_label='خودروهای من' section_icon='fas fa-car' %}
+{% endblock %}
+
+{% block content %}
+<div class="mh-card mh-card--elevated mh-card--form">
+    <div class="mh-card-header">
+        <h2><i class="fas fa-car" style="color:var(--mh-primary);margin-left:0.5rem;"></i> {{ page_title }}</h2>
+    </div>
+    <div class="mh-card-body">
+        <form method="post" class="mh-form" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-12">{% include 'mh/includes/form_field.html' with field=form.plate %}</div>
+                <div class="col-md-6">{% include 'mh/includes/form_field.html' with field=form.brand %}</div>
+                <div class="col-md-6">{% include 'mh/includes/form_field.html' with field=form.model %}</div>
+                <div class="col-md-6">{% include 'mh/includes/form_field.html' with field=form.year %}</div>
+                <div class="col-md-6">{% include 'mh/includes/form_field.html' with field=form.fuel_type %}</div>
+                <div class="col-md-6">{% include 'mh/includes/form_field.html' with field=form.current_km %}</div>
+                <div class="col-md-6">{% include 'mh/includes/form_field.html' with field=form.color %}</div>
+                <div class="col-12">{% include 'mh/includes/form_field.html' with field=form.notes %}</div>
+                <div class="col-12">
+                    <label class="mh-checkbox">
+                        {{ form.is_primary }}
+                        <span>خودرو اصلی من</span>
+                    </label>
+                </div>
+            </div>
+            <div class="mh-form-submit-wrap mt-3">
+                <button type="submit" class="mh-btn mh-btn-primary">
+                    <i class="fas fa-save"></i> ذخیره
+                </button>
+                <a href="{% url 'accounts:my-vehicles' %}" class="mh-btn mh-btn-ghost">انصراف</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'workshop/base_workshop.html' %}
+{% load humanize mh_jalali_tags %}
+
+{% block workshop_actions %}
+<a href="{% url 'workshop:expense-add' %}" class="mh-btn mh-btn-ghost">
+    <i class="fas fa-minus-circle"></i> ثبت هزینه
+</a>
+<a href="{% url 'workshop:invoice-add' %}" class="mh-btn mh-btn-primary">
+    <i class="fas fa-plus"></i> فاکتور جدید
+</a>
+{% endblock %}
+
+{% block workshop_content %}
+{% if report %}
+<div class="mh-stat-cards">
+    <div class="mh-stat-card">
+        <div class="mh-stat-card-icon green"><i class="fas fa-arrow-trend-up"></i></div>
+        <div>
+            <div class="mh-stat-card-value">{{ report.revenue_paid|floatformat:0|intcomma:False }}</div>
+            <div class="mh-stat-card-label">درآمد پرداخت‌شده (ماه)</div>
+        </div>
+    </div>
+    <div class="mh-stat-card">
+        <div class="mh-stat-card-icon red"><i class="fas fa-arrow-trend-down"></i></div>
+        <div>
+            <div class="mh-stat-card-value">{{ report.expenses_total|floatformat:0|intcomma:False }}</div>
+            <div class="mh-stat-card-label">هزینه‌ها (ماه)</div>
+        </div>
+    </div>
+    <div class="mh-stat-card">
+        <div class="mh-stat-card-icon {% if report.profit >= 0 %}blue{% else %}amber{% endif %}"><i class="fas fa-scale-balanced"></i></div>
+        <div>
+            <div class="mh-stat-card-value">{{ report.profit|floatformat:0|intcomma:False }}</div>
+            <div class="mh-stat-card-label">سود خالص (ماه)</div>
+        </div>
+    </div>
+    <div class="mh-stat-card">
+        <div class="mh-stat-card-icon amber"><i class="fas fa-clock"></i></div>
+        <div>
+            <div class="mh-stat-card-value">{{ report.revenue_pending|floatformat:0|intcomma:False }}</div>
+            <div class="mh-stat-card-label">در انتظار وصول</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-8">
+        <div class="mh-card mh-card--elevated">
+            <div class="mh-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h2>نمودار درآمد و هزینه — {{ report.period_label }}</h2>
+                <a href="{% url 'workshop:reports' %}" class="mh-btn mh-btn-ghost mh-btn--sm">گزارش کامل</a>
+            </div>
+            <div class="mh-card-body">
+                <div class="mh-accounting-chart">
+                    {% for point in report.daily_chart %}
+                    <div class="mh-accounting-chart__col" title="{{ point.date|jalali_date }}">
+                        <div class="mh-accounting-chart__bars">
+                            <span class="mh-accounting-chart__bar mh-accounting-chart__bar--revenue" style="height: {{ point.revenue_pct }}%;"></span>
+                            <span class="mh-accounting-chart__bar mh-accounting-chart__bar--expense" style="height: {{ point.expenses_pct }}%;"></span>
+                        </div>
+                        <small>{{ point.label }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="mh-accounting-legend mt-3">
+                    <span><i class="mh-dot mh-dot--green"></i> درآمد</span>
+                    <span><i class="mh-dot mh-dot--red"></i> هزینه</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="mh-card mh-card--elevated h-100">
+            <div class="mh-card-header"><h2>امروز</h2></div>
+            <div class="mh-card-body">
+                <ul class="mh-accounting-summary-list">
+                    <li><span>درآمد پرداخت‌شده</span><strong>{{ today_report.revenue_paid|intcomma:False }} تومان</strong></li>
+                    <li><span>در انتظار</span><strong>{{ today_report.revenue_pending|intcomma:False }} تومان</strong></li>
+                    <li><span>هزینه</span><strong>{{ today_report.expenses_total|intcomma:False }} تومان</strong></li>
+                    <li><span>سود امروز</span><strong>{{ today_report.profit|intcomma:False }} تومان</strong></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="mh-card mh-card--elevated">
+            <div class="mh-card-header"><h2>پرفروش‌ترین خدمات / قطعات</h2></div>
+            <div class="mh-card-body p-0">
+                {% if report.top_services %}
+                <div class="mh-data-table-wrap">
+                    <table class="mh-data-table">
+                        <thead><tr><th>شرح</th><th>تعداد</th><th>جمع</th></tr></thead>
+                        <tbody>
+                            {% for row in report.top_services %}
+                            <tr>
+                                <td>{{ row.title }}</td>
+                                <td>{{ row.count }}</td>
+                                <td>{{ row.total|floatformat:0|intcomma:False }} تومان</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="mh-form-hint p-3 mb-0">داده‌ای برای این بازه وجود ندارد.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="mh-card mh-card--elevated">
+            <div class="mh-card-header"><h2>هزینه‌ها بر اساس دسته</h2></div>
+            <div class="mh-card-body p-0">
+                {% if report.expenses_by_category %}
+                <div class="mh-data-table-wrap">
+                    <table class="mh-data-table">
+                        <thead><tr><th>دسته</th><th>تعداد</th><th>جمع</th></tr></thead>
+                        <tbody>
+                            {% for row in report.expenses_by_category %}
+                            <tr>
+                                <td>{{ row.label }}</td>
+                                <td>{{ row.count }}</td>
+                                <td>{{ row.total|intcomma:False }} تومان</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="mh-form-hint p-3 mb-0">هزینه‌ای ثبت نشده است. <a href="{% url 'workshop:expense-add' %}">ثبت هزینه</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mh-quick-actions mt-3">
+    <a href="{% url 'workshop:reports' %}" class="mh-quick-action"><span class="mh-quick-action__icon"><i class="fas fa-chart-pie"></i></span>گزارشات</a>
+    <a href="{% url 'workshop:expenses' %}" class="mh-quick-action"><span class="mh-quick-action__icon"><i class="fas fa-receipt"></i></span>لیست هزینه‌ها</a>
+    <a href="{% url 'workshop:invoices' %}" class="mh-quick-action"><span class="mh-quick-action__icon"><i class="fas fa-file-invoice-dollar"></i></span>فاکتورها</a>
+</div>
+{% endif %}
+{% endblock %}

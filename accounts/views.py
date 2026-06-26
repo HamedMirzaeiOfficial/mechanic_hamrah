@@ -210,17 +210,35 @@ class PasswordChangeView(LoginRequiredMixin, SuccessMessageMixin, PasswordChange
     template_name = 'accounts/password_change.html'
     model = User
     success_url = reverse_lazy('accounts:password-change')
-    success_message = 'کلمه‌عبور جدید با موفقیت ثبت گردید.'
+    success_message = 'کلمه‌عبور جدید با موفقیت ثبت شد.'
 
     def get_form(self, form_class=None):
         form = super().get_form(form_class=form_class)
         form.fields["old_password"].label = 'کلمه عبور فعلی'
         form.fields["new_password1"].label = 'کلمه عبور جدید'
         form.fields["new_password2"].label = 'تایید کلمه عبور جدید'
-        form.fields["old_password"].widget.attrs['title'] = ''
-        form.fields["new_password1"].widget.attrs['title']  = ''
-        form.fields["new_password2"].widget.attrs['title']  = ''
+        for name in ('old_password', 'new_password1', 'new_password2'):
+            placeholders = {
+                'old_password': 'رمز فعلی خود را وارد کنید',
+                'new_password1': 'رمز جدید (حداقل ۸ کاراکتر)',
+                'new_password2': 'تکرار رمز جدید',
+            }
+            form.fields[name].widget.attrs.update({
+                'class': 'mh-form-control',
+                'dir': 'ltr',
+                'autocomplete': 'off',
+                'placeholder': placeholders[name],
+            })
         return form
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        context['page_title'] = 'تغییر کلمه عبور'
+        context['active_nav'] = 'profile'
+        context['is_workshop_owner'] = user.is_verified_workshop_owner
+        context['is_customer'] = user.is_verified_customer
+        return context
 
 
 # ------------------------------ Users View ------------------------------
@@ -394,14 +412,98 @@ class ProfileView(LoginRequiredMixin, SuccessMessageMixin, generic.UpdateView):
     model = User
     template_name = 'accounts/profile.html'
     success_url = reverse_lazy('accounts:profile')
-    success_message = 'به‌روزرسانی انجام گردید.'
+    success_message = 'پروفایل با موفقیت به‌روزرسانی شد.'
     form_class = ProfileForm
 
     def get_object(self):
         return self.request.user
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        context['page_title'] = 'پروفایل من'
+        context['active_nav'] = 'profile'
+        context['is_workshop_owner'] = user.is_verified_workshop_owner
+        context['is_customer'] = user.is_verified_customer
+
+        context['national_id'] = user.national_id
+        if not context['national_id']:
+            profile = getattr(user, 'workshop_owner_profile', None) or getattr(user, 'customer_profile', None)
+            if profile:
+                context['national_id'] = profile.national_id
+
+        if context['is_workshop_owner']:
+            from workshop.services import get_user_workshop
+            context['workshop'] = get_user_workshop(user)
+
+        if context['is_customer']:
+            from accounts.models import CustomerVehicle
+            context['customer_vehicles'] = CustomerVehicle.objects.filter(owner=user)[:5]
+
+        return context
+
 
 # ------------------------------ User verifications ------------------------------
+
+def _verification_page_context(request, page_title):
+    from accounts.mh_app import is_mh_app_user, get_mh_app_home_url
+    from django.urls import reverse
+
+    user = request.user
+    ctx = {
+        'page_title': page_title,
+        'active_nav': 'profile',
+        'is_workshop_owner': getattr(user, 'is_verified_workshop_owner', False),
+        'is_customer': getattr(user, 'is_verified_customer', False),
+        'profile_url': reverse('accounts:profile'),
+        'home_url': get_mh_app_home_url(user) if is_mh_app_user(user) else reverse('main:dashboard'),
+    }
+    if ctx['is_workshop_owner']:
+        from workshop.services import get_user_workshop
+        ctx['workshop'] = get_user_workshop(user)
+    return ctx
+
+
+def _verification_template(request, mh_template, legacy_template):
+    from accounts.mh_app import is_mh_app_user
+    if is_mh_app_user(request.user):
+        return mh_template
+    return legacy_template
+
+
+def _send_email_verification_code(request, user):
+    from django.conf import settings
+
+    VerifyCode.objects.filter(user=user, subject='email', status=1).update(status=0)
+    try:
+        verify_code = VerifyCode.objects.create(user=user, subject='email')
+    except Exception:
+        return False, 'خطا در ایجاد کد تأیید.'
+
+    data = {
+        'user': user,
+        'code': verify_code.code,
+        'domain': request.get_host(),
+        'site_name': 'مکانیک همراه',
+    }
+    email_body = get_template('accounts/email_verification_txt.html').render(data)
+    from_email = settings.DEFAULT_FROM_EMAIL or 'Mecanic Hamrah <noreply@localhost>'
+    try:
+        msg = EmailMessage(
+            'تأیید ایمیل — مکانیک همراه',
+            email_body,
+            from_email,
+            [user.email],
+        )
+        msg.content_subtype = 'html'
+        msg.send(fail_silently=False)
+    except Exception:
+        verify_code.status = 0
+        verify_code.save(update_fields=['status'])
+        return False, 'خطا در ارسال ایمیل. تنظیمات SMTP را بررسی کنید.'
+    return True, ''
+
+
 # ------------------------------ Phone verification ------------------------------
 @login_required()
 def phone_verification(request):
@@ -472,75 +574,67 @@ def phone_verification_check(request):
 # ------------------------------ Email verification ------------------------------
 @login_required()
 def email_verification(request):
-    template_name = 'accounts/email_verification.html'
-    context = {}
+    template_name = _verification_template(
+        request,
+        'accounts/mh_email_verification.html',
+        'accounts/email_verification.html',
+    )
+    context = _verification_page_context(request, 'تأیید ایمیل')
 
     if request.method == 'POST':
         the_user = request.user
         if not the_user.email:
-            messages.error(request, "ایمیل خود را در مشخصات فردی ثبت نمایید!")
+            messages.error(request, 'ابتدا ایمیل خود را در پروفایل ثبت کنید.')
             return redirect('accounts:email-verification')
-        
-        send_verify_code = request.POST.get('send_verify_code', None)
-        if send_verify_code == '1':
-            try:
-                new_vertify_code = VerifyCode.objects.create(user=the_user, subject="email")
-            except Exception as e:
-                messages.error(request, "خطا در ایجاد کد تایید!")
-                return redirect('accounts:email-verification')
-            
-            data = {
-                "user": the_user,
-                "code": new_vertify_code.code,
-                "domain": 'sdopro.sdata.ir'
-            }
-            email_message = get_template('accounts/email_verification_txt.html').render(data)
-            try:
-                msg = EmailMessage(
-                    f"تایید ایمیل در اس دو",
-                    email_message,
-                    'Sdo <info@sdo.ir>',
-                    [the_user.email]
-                )
-                msg.content_subtype = "html"
-                msg.send()
-            except Exception as e:
-                messages.error(request, "خطا در ارسال ایمیل!")
-                return redirect('accounts:email-verification') 
-            else:
+
+        if request.POST.get('send_verify_code') == '1':
+            ok, error = _send_email_verification_code(request, the_user)
+            if ok:
+                messages.success(request, f'کد تأیید به {the_user.email} ارسال شد.')
                 return redirect('accounts:email-verification-check')
+            messages.error(request, error)
+            return redirect('accounts:email-verification')
+
     return render(request, template_name, context)
 
 
 @login_required()
 def email_verification_check(request):
-    template_name = 'accounts/email_verification_check.html'
-    context = {}
+    template_name = _verification_template(
+        request,
+        'accounts/mh_email_verification_check.html',
+        'accounts/email_verification_check.html',
+    )
+    context = _verification_page_context(request, 'ورود کد تأیید ایمیل')
 
     if request.method == 'POST':
-        verify_code = request.POST.get('verify_code', None)
-        if verify_code:
-            the_user = request.user
-            verify = VerifyCode.objects.filter(user=the_user, subject='email', status=1)
-            if verify.exists():
-                verify = verify.last()
-                if verify.code == verify_code:
-                    the_user.valid_email = True
-                    the_user.save()
-                    verify.attempts += 1
-                    verify.status = 2
-                    verify.save()
-                    return redirect("accounts:email-verification")
-                else:
-                    verify.attempts += 1
-                    if verify.attempts >= 5:
-                        verify.status = 0
-                    verify.save()
-                    messages.error(request, "کد تایید نامعتبر است!")
-                    return render(request, template_name, context)
-            else:
-                messages.error(request, "کد تایید منقضی شده است!")
-                return redirect('accounts:email-verification-check')
+        verify_code = (request.POST.get('verify_code') or '').strip()
+        if not verify_code:
+            messages.error(request, 'کد تأیید را وارد کنید.')
+            return render(request, template_name, context)
+
+        the_user = request.user
+        verify = VerifyCode.objects.filter(user=the_user, subject='email', status=1).order_by('-created_at').first()
+        if not verify:
+            messages.error(request, 'کد تأیید منقضی شده است. دوباره درخواست دهید.')
+            return redirect('accounts:email-verification')
+
+        if verify.code == verify_code:
+            the_user.valid_email = True
+            the_user.save(update_fields=['valid_email'])
+            verify.attempts += 1
+            verify.status = 2
+            verify.save(update_fields=['attempts', 'status'])
+            messages.success(request, 'ایمیل شما با موفقیت تأیید شد.')
+            return redirect('accounts:profile')
+
+        verify.attempts += 1
+        if verify.attempts >= 5:
+            verify.status = 0
+        verify.save(update_fields=['attempts', 'status'])
+        messages.error(request, 'کد تأیید نامعتبر است.')
+        return render(request, template_name, context)
+
     return render(request, template_name, context)
 
 
@@ -555,246 +649,3 @@ def user_version_update_view(request):
     user.has_updated_version = True
     user.save()
     return HttpResponse('done')
-
-
-# ------------------------------ OTP Verification Views (همراه مکانیک) ------------------------------
-
-# تعداد حداکثر تلاش‌های ناموفق قبل از قفل شدن
-OTP_MAX_ATTEMPTS = 5
-# مدت قفل شدن (ثانیه) — 10 دقیقه
-OTP_LOCK_DURATION = 10 * 60
-# مدت اعتبار OTP (ثانیه) — 3 دقیقه
-OTP_EXPIRY_SECONDS = 3 * 60
-
-
-def _get_otp_lock_cache_key(user_id: int) -> str:
-    """کلید cache برای قفل OTP کاربر"""
-    return f"otp_lock_{user_id}"
-
-
-def _get_otp_attempts_cache_key(user_id: int) -> str:
-    """کلید cache برای شمارش تلاش‌های ناموفق OTP در پنجره ۱۰ دقیقه‌ای"""
-    return f"otp_attempts_{user_id}"
-
-
-def _is_otp_locked(user_id: int) -> bool:
-    """بررسی می‌کند که آیا کاربر در حال حاضر قفل شده است"""
-    return cache.get(_get_otp_lock_cache_key(user_id)) is not None
-
-
-def _get_remaining_lock_seconds(user_id: int) -> int:
-    """تعداد ثانیه‌های باقی‌مانده تا رفع قفل را برمی‌گرداند"""
-    ttl = cache.ttl(_get_otp_lock_cache_key(user_id))
-    return ttl if ttl and ttl > 0 else 0
-
-
-def _record_failed_attempt(user_id: int) -> int:
-    """
-    یک تلاش ناموفق ثبت می‌کند.
-    اگر تعداد تلاش‌ها به حداکثر رسید، کاربر را قفل می‌کند.
-    تعداد تلاش‌های باقی‌مانده را برمی‌گرداند.
-    """
-    attempts_key = _get_otp_attempts_cache_key(user_id)
-    # اگر کلید وجود نداشت، از صفر شروع می‌کنیم با TTL ده دقیقه
-    attempts = cache.get(attempts_key, 0) + 1
-    cache.set(attempts_key, attempts, OTP_LOCK_DURATION)
-
-    if attempts >= OTP_MAX_ATTEMPTS:
-        # قفل کردن کاربر برای ۱۰ دقیقه
-        cache.set(_get_otp_lock_cache_key(user_id), True, OTP_LOCK_DURATION)
-        # پاک کردن شمارنده تلاش‌ها (قفل جدید شروع می‌شود)
-        cache.delete(attempts_key)
-        return 0
-
-    return OTP_MAX_ATTEMPTS - attempts
-
-
-def _clear_otp_state(user_id: int):
-    """پس از تأیید موفق، وضعیت OTP کاربر را پاک می‌کند"""
-    cache.delete(_get_otp_lock_cache_key(user_id))
-    cache.delete(_get_otp_attempts_cache_key(user_id))
-
-
-def _resolve_user_from_session_token(session_token: str):
-    """
-    از روی session_token، کاربر و نوع جریان را پیدا می‌کند.
-    session_token به شکل "temp_cust_<user_id>" یا "temp_ws_<user_id>" است.
-    برمی‌گرداند: (user, subject) یا (None, None) در صورت خطا
-    """
-    if not session_token:
-        return None, None
-
-    if session_token.startswith("temp_cust_"):
-        subject = "customer_login"
-        try:
-            user_id = int(session_token[len("temp_cust_"):])
-        except (ValueError, TypeError):
-            return None, None
-    elif session_token.startswith("temp_ws_"):
-        subject = "workshop_login"
-        try:
-            user_id = int(session_token[len("temp_ws_"):])
-        except (ValueError, TypeError):
-            return None, None
-    else:
-        return None, None
-
-    try:
-        user = User.objects.get(pk=user_id)
-    except User.DoesNotExist:
-        return None, None
-
-    return user, subject
-
-
-def verify_otp_view(request, flow_type):
-    """
-    view تأیید OTP برای هر دو جریان Customer و Workshop_Owner.
-    flow_type: 'customer' یا 'workshop'
-    """
-    template_name = 'accounts/verify_otp.html'
-    context = {
-        'flow_type': flow_type,
-    }
-
-    if flow_type == 'customer':
-        subject_expected = 'customer_login'
-        success_redirect = '/tools/'
-        context['flow_title'] = 'تأیید هویت مشتری'
-        context['back_url'] = '/auth/customer/register/'
-    elif flow_type == 'workshop':
-        subject_expected = 'workshop_login'
-        success_redirect = '/workshop/'
-        context['flow_title'] = 'تأیید هویت کسب‌وکار'
-        context['back_url'] = '/auth/workshop/register/'
-    else:
-        return HttpResponseForbidden("جریان نامعتبر است.")
-
-    if request.method == 'POST':
-        session_token = request.POST.get('session_token', '').strip()
-        otp_code = request.POST.get('otp', '').strip()
-
-        # اعتبارسنجی ورودی‌ها
-        if not session_token or not otp_code:
-            context['error'] = "لطفاً کد تأیید و توکن جلسه را وارد کنید."
-            context['session_token'] = session_token
-            return render(request, template_name, context)
-
-        # پیدا کردن کاربر از session_token
-        user, subject = _resolve_user_from_session_token(session_token)
-        if user is None or subject != subject_expected:
-            context['error'] = "توکن جلسه نامعتبر است. لطفاً دوباره ثبت‌نام کنید."
-            context['session_token'] = session_token
-            return render(request, template_name, context)
-
-        # بررسی قفل بودن کاربر
-        if _is_otp_locked(user.pk):
-            remaining = _get_remaining_lock_seconds(user.pk)
-            remaining_minutes = (remaining + 59) // 60  # گرد کردن به بالا
-            context['error'] = (
-                f"حساب شما به دلیل تلاش‌های ناموفق متعدد به مدت {remaining_minutes} دقیقه قفل شده است. "
-                f"لطفاً بعد از این مدت دوباره تلاش کنید."
-            )
-            context['session_token'] = session_token
-            context['is_locked'] = True
-            context['lock_remaining_seconds'] = remaining
-            return render(request, template_name, context)
-
-        # پیدا کردن آخرین کد تأیید معتبر
-        verify_qs = VerifyCode.objects.filter(
-            user=user,
-            subject=subject,
-            status=1,  # معتبر
-        ).order_by('-created_at')
-
-        if not verify_qs.exists():
-            context['error'] = "کد تأیید یافت نشد یا منقضی شده است. لطفاً دوباره درخواست کد دهید."
-            context['session_token'] = session_token
-            return render(request, template_name, context)
-
-        verify = verify_qs.first()
-
-        # بررسی انقضای OTP (۳ دقیقه)
-        otp_age = (timezone.now() - verify.created_at).total_seconds()
-        if otp_age > OTP_EXPIRY_SECONDS:
-            # کد منقضی شده — وضعیت را نامعتبر کنیم
-            verify.status = 0
-            verify.save(update_fields=['status'])
-            context['error'] = "کد تأیید منقضی شده است. لطفاً دوباره درخواست کد دهید."
-            context['session_token'] = session_token
-            return render(request, template_name, context)
-
-        # بررسی صحت کد OTP
-        if verify.code == otp_code:
-            # تأیید موفق
-            verify.status = 2  # اعمال شده
-            verify.attempts += 1
-            verify.save(update_fields=['status', 'attempts'])
-
-            # پاک کردن وضعیت rate limiting
-            _clear_otp_state(user.pk)
-
-            # فعال‌سازی پروفایل کاربر
-            if subject == 'customer_login':
-                try:
-                    profile = user.customer_profile
-                    profile.is_verified = True
-                    profile.save(update_fields=['is_verified'])
-                except CustomerProfile.DoesNotExist:
-                    context['error'] = "پروفایل مشتری یافت نشد."
-                    context['session_token'] = session_token
-                    return render(request, template_name, context)
-            elif subject == 'workshop_login':
-                try:
-                    profile = user.workshop_owner_profile
-                    profile.is_verified = True
-                    profile.save(update_fields=['is_verified'])
-                except WorkshopOwnerProfile.DoesNotExist:
-                    context['error'] = "پروفایل کسب‌وکار یافت نشد."
-                    context['session_token'] = session_token
-                    return render(request, template_name, context)
-
-            # فعال‌سازی session کاربر
-            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-
-            return redirect(success_redirect)
-
-        else:
-            # کد اشتباه — ثبت تلاش ناموفق
-            verify.attempts += 1
-            verify.save(update_fields=['attempts'])
-
-            remaining_attempts = _record_failed_attempt(user.pk)
-
-            if remaining_attempts == 0:
-                context['error'] = (
-                    "کد تأیید اشتباه است. حساب شما به دلیل تلاش‌های ناموفق متعدد "
-                    f"به مدت ۱۰ دقیقه قفل شد."
-                )
-                context['is_locked'] = True
-                context['lock_remaining_seconds'] = OTP_LOCK_DURATION
-            else:
-                context['error'] = (
-                    f"کد تأیید اشتباه است. "
-                    f"{remaining_attempts} تلاش دیگر باقی مانده است."
-                )
-
-            context['session_token'] = session_token
-            return render(request, template_name, context)
-
-    else:
-        # GET — نمایش فرم
-        session_token = request.GET.get('session_token', '')
-        context['session_token'] = session_token
-
-    return render(request, template_name, context)
-
-
-def customer_verify_otp_view(request):
-    """تأیید OTP برای مشتری — POST /auth/customer/verify/"""
-    return verify_otp_view(request, flow_type='customer')
-
-
-def workshop_verify_otp_view(request):
-    """تأیید OTP برای کسب‌وکار — POST /auth/workshop/verify/"""
-    return verify_otp_view(request, flow_type='workshop')

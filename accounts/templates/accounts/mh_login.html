@@ -1,0 +1,161 @@
+{% extends 'accounts/base_auth.html' %}
+
+{% block title %}
+    {% if user_type == 'workshop' %}ورود کسب‌وکار{% else %}ورود مشتری{% endif %} — مکانیک همراه
+{% endblock %}
+
+{% block auth_panel %}
+<h2>{% if user_type == 'workshop' %}ورود به <em>پنل کسب‌وکار</em>{% else %}ورود به <em>حساب مشتری</em>{% endif %}</h2>
+<p class="mh-auth-panel-desc">
+    {% if user_type == 'workshop' %}
+        مشتریان، فاکتورها و یادآورهای خود را از هر جا مدیریت کنید.
+    {% else %}
+        به ابزارهای محاسباتی و مقالات تخصصی خودرو دسترسی داشته باشید.
+    {% endif %}
+</p>
+<ul class="mh-auth-features">
+    {% if user_type == 'workshop' %}
+    <li><span class="feat-icon"><i class="fas fa-users"></i></span> مدیریت مشتریان و خودروها</li>
+    <li><span class="feat-icon"><i class="fas fa-bell"></i></span> یادآور سرویس خودکار</li>
+    <li><span class="feat-icon"><i class="fas fa-chart-line"></i></span> گزارش فروش روزانه</li>
+    {% else %}
+    <li><span class="feat-icon"><i class="fas fa-calculator"></i></span> تخمین قیمت سرویس</li>
+    <li><span class="feat-icon"><i class="fas fa-oil-can"></i></span> محاسبه تعویض روغن</li>
+    <li><span class="feat-icon"><i class="fas fa-newspaper"></i></span> مقالات نگهداری خودرو</li>
+    {% endif %}
+</ul>
+{% endblock %}
+
+{% block type_badge %}
+<span class="mh-auth-type-badge {% if user_type == 'workshop' %}workshop{% endif %}">
+    <i class="fas {% if user_type == 'workshop' %}fa-store{% else %}fa-user{% endif %}"></i>
+    {% if user_type == 'workshop' %}صاحب کسب‌وکار{% else %}مشتری خودرو{% endif %}
+</span>
+{% endblock %}
+
+{% block heading %}
+    {% if user_type == 'workshop' %}ورود کسب‌وکار{% else %}ورود مشتری{% endif %}
+{% endblock %}
+
+{% block subtitle %}
+    شماره موبایل خود را وارد کنید تا کد تأیید ارسال شود.
+{% endblock %}
+
+{% block content %}
+<div x-data="loginForm()" x-init="init()">
+
+    {% if error %}
+    <div class="mh-alert mh-alert-error" role="alert">
+        <i class="fas fa-circle-exclamation"></i>
+        <span>{{ error }}</span>
+    </div>
+    {% endif %}
+
+    {% for message in messages %}
+    <div class="mh-alert mh-alert-{% if message.tags == 'error' %}error{% else %}success{% endif %}" role="alert">
+        <i class="fas fa-{% if message.tags == 'error' %}exclamation-circle{% else %}check-circle{% endif %}"></i>
+        <span>{{ message }}</span>
+    </div>
+    {% endfor %}
+
+    <form method="post" @submit="handleSubmit">
+        {% csrf_token %}
+        <input type="hidden" name="user_type" value="{{ user_type|default:'customer' }}">
+
+        <div class="mh-input-group">
+            <label for="phone" class="mh-form-label">
+                شماره موبایل <span class="required">*</span>
+            </label>
+            <div class="mh-input-field">
+                <i class="fas fa-mobile-screen-button mh-input-icon"></i>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    class="mh-form-control mh-ltr{% if form.phone.errors %} is-invalid{% endif %}"
+                    placeholder="09121234567"
+                    maxlength="11"
+                    inputmode="numeric"
+                    autocomplete="tel"
+                    required
+                    x-model="phone"
+                    @input="validatePhone"
+                >
+            </div>
+            {% if form.phone.errors %}
+                {% for e in form.phone.errors %}<div class="mh-form-error">{{ e }}</div>{% endfor %}
+            {% endif %}
+            <div class="mh-form-error" x-show="phoneError" x-text="phoneError"></div>
+        </div>
+
+        <button type="submit" class="mh-btn-auth mh-btn-auth-primary mt-2" :disabled="loading || !!phoneError">
+            <span x-show="!loading"><i class="fas fa-paper-plane"></i> دریافت کد تأیید</span>
+            <span x-show="loading" style="display:none;"><i class="fas fa-spinner mh-spin"></i> در حال ارسال...</span>
+        </button>
+    </form>
+
+    <div class="mh-auth-divider">حساب ندارید؟</div>
+
+    <div class="mh-auth-links">
+        <a href="{% if user_type == 'workshop' %}{% url 'mh_auth:workshop-register' %}{% else %}{% url 'mh_auth:customer-register' %}{% endif %}">
+            <i class="fas fa-user-plus"></i>
+            ثبت‌نام {% if user_type == 'workshop' %}کسب‌وکار{% else %}مشتری{% endif %}
+        </a>
+    </div>
+
+    <div class="mh-auth-divider">یا</div>
+
+    <div class="mh-auth-switch">
+        <a href="{% url 'mh_auth:customer-login' %}" class="{% if user_type != 'workshop' %}active{% endif %}">
+            <i class="fas fa-user"></i> مشتری
+        </a>
+        <a href="{% url 'mh_auth:workshop-login' %}" class="{% if user_type == 'workshop' %}active{% endif %}">
+            <i class="fas fa-store"></i> کسب‌وکار
+        </a>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function loginForm() {
+    return {
+        phone: '{{ form.phone.value|default:"" }}',
+        phoneError: '',
+        loading: false,
+
+        init() {
+            this.phone = this.toEnglishDigits(this.phone);
+        },
+
+        toEnglishDigits(str) {
+            return str
+                .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776)
+                .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632);
+        },
+
+        validatePhone() {
+            const val = this.toEnglishDigits(this.phone.trim());
+            this.phone = val;
+            if (!val) {
+                this.phoneError = 'شماره موبایل الزامی است.';
+            } else if (!/^09[0-9]{9}$/.test(val)) {
+                this.phoneError = 'شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.';
+            } else {
+                this.phoneError = '';
+            }
+        },
+
+        handleSubmit(e) {
+            this.validatePhone();
+            if (this.phoneError) {
+                e.preventDefault();
+                return;
+            }
+            this.loading = true;
+        }
+    };
+}
+</script>
+{% endblock %}

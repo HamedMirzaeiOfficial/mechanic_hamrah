@@ -40,7 +40,7 @@
                                 <td class="text-right">{{ item.assigned_to|truncatechars:90 }}</td>
                             {% endif %}
                             <td class="text-right">
-                                <a href="{% url "work:tasks" %}?search=id-{{ item.id }}&all_dates=on">
+                                <a href="{% url 'main:dashboard' %}">
                                     {{ item.title|truncatechars:90 }}
                                 </a>
                             </td>

@@ -1,0 +1,26 @@
+<div class="mh-form-group{% if group_class %} {{ group_class }}{% endif %}">
+    {% if field.widget_type != 'checkbox' %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% endif %}
+    {% if field.widget_type == 'select' %}
+    <div class="mh-select">
+        {{ field }}
+        <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+    </div>
+    {% elif field.widget_type == 'checkbox' %}
+    <label class="mh-checkbox" for="{{ field.id_for_label }}">
+        {{ field }}
+        <span class="mh-checkbox__box" aria-hidden="true"><i class="fas fa-check"></i></span>
+        <span class="mh-checkbox__text">{{ field.label }}</span>
+    </label>
+    {% elif field.field.widget.attrs.data_jdp or 'mh-jalali-date' in field.field.widget.attrs.class|default:'' %}
+    <div class="mh-input-icon mh-input-icon--calendar">
+        {{ field }}
+        <i class="fas fa-calendar-days" aria-hidden="true"></i>
+    </div>
+    {% else %}
+    {{ field }}
+    {% endif %}
+    {% if field.errors %}<div class="mh-form-error">{{ field.errors.0 }}</div>{% endif %}
+    {% if field.help_text %}<div class="mh-form-hint">{{ field.help_text }}</div>{% endif %}
+</div>

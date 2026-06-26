@@ -156,7 +156,7 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-xl col-md-6 col-12 mb-3">
-                    <a class="mm-ac-link" href="{% url 'work:tasks' %}?approval_pending_admin=on">
+                    <a class="mm-ac-link" href="{% url 'main:dashboard' %}">
                         <div class="mm-ac-item mm-ac-item--pending">
                             <div class="mm-ac-top">
                                 <span class="mm-ac-label">تسک در انتظار تایید مدیریت کل</span>
@@ -170,7 +170,7 @@
                 </div>
 
                 <div class="col-xl col-md-6 col-12 mb-3">
-                    <a class="mm-ac-link" href="{% url 'work:tasks' %}?approval_pending=1&awaiting_approval_me=1">
+                    <a class="mm-ac-link" href="{% url 'main:dashboard' %}">
                         <div class="mm-ac-item mm-ac-item--pending">
                             <div class="mm-ac-top">
                                 <span class="mm-ac-label">تسک‌های در انتظار مدیر پروژه (شما)</span>
@@ -184,7 +184,7 @@
                 </div>
 
                 <div class="col-xl col-md-6 col-12 mb-3">
-                    <a class="mm-ac-link" href="{% url 'work:tasks' %}?past_date_tasks=1&all_dates=1">
+                    <a class="mm-ac-link" href="{% url 'main:dashboard' %}">
                         <div class="mm-ac-item mm-ac-item--overdue">
                             <div class="mm-ac-top">
                                 <span class="mm-ac-label">کل تسک‌های معوق سازمان</span>
@@ -198,7 +198,7 @@
                 </div>
 
                 <div class="col-xl col-md-6 col-12 mb-3">
-                    <a class="mm-ac-link" href="{% url 'finance:financial-entries' %}?entry_type=income">
+                    <a class="mm-ac-link" href="{% url 'main:dashboard' %}">
                         <div class="mm-ac-item mm-ac-item--users">
                             <div class="mm-ac-top">
                                 <span class="mm-ac-label">ورودی مالی این ماه</span>
@@ -213,7 +213,7 @@
                 </div>
 
                 <div class="col-xl col-md-6 col-12 mb-3">
-                    <a class="mm-ac-link" href="{% url 'finance:financial-dashboard' %}">
+                    <a class="mm-ac-link" href="{% url 'main:dashboard' %}">
                         <div class="mm-ac-item mm-ac-item--risk">
                             <div class="mm-ac-top">
                                 <span class="mm-ac-label">کل هزینه مالی این ماه</span>
@@ -231,7 +231,7 @@
             <div class="mm-ac-strip">
                 <div class="row align-items-center">
                     <div class="col-xl-2 col-lg-2 col-md-4 col-6 mb-2 mb-md-0">
-                        <a class="mm-ac-mini-link" href="{% url 'work:tasks' %}?added_tasks=1&all_dates=1">
+                        <a class="mm-ac-mini-link" href="{% url 'main:dashboard' %}">
                             <div class="mm-ac-mini-item">
                                 <div class="mm-ac-meta-label">ثبت اولیه مانده</div>
                                 <div class="mm-ac-meta-value {% if main_added_tasks_count %}text-warning{% else %}text-success{% endif %}">
@@ -241,7 +241,7 @@
                         </a>
                     </div>
                     <div class="col-xl-2 col-lg-2 col-md-4 col-6 mb-2 mb-md-0">
-                        <a class="mm-ac-mini-link" href="{% url 'work:tasks' %}?is_rejected=1&all_dates=1">
+                        <a class="mm-ac-mini-link" href="{% url 'main:dashboard' %}">
                             <div class="mm-ac-mini-item">
                                 <div class="mm-ac-meta-label">تسک رد شده</div>
                                 <div class="mm-ac-meta-value {% if main_rejected_tasks_count %}text-danger{% else %}text-success{% endif %}">
@@ -251,7 +251,7 @@
                         </a>
                     </div>
                     <div class="col-xl-2 col-lg-2 col-md-4 col-6 mb-2 mb-md-0">
-                        <a class="mm-ac-mini-link" href="{% url 'finance:financial-entries' %}?pm_status=approved&admin_status=open">
+                        <a class="mm-ac-mini-link" href="{% url 'main:dashboard' %}">
                             <div class="mm-ac-mini-item">
                                 <div class="mm-ac-meta-label">مالی منتظر تایید مدیر کل</div>
                                 <div class="mm-ac-meta-value {% if main_admin_finance_pending_count %}text-warning{% else %}text-success{% endif %}">
@@ -261,7 +261,7 @@
                         </a>
                     </div>
                     <div class="col-xl-2 col-lg-2 col-md-4 col-6 mb-2 mb-md-0">
-                        <a class="mm-ac-mini-link" href="{% url 'finance:financial-entries' %}?pm_status=open">
+                        <a class="mm-ac-mini-link" href="{% url 'main:dashboard' %}">
                             <div class="mm-ac-mini-item">
                                 <div class="mm-ac-meta-label">مالی منتظر تایید مدیر پروژه</div>
                                 <div class="mm-ac-meta-value {% if main_pm_finance_pending_count %}text-info{% else %}text-success{% endif %}">
@@ -271,7 +271,7 @@
                         </a>
                     </div>
                     <div class="col-xl-2 col-lg-2 col-md-4 col-6 mb-2 mb-md-0">
-                        <a class="mm-ac-mini-link" href="{% url 'work:tasks' %}?done_today=1">
+                        <a class="mm-ac-mini-link" href="{% url 'main:dashboard' %}">
                             <div class="mm-ac-mini-item">
                                 <div class="mm-ac-meta-label">میانگین ساعت تسک امروز</div>
                                 <div class="mm-ac-meta-value {% if main_avg_task_hours %}text-primary{% else %}text-success{% endif %}">
@@ -282,7 +282,7 @@
                         </a>
                     </div>
                     <div class="col-xl-2 col-lg-2 col-md-4 col-6 mb-2 mb-md-0">
-                        <a class="mm-ac-mini-link" href="{% url 'work:tasks' %}?done_today=1">
+                        <a class="mm-ac-mini-link" href="{% url 'main:dashboard' %}">
                             <div class="mm-ac-mini-item">
                                 <div class="mm-ac-meta-label">کل هزینه تسک‌های امروز</div>
                                 <div class="mm-ac-meta-value {% if main_today_tasks_cost_amount %}text-danger{% else %}text-success{% endif %}">

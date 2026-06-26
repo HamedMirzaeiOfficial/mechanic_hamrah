@@ -1,0 +1,56 @@
+{% extends 'workshop/base_workshop.html' %}
+{% load humanize %}
+
+{% block workshop_actions %}
+<a href="{% url 'workshop:vehicle-add' %}" class="mh-btn mh-btn-primary mh-btn--sm">
+    <i class="fas fa-plus"></i> خودرو جدید
+</a>
+{% endblock %}
+
+{% block workshop_content %}
+<div class="mh-card">
+    <div class="mh-card-body p-0">
+        {% if vehicles %}
+        <div class="mh-data-table-wrap">
+            <table class="mh-data-table">
+                <thead>
+                    <tr>
+                        <th>پلاک</th>
+                        <th>خودرو</th>
+                        <th>مشتری</th>
+                        <th>کیلومتر</th>
+                        <th>سرویس‌ها</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vehicle in vehicles %}
+                    <tr>
+                        <td><strong dir="ltr">{{ vehicle.plate }}</strong></td>
+                        <td>{{ vehicle.brand }} {{ vehicle.model }} ({{ vehicle.year }})</td>
+                        <td>{{ vehicle.customer.full_name }}</td>
+                        <td>{{ vehicle.current_km|floatformat:0|intcomma:False }} km</td>
+                        <td>{{ vehicle.service_plans.count }}{% if vehicle.customer_vehicle %} <span class="mh-badge mh-badge--paid" title="لینک به پروفایل مشتری"><i class="fas fa-link"></i></span>{% endif %}</td>
+                        <td>
+                            <a href="{% url 'workshop:vehicle-services' vehicle.pk %}" class="mh-btn mh-btn-ghost mh-btn--sm">
+                                <i class="fas fa-screwdriver-wrench"></i> سرویس‌ها
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="mh-empty-state mh-empty-state--soft">
+            <i class="fas fa-car"></i>
+            <h3>خودرویی ثبت نشده</h3>
+            <p>خودرو مشتری را ثبت کنید و برنامه سرویس تنظیم کنید.</p>
+            <a href="{% url 'workshop:vehicle-add' %}" class="mh-btn mh-btn-primary mh-btn--lg">
+                <i class="fas fa-plus"></i> ثبت خودرو
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

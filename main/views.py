@@ -7,15 +7,13 @@ from django.contrib.messages.views import SuccessMessageMixin
 from django.contrib.auth.mixins import LoginRequiredMixin
 from accounts.mixins import AdminAccessMixin
 from main.models import Reward, SmsLog, Version
-from sdo.models import *
 from datetime import datetime, timedelta
 from jdatetime import datetime as jdatetime
 from jdatetime import timedelta as jtimedelta
 import jdatetime as basejdatetime
 from django.db.models import *
 from django.db.models.functions import Coalesce
-from accounts.models import Organization, UserCoinHistory, UserMoodHistory, UserRewardHistory
-import math
+from accounts.models import Organization, User, UserCoinHistory, UserMoodHistory, UserRewardHistory
 from .utils import export_excel_dashboard, send_sms
 import json
 import mimetypes
@@ -25,12 +23,9 @@ from django.http import Http404, HttpResponseRedirect, HttpResponse, JsonRespons
 from django.utils.html import escape
 from django.contrib.auth.decorators import login_required
 from django.db.models import Value as V
-from django.db.models.functions import Concat 
+from django.db.models.functions import Concat
 from jalali_date import datetime2jalali, date2jalali
-import pandas as pd
 from main.utils import get_persian_date, get_persian_month, get_current_week_range
-from work.models import *
-
 
 
 class SdoPwaView(generic.TemplateView):
@@ -500,6 +495,12 @@ class AddDailyModdView(LoginRequiredMixin, SuccessMessageMixin, generic.CreateVi
 class DashboardView(LoginRequiredMixin, generic.TemplateView):
     template_name = 'main/dashboards/member_dashboard.html'
 
+    def dispatch(self, request, *args, **kwargs):
+        from accounts.mh_app import get_mh_app_home_url, is_mh_app_user
+        if is_mh_app_user(request.user):
+            return redirect(get_mh_app_home_url(request.user))
+        return super().dispatch(request, *args, **kwargs)
+
     ROLE_MAIN_MANAGER = 'main_manager'
     ROLE_PROJECT_MANAGER = 'project_manager'
     ROLE_MEMBER = 'member'
@@ -512,17 +513,8 @@ class DashboardView(LoginRequiredMixin, generic.TemplateView):
 
     def _get_dashboard_role(self):
         user = self.request.user
-        has_active_owned_project = Project.objects.filter(
-            created_by=user,
-            is_active=True
-        ).exists()
-        if has_active_owned_project:
-            return self.ROLE_PROJECT_MANAGER
-
-        # If user has no active owned project, then main-manager dashboard applies.
         if user.is_main_manager:
             return self.ROLE_MAIN_MANAGER
-
         return self.ROLE_MEMBER
 
     def get_template_names(self):
@@ -531,97 +523,38 @@ class DashboardView(LoginRequiredMixin, generic.TemplateView):
 
     def _get_main_manager_context(self, current_user, today, last_7_days, last_30_days):
         context = {}
-        # ----------------- Subtasks count -----------------
-        subtasks_count = WorkTask.objects.filter(assigned_to__org=current_user.org).\
-            exclude(Q(status='deleted') | Q(pm_status='rejected') | Q(admin_status='rejected') | Q(project__isnull=True)).count()
-        completed_subtasks_count = WorkTask.objects.filter(assigned_to__org=current_user.org).\
-            exclude(Q(status='deleted') | Q(pm_status='rejected') | Q(admin_status='rejected') | Q(project__isnull=True)).\
-                filter(is_done=True).count()
-        incompleted_subtasks_count = WorkTask.objects.filter(assigned_to__org=current_user.org).\
-            exclude(Q(status__in=['past_date', 'deleted']) | Q(pm_status='rejected') | Q(admin_status='rejected') | Q(project__isnull=True)).\
-                filter(is_done=False).count()
+        users_count = User.objects.filter(org=current_user.org).count() or 1
+        male_users_count = User.objects.filter(org=current_user.org, gender='m').count()
+        female_users_count = User.objects.filter(org=current_user.org, gender='f').count()
 
-        if not incompleted_subtasks_count:
-            incompleted_subtasks_count = 1
-
-        if subtasks_count > 0:
-            incompleted_subtasks_percent = (incompleted_subtasks_count / subtasks_count) * 100
-            completed_subtasks_percent = (completed_subtasks_count / subtasks_count) * 100
-            expired_subtasks_count = WorkTask.objects.filter(assigned_to__org=current_user.org).\
-                exclude(Q(status='deleted') | Q(pm_status='rejected') | Q(admin_status='rejected') | Q(project__isnull=True)).\
-                    filter(Q(status='past_date') & Q(is_done=False)).count()
-            expired_subtasks_percent = (expired_subtasks_count / (incompleted_subtasks_count + expired_subtasks_count)) * 100
-        else:
-            incompleted_subtasks_percent = 0
-            completed_subtasks_percent = 0
-            expired_subtasks_count = 0
-            expired_subtasks_percent = 0
-
-        context["subtasks_count"] = subtasks_count
-        context["incompleted_subtasks_count"] = incompleted_subtasks_count
-        context["incompleted_subtasks_percent"] = round(incompleted_subtasks_percent)
-        context["completed_subtasks_count"] = completed_subtasks_count
-        context["completed_subtasks_percent"] = round(completed_subtasks_percent)
-        context["expired_subtasks_count"] = expired_subtasks_count
-        context["expired_subtasks_percent"] = round(expired_subtasks_percent)
-        # ----------------- /Subtasks count -----------------
-
-        # ----------------- Users count -----------------
-        users_count = User.objects.filter(org=current_user.org).count()
-        male_users_count = User.objects.values('gender').order_by().filter(org=current_user.org, gender='m').count()
-        male_users_percent = (male_users_count / users_count) * 100
-
-        female_users_count = User.objects.values('gender').order_by().filter(org=current_user.org, gender='f').count()
-        female_users_percent = (female_users_count / users_count) * 100
-
+        context["subtasks_count"] = 0
+        context["incompleted_subtasks_count"] = 0
+        context["incompleted_subtasks_percent"] = 0
+        context["completed_subtasks_count"] = 0
+        context["completed_subtasks_percent"] = 0
+        context["expired_subtasks_count"] = 0
+        context["expired_subtasks_percent"] = 0
         context["users_count"] = users_count
         context["male_users_count"] = male_users_count
-        context["male_users_percent"] = round(male_users_percent)
+        context["male_users_percent"] = round((male_users_count / users_count) * 100)
         context["female_users_count"] = female_users_count
-        context["female_users_percent"] = round(female_users_percent)
-        # ----------------- /Users count -----------------
-
-        # ----------------- Statistics count - Today -----------------
-        context["new_projects"] = Project.objects.filter(created_by__org=current_user.org, created_date=today).count()
-        context["new_subtasks"] = WorkTask.objects.filter(assigned_to__org=current_user.org, created_at__date=today).count()
+        context["female_users_percent"] = round((female_users_count / users_count) * 100)
+        context["new_projects"] = 0
+        context["new_subtasks"] = 0
         context["new_users"] = User.objects.filter(org=current_user.org, date_joined__date=today).count()
-
-        # ----------------- Statistics count - Last Week (7 days ago) -----------------
-        context["last_week_new_projects"] = Project.objects.values('id').filter(created_by__org=current_user.org, created_date__gte=last_7_days).count()
-        context["last_week_new_subtasks"] = WorkTask.objects.values('id').filter(assigned_to__org=current_user.org, created_at__gte=last_7_days).count()
-        context["last_week_new_users"] = User.objects.values('id').filter(org=current_user.org, date_joined__gte=last_7_days).count()
-
-        # ----------------- Statistics count - Last Month (30 days ago) -----------------
-        context["last_month_new_projects"] = Project.objects.values('id').filter(created_by__org=current_user.org, created_date__gte=last_30_days).count()
-        context["last_month_new_subtasks"] = WorkTask.objects.values('id').filter(assigned_to__org=current_user.org, created_at__gte=last_30_days).count()
-        context["last_month_new_users"] = User.objects.values('id').filter(org=current_user.org, date_joined__gte=last_30_days).count()
-        # ----------------- /Statistics count -----------------
-
-        # ----------------- Main manager action center -----------------
-        org_tasks = WorkTask.objects.filter(assigned_to__org=current_user.org).exclude(status='deleted')
-        context["main_admin_pending_tasks_count"] = org_tasks.filter(
-            status='done',
-            pm_status='approved',
-            admin_status='open'
-        ).count()
-        context["main_pm_pending_my_tasks_count"] = org_tasks.filter(
-            status='done',
-            pm_status='open',
-            admin_status='open',
-            project__created_by=current_user
-        ).count()
-
-        context["main_overdue_tasks_count"] = org_tasks.exclude(
-            Q(pm_status='rejected') | Q(admin_status='rejected')
-        ).filter(status='past_date').count()
-
-        context["main_added_tasks_count"] = org_tasks.filter(status='added').count()
-        context["main_rejected_tasks_count"] = org_tasks.filter(
-            Q(pm_status='rejected') | Q(admin_status='rejected')
-        ).count()
-        context["main_doing_tasks_count"] = org_tasks.filter(status='doing').count()
-        context["main_check_need_tasks_count"] = org_tasks.filter(status='check_need').count()
-
+        context["last_week_new_projects"] = 0
+        context["last_week_new_subtasks"] = 0
+        context["last_week_new_users"] = User.objects.filter(org=current_user.org, date_joined__gte=last_7_days).count()
+        context["last_month_new_projects"] = 0
+        context["last_month_new_subtasks"] = 0
+        context["last_month_new_users"] = User.objects.filter(org=current_user.org, date_joined__gte=last_30_days).count()
+        context["main_admin_pending_tasks_count"] = 0
+        context["main_pm_pending_my_tasks_count"] = 0
+        context["main_overdue_tasks_count"] = 0
+        context["main_added_tasks_count"] = 0
+        context["main_rejected_tasks_count"] = 0
+        context["main_doing_tasks_count"] = 0
+        context["main_check_need_tasks_count"] = 0
         context["main_admin_finance_pending_count"] = 0
         context["main_pm_finance_pending_count"] = 0
         context["main_negative_projects_count"] = 0
@@ -630,162 +563,21 @@ class DashboardView(LoginRequiredMixin, generic.TemplateView):
         context["main_avg_task_hours"] = 0
         context["main_today_total_task_hours"] = 0
         context["main_today_tasks_cost_amount"] = 0
-
-        today_tasks_qs = org_tasks.filter(
-            status='done',
-            done_at__date=today
-        ).exclude(priority__isnull=True)
-        today_tasks_count = today_tasks_qs.count()
-        today_total_hours = today_tasks_qs.aggregate(total=Sum('priority'))['total'] or 0
-        context["main_today_total_task_hours"] = round(today_total_hours, 1)
-        if today_tasks_count > 0:
-            context["main_avg_task_hours"] = round(today_total_hours / today_tasks_count, 1)
-
-        today_jalali = basejdatetime.date.fromgregorian(date=today)
-        first_day_of_month_jalali = basejdatetime.date(
-            year=today_jalali.year,
-            month=today_jalali.month,
-            day=1
-        )
-        month_start_gregorian = first_day_of_month_jalali.togregorian()
-        month_end_gregorian = today_jalali.togregorian()
-        try:
-            from finance.models import FinancialEntry, ProjectFinancialStatus, UserSalaryHistory
-            context["main_pm_finance_pending_count"] = FinancialEntry.objects.filter(
-                project__created_by__org=current_user.org,
-                pm_status='open'
-            ).count()
-            context["main_admin_finance_pending_count"] = FinancialEntry.objects.filter(
-                project__created_by__org=current_user.org,
-                pm_status='approved',
-                admin_status='open'
-            ).count()
-            context["main_negative_projects_count"] = ProjectFinancialStatus.objects.filter(
-                project__created_by__org=current_user.org,
-                is_negative=True
-            ).count()
-            context["main_month_income_amount"] = FinancialEntry.objects.filter(
-                project__created_by__org=current_user.org,
-                entry_type='income',
-                admin_status='approved',
-                date__gte=first_day_of_month_jalali,
-                date__lte=today_jalali
-            ).aggregate(total=Sum('amount'))['total'] or 0
-
-            # Monthly total cost = (approved PM tasks cost in current Jalali month) + (negative financial records)
-            monthly_financial_expense = FinancialEntry.objects.filter(
-                project__created_by__org=current_user.org,
-                entry_type='expense',
-                date__gte=first_day_of_month_jalali,
-                date__lte=today_jalali
-            ).aggregate(total=Sum('amount'))['total'] or 0
-
-            monthly_pm_approved_tasks = WorkTask.objects.filter(
-                assigned_to__org=current_user.org,
-                assigned_to__isnull=False,
-                pm_status='approved',
-                deadline__isnull=False,
-                deadline__gte=month_start_gregorian,
-                deadline__lte=month_end_gregorian
-            ).exclude(priority__isnull=True).values_list('assigned_to_id', 'priority', 'deadline')
-
-            monthly_salary_cost = 0
-            if monthly_pm_approved_tasks:
-                user_ids = {t[0] for t in monthly_pm_approved_tasks if t[0]}
-                users_dict = {u.id: u for u in User.objects.filter(id__in=user_ids)} if user_ids else {}
-                user_date_pairs = [(t[0], t[2]) for t in monthly_pm_approved_tasks if t[0] and t[2]]
-                salaries_dict = UserSalaryHistory.get_users_salaries_at_dates(user_date_pairs, users_dict)
-
-                for assigned_to_id, priority, deadline in monthly_pm_approved_tasks:
-                    if not assigned_to_id or not priority or not deadline:
-                        continue
-                    user_salary = salaries_dict.get((assigned_to_id, deadline))
-                    if user_salary:
-                        monthly_salary_cost += (priority * user_salary)
-
-            today_done_tasks_qs = org_tasks.filter(
-                status='done',
-                assigned_to__isnull=False,
-                done_at__date=today
-            ).exclude(priority__isnull=True).values('assigned_to_id', 'priority', 'done_at')
-            today_tasks_salary_cost = 0
-            if today_done_tasks_qs:
-                today_user_ids = {t['assigned_to_id'] for t in today_done_tasks_qs if t.get('assigned_to_id')}
-                today_users_dict = {u.id: u for u in User.objects.filter(id__in=today_user_ids)} if today_user_ids else {}
-                today_user_date_pairs = []
-                today_salary_rows = []
-                for task in today_done_tasks_qs:
-                    assigned_to_id = task.get('assigned_to_id')
-                    salary_date = task.get('done_at').date() if task.get('done_at') else None
-                    if assigned_to_id and salary_date:
-                        today_user_date_pairs.append((assigned_to_id, salary_date))
-                        today_salary_rows.append((assigned_to_id, task.get('priority'), salary_date))
-                today_salaries_dict = UserSalaryHistory.get_users_salaries_at_dates(today_user_date_pairs, today_users_dict)
-
-                for assigned_to_id, priority, salary_date in today_salary_rows:
-                    if not assigned_to_id or not priority or not salary_date:
-                        continue
-                    user_salary = today_salaries_dict.get((assigned_to_id, salary_date))
-                    if user_salary:
-                        today_tasks_salary_cost += (priority * user_salary)
-
-            context["main_today_tasks_cost_amount"] = int(today_tasks_salary_cost)
-            context["main_month_total_cost_amount"] = int(monthly_financial_expense + monthly_salary_cost)
-        except Exception:
-            pass
-        # ----------------- /Main manager action center -----------------
         return context
 
     def _get_project_manager_context(self, today, last_7_days, last_30_days):
-        context = {}
-        context["new_subtasks"] = WorkTask.objects.values('id').exclude(status='deleted').filter(
-            Q(created_at__date=today) & Q(assigned_to=self.request.user)
-        ).count()
-        context["last_week_new_subtasks"] = WorkTask.objects.values('id').exclude(status='deleted').filter(
-            Q(created_at__gte=last_7_days) & Q(assigned_to=self.request.user)
-        ).count()
-        context["last_month_new_subtasks"] = WorkTask.objects.values('id').exclude(status='deleted').filter(
-            Q(created_at__gte=last_30_days) & Q(assigned_to=self.request.user)
-        ).count()
-
-        pm_project_tasks = WorkTask.objects.filter(project__created_by=self.request.user).exclude(status='deleted')
-        context["pm_awaiting_approval_tasks_count"] = WorkTask.objects.filter(
-            awaiting_approval_user=self.request.user,
-            status='done',
-            pm_status='open'
-        ).exclude(
-            status='deleted'
-        ).count()
-        context["pm_overdue_project_tasks_count"] = pm_project_tasks.exclude(pm_status='rejected').exclude(admin_status='rejected').filter(
-            status='past_date'
-        ).count()
-        context["pm_added_project_tasks_count"] = pm_project_tasks.filter(status='added').count()
-        context["pm_rejected_project_tasks_count"] = pm_project_tasks.filter(
-            Q(pm_status='rejected') | Q(admin_status='rejected')
-        ).count()
-
-        context["pm_pending_finance_approval_count"] = 0
-        context["pm_admin_finance_pending_count"] = 0
-        context["pm_negative_projects_count"] = 0
-        try:
-            from finance.models import FinancialEntry, ProjectFinancialStatus
-            context["pm_pending_finance_approval_count"] = FinancialEntry.objects.filter(
-                project__created_by=self.request.user,
-                pm_status='open'
-            ).count()
-            context["pm_admin_finance_pending_count"] = FinancialEntry.objects.filter(
-                project__created_by=self.request.user,
-                pm_status='approved',
-                admin_status='open'
-            ).count()
-            context["pm_negative_projects_count"] = ProjectFinancialStatus.objects.filter(
-                project__created_by=self.request.user,
-                is_negative=True
-            ).count()
-        except Exception:
-            pass
-
-        return context
+        return {
+            "new_subtasks": 0,
+            "last_week_new_subtasks": 0,
+            "last_month_new_subtasks": 0,
+            "pm_awaiting_approval_tasks_count": 0,
+            "pm_overdue_project_tasks_count": 0,
+            "pm_added_project_tasks_count": 0,
+            "pm_rejected_project_tasks_count": 0,
+            "pm_pending_finance_approval_count": 0,
+            "pm_admin_finance_pending_count": 0,
+            "pm_negative_projects_count": 0,
+        }
 
     def _get_member_context(self, today, last_7_days, last_30_days):
         return self._get_project_manager_context(today, last_7_days, last_30_days)
@@ -819,67 +611,19 @@ class DashboardView(LoginRequiredMixin, generic.TemplateView):
         context['user_month_work_time'] = current_user.week_priority_target * 4
         context['negetive_user_work_time'] = user_work_time * -1
         context["today"] = today
-        context['rejected_tasks_count'] = current_user.assigned_work_tasks.filter(deadline__gte=last_30_days).exclude(Q(status='deleted')).filter(Q(pm_status='rejected')| Q(admin_status='rejected')).count()
-
-        user_week_subtasks = current_user.assigned_work_tasks.\
-            exclude(Q(status='deleted') | Q(pm_status='rejected')| Q(admin_status='rejected')).\
-            filter(Q(deadline__range=[start_date, end_of_week])).\
-                values('deadline').annotate(free_times=user_work_time - Sum('priority'))
-        if user_week_subtasks:
-            r = pd.date_range(start_date, end_of_week, name='deadline').date
-            df = pd.DataFrame(user_week_subtasks).set_index('deadline').\
-                reindex(r, fill_value=user_work_time).reset_index()   
-            
-            results = {}
-            for index, row in df[::-1].iterrows():
-                results[row['deadline']] = row['free_times']
-            context["user_week_subtasks"] = results
-
-
-        all_tasks_data = current_user.assigned_work_tasks.\
-            exclude(Q(status='deleted') | Q(pm_status='rejected') | Q(admin_status='rejected')).\
-            filter(Q(deadline__range=[start_date, today])).\
-                order_by('-deadline').\
-                    values('deadline').annotate(total_priority=Sum('priority'))
-
-
-        if all_tasks_data:
-            r = pd.date_range(start_date, today, name='deadline')
-            df = pd.DataFrame(all_tasks_data).set_index('deadline').\
-                reindex(r, fill_value=0).reset_index()   
-            
-            
-            results = {}
-            for index, row in df[::-1].iterrows():
-                results[row['deadline']] = row['total_priority']
-            context["all_tasks_data"] = results
-        
-        done_tasks_data = current_user.assigned_work_tasks.filter(admin_status='approved').\
-            filter(Q(is_done=True) & Q(deadline__range=[start_date, today])).\
-                order_by('-deadline').\
-                    values('deadline').annotate(total_priority=Sum('priority'))
-        
-        if done_tasks_data:
-            r = pd.date_range(start_date, today, name='deadline')
-            df = pd.DataFrame(done_tasks_data).set_index('deadline').\
-                reindex(r, fill_value=0).reset_index()   
-            
-            
-            results = {}
-            for index, row in df[::-1].iterrows():
-                results[row['deadline']] = row['total_priority']
-            context["done_tasks_data"] = results
+        context['rejected_tasks_count'] = 0
         context.update(self._get_role_context(dashboard_role, current_user, today, last_7_days, last_30_days))
         
         context["last_projects_invites"] = SmsLog.objects.\
             filter(Q(user=self.request.user) & \
                 Q(subject='project_invite') & Q(description__isnull=False))[:4]
 
-        context["active_users"] = User.objects.filter(Q(org=current_user.org)).values('pk', 'avatar').\
-            filter(Q(assigned_work_tasks__is_done=True) & Q(assigned_work_tasks__deadline__gte=last_30_days) & Q(is_active=True)).annotate(
+        context["active_users"] = User.objects.filter(
+            org=current_user.org,
+            is_active=True,
+        ).values('pk', 'avatar').annotate(
             full_name=Concat('first_name', V(' '), 'last_name'),
-            total_priority=Sum('assigned_work_tasks__priority'),
-        ).order_by('-total_priority')[:3]
+        ).order_by('-date_joined')[:3]
 
 
         context["top_users"] = UserCoinHistory.objects.\
@@ -933,88 +677,22 @@ class DashboardView(LoginRequiredMixin, generic.TemplateView):
             context["user_end_day_mood"] = user_mood
 
 
-        end_date = today + timedelta(days=12)
-        user_work_times = self.request.user.assigned_work_tasks.exclude(status='deleted').filter(
-            Q(deadline__range=[today, end_date])).order_by('deadline').\
-                values('deadline').annotate(total_priority=Sum('priority'))
-        if user_work_times.exists():
-            overtime = 0
-            work_time = 8
-            for item in user_work_times:
-                work_day = WorkDay.objects.filter(date=item['deadline'], user=self.request.user)
-                if work_day.exists():
-                    work_day = work_day.first()
-                    work_time = work_day.work_time
-
-                free_time = work_time - item['total_priority']
-                
-                if free_time < 0.0:
-                    overtime += (free_time * -1)
-            
-            if overtime == int(overtime):
-                overtime = int(overtime)
-            context["user_overtime"] = overtime
-        
-        context["expired_subtasks"] = self.request.user.\
-            assigned_work_tasks.exclude(Q(status='deleted') | Q(pm_status='rejected') | Q(admin_status='rejected') | Q(project__isnull=True)).\
-                        filter(Q(status='past_date') & Q(is_done=False)).count()
-        task_settings = TaskSettings.objects.first()
-        context["minus_coins_for_past_date_tasks"] = (
-            task_settings.minus_coins_for_past_date_tasks if task_settings else 30
-        )
-        
-        context['self_subtasks_count'] = self.request.user.\
-            subtask_assigned_to.filter(Q(is_done=False) & Q(deadline=today)).count()
+        context['self_subtasks_count'] = 0
         
         context["current_month_year"] = get_persian_month(today)
-        today_jalali = basejdatetime.date.fromgregorian(date=today)
-        current_year = today_jalali.year
-        current_month = today_jalali.month
-        first_of_the_month = basejdatetime.date(year=current_year, month=current_month, day=1)
-        
-        end_of_the_month = basejdatetime.date(year=current_year, month=current_month, day=1)
-        while end_of_the_month.month == current_month:
-            end_of_the_month = end_of_the_month + jtimedelta(days=1)
-        end_of_the_month = end_of_the_month - jtimedelta(days=1)
-        
-        first_of_the_month = first_of_the_month.togregorian()
-        end_of_the_month = end_of_the_month.togregorian()
-        
-        context['self_tasks_count'] = WorkTask.objects.exclude(status='deleted').filter(deadline=today, assigned_to=current_user).count()
-        
-        # for free hours widget
-        start_date, end_date = get_current_week_range()
-        workdays = WorkDay.objects.filter(user=self.request.user, date__range=(start_date, end_date))
-        total_work_time = sum(workday.work_time for workday in workdays)
-        tasks = WorkTask.objects.filter(assigned_to=self.request.user, deadline__range=(start_date, end_date)).exclude(status='deleted')
-        total_task_time = sum(task.priority for task in tasks if task.priority)
-        free_time = total_work_time - total_task_time
-        context['total_work_time'] = int(total_work_time)
-        context['free_time_for_7_days'] = int(free_time)
-        
+        context['self_tasks_count'] = 0
+        context['total_work_time'] = int(user_work_time * 7)
+        context['free_time_for_7_days'] = int(user_work_time * 7)
+        context["current_month_priority"] = 0
+        context["current_month_priority_predict"] = 0
+        context["expired_subtasks"] = 0
+        context["minus_coins_for_past_date_tasks"] = 30
 
-        context["current_month_priority"] = self.request.user.\
-            assigned_work_tasks.filter(Q(deadline__range=[first_of_the_month,end_of_the_month]) & Q(is_done=True)).\
-            aggregate(Sum('priority'))['priority__sum']
-        
-        context["current_month_priority_predict"] = self.request.user.\
-            assigned_work_tasks.exclude(Q(status='deleted') | Q(pm_status='rejected') | Q(admin_status='rejected')).\
-                filter(Q(deadline__range=[first_of_the_month,end_of_the_month])).\
-            aggregate(Sum('priority'))['priority__sum']
-
-        
-        # Assuming today is already defined
-        today = datetime.today().date()
-
-        # Find the current Saturday (or the closest previous Saturday)
-        days_to_saturday = (today.weekday() - 5) % 7  # 5 represents Saturday in Python's weekday() (Monday=0, Sunday=6)
+        days_to_saturday = (today.weekday() - 5) % 7
         saturday = today - timedelta(days=days_to_saturday)
-
-        date_list = [saturday + timedelta(days=x) for x in range(7)]  # 7 days from Saturday
-
-        # Filter users based on the current user's org and pk
-        context["users_work_time"] = User.objects.filter(Q(org=current_user.org), pk=current_user.pk).values('pk', 'work_time').order_by()
-        context["date_list"] = date_list 
+        date_list = [saturday + timedelta(days=x) for x in range(7)]
+        context["users_work_time"] = User.objects.filter(org=current_user.org, pk=current_user.pk).values('pk', 'work_time').order_by()
+        context["date_list"] = date_list
         return context
 
     def get(self, request, *args, **kwargs):

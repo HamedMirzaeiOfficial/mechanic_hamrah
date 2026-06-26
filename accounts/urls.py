@@ -1,5 +1,11 @@
 from django.urls import path
 from .views import *
+from .mh_vehicle_views import (
+    MyVehiclesView,
+    CustomerVehicleCreateView,
+    CustomerVehicleUpdateView,
+    CustomerVehicleDeleteView,
+)
 from django.contrib.auth.views import LogoutView
 from django.views.generic import TemplateView
 
@@ -19,6 +25,10 @@ urlpatterns = [
 
     # --------------------------- Users -----------------------------
     path('me/', ProfileView.as_view(), name="profile"),
+    path('me/vehicles/', MyVehiclesView.as_view(), name='my-vehicles'),
+    path('me/vehicles/add/', CustomerVehicleCreateView.as_view(), name='my-vehicle-add'),
+    path('me/vehicles/<int:pk>/edit/', CustomerVehicleUpdateView.as_view(), name='my-vehicle-edit'),
+    path('me/vehicles/<int:pk>/delete/', CustomerVehicleDeleteView.as_view(), name='my-vehicle-delete'),
     path('switch-user/', switch_user_view, name='switch-user'),
     path('', UsersView.as_view(), name="users"),
     path('add/', AddUserView.as_view(), name="add-user"),

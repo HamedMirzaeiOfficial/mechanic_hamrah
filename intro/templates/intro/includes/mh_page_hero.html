@@ -1,0 +1,21 @@
+{% load static %}
+
+<section class="mh-page-hero">
+    <div class="mh-page-hero-bg"></div>
+    <div class="container position-relative">
+        <nav class="mh-breadcrumb" aria-label="breadcrumb">
+            <a href="/"><i class="fas fa-house"></i> صفحه اصلی</a>
+            <i class="fas fa-chevron-left"></i>
+            <span>{{ breadcrumb_title|default:page_title }}</span>
+        </nav>
+        <div class="mh-page-hero-content wow animate__animated animate__fadeInUp">
+            {% if page_tag %}
+            <span class="mh-section-tag">{{ page_tag }}</span>
+            {% endif %}
+            <h1>{{ page_title }}</h1>
+            {% if page_desc %}
+            <p>{{ page_desc }}</p>
+            {% endif %}
+        </div>
+    </div>
+</section>

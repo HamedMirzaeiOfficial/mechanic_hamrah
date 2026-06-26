@@ -1,0 +1,238 @@
+[
+  {
+    "model": "accounts.user",
+    "pk": 9002,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$hGFy0CNi7xr7SC3tMBkd2u$Cdy1PwYUAbwIY/8Pi+p7pDgdZ26ycDMxy6m1OzYTkVE=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "workshop_demo_2",
+      "first_name": "رضا",
+      "last_name": "احمدی",
+      "email": null,
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "1404-10-21 08:00:00",
+      "phone": "09120000002",
+      "gender": "m",
+      "valid_phone": true,
+      "valid_email": false,
+      "is_manager": false,
+      "is_main_manager": false,
+      "is_working": true,
+      "coins": 0,
+      "teammate_gifts": 0,
+      "has_updated_version": false,
+      "pwa_acknowledged_version": "",
+      "is_super_admin": false,
+      "is_crm_admin": false,
+      "is_content_creator": false,
+      "can_assign_tasks_to_others": false,
+      "is_finance_manager": false,
+      "is_reward_payer": false,
+      "has_access_to_sensitive_data": false
+    }
+  },
+  {
+    "model": "accounts.workshopownerprofile",
+    "pk": 9002,
+    "fields": {
+      "user": 9002,
+      "phone": "09120000002",
+      "national_id": "0499370900",
+      "is_verified": true,
+      "is_workshop_owner": true,
+      "created_at": "2026-01-11T08:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.workshop",
+    "pk": 2,
+    "fields": {
+      "owner": 9002,
+      "name": "مکانیکی پارس",
+      "phone": "02188776655",
+      "address": "تهران، منطقه ۲، خیابان ولیعصر، نرسیده به میدان ونک",
+      "working_hours": "۹:۰۰ تا ۱۹:۰۰ — شنبه تا پنج‌شنبه",
+      "service_type": "mechanic",
+      "created_at": "2026-01-11T08:30:00Z"
+    }
+  },
+  {
+    "model": "accounts.user",
+    "pk": 9003,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$hGFy0CNi7xr7SC3tMBkd2u$Cdy1PwYUAbwIY/8Pi+p7pDgdZ26ycDMxy6m1OzYTkVE=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "workshop_demo_3",
+      "first_name": "سعید",
+      "last_name": "کاظمی",
+      "email": null,
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "1404-10-22 08:00:00",
+      "phone": "09120000003",
+      "gender": "m",
+      "valid_phone": true,
+      "valid_email": false,
+      "is_manager": false,
+      "is_main_manager": false,
+      "is_working": true,
+      "coins": 0,
+      "teammate_gifts": 0,
+      "has_updated_version": false,
+      "pwa_acknowledged_version": "",
+      "is_super_admin": false,
+      "is_crm_admin": false,
+      "is_content_creator": false,
+      "can_assign_tasks_to_others": false,
+      "is_finance_manager": false,
+      "is_reward_payer": false,
+      "has_access_to_sensitive_data": false
+    }
+  },
+  {
+    "model": "accounts.workshopownerprofile",
+    "pk": 9003,
+    "fields": {
+      "user": 9003,
+      "phone": "09120000003",
+      "national_id": "0499370901",
+      "is_verified": true,
+      "is_workshop_owner": true,
+      "created_at": "2026-01-12T08:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.workshop",
+    "pk": 3,
+    "fields": {
+      "owner": 9003,
+      "name": "تعویض روغن سپهر",
+      "phone": "02155443322",
+      "address": "تهران، منطقه ۴، بلوار کشاورز، کوچه ۱۵",
+      "working_hours": "۸:۳۰ تا ۲۱:۰۰ — همه روزه",
+      "service_type": "oil",
+      "created_at": "2026-01-12T08:30:00Z"
+    }
+  },
+  {
+    "model": "accounts.user",
+    "pk": 9004,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$hGFy0CNi7xr7SC3tMBkd2u$Cdy1PwYUAbwIY/8Pi+p7pDgdZ26ycDMxy6m1OzYTkVE=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "workshop_demo_4",
+      "first_name": "مهدی",
+      "last_name": "نوری",
+      "email": null,
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "1404-10-23 08:00:00",
+      "phone": "09120000004",
+      "gender": "m",
+      "valid_phone": true,
+      "valid_email": false,
+      "is_manager": false,
+      "is_main_manager": false,
+      "is_working": true,
+      "coins": 0,
+      "teammate_gifts": 0,
+      "has_updated_version": false,
+      "pwa_acknowledged_version": "",
+      "is_super_admin": false,
+      "is_crm_admin": false,
+      "is_content_creator": false,
+      "can_assign_tasks_to_others": false,
+      "is_finance_manager": false,
+      "is_reward_payer": false,
+      "has_access_to_sensitive_data": false
+    }
+  },
+  {
+    "model": "accounts.workshopownerprofile",
+    "pk": 9004,
+    "fields": {
+      "user": 9004,
+      "phone": "09120000004",
+      "national_id": "0499370902",
+      "is_verified": true,
+      "is_workshop_owner": true,
+      "created_at": "2026-01-13T08:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.workshop",
+    "pk": 4,
+    "fields": {
+      "owner": 9004,
+      "name": "اتوسرویس البرز",
+      "phone": "02166778899",
+      "address": "تهران، منطقه ۱، خیابان شریعتی، پلاک ۸۹۰",
+      "working_hours": "۷:۳۰ تا ۲۰:۳۰ — شنبه تا جمعه",
+      "service_type": "both",
+      "created_at": "2026-01-13T08:30:00Z"
+    }
+  },
+  {
+    "model": "accounts.user",
+    "pk": 9005,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$hGFy0CNi7xr7SC3tMBkd2u$Cdy1PwYUAbwIY/8Pi+p7pDgdZ26ycDMxy6m1OzYTkVE=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "workshop_demo_5",
+      "first_name": "حامد",
+      "last_name": "جعفری",
+      "email": null,
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "1404-10-24 08:00:00",
+      "phone": "09120000005",
+      "gender": "m",
+      "valid_phone": true,
+      "valid_email": false,
+      "is_manager": false,
+      "is_main_manager": false,
+      "is_working": true,
+      "coins": 0,
+      "teammate_gifts": 0,
+      "has_updated_version": false,
+      "pwa_acknowledged_version": "",
+      "is_super_admin": false,
+      "is_crm_admin": false,
+      "is_content_creator": false,
+      "can_assign_tasks_to_others": false,
+      "is_finance_manager": false,
+      "is_reward_payer": false,
+      "has_access_to_sensitive_data": false
+    }
+  },
+  {
+    "model": "accounts.workshopownerprofile",
+    "pk": 9005,
+    "fields": {
+      "user": 9005,
+      "phone": "09120000005",
+      "national_id": "0499370903",
+      "is_verified": true,
+      "is_workshop_owner": true,
+      "created_at": "2026-01-14T08:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.workshop",
+    "pk": 5,
+    "fields": {
+      "owner": 9005,
+      "name": "تعویض روغن و مکانیک راد",
+      "phone": "02133998877",
+      "address": "تهران، منطقه ۵، بلوار آیت‌الله کاشانی، نبش کوچه ۸",
+      "working_hours": "۸:۰۰ تا ۲۲:۰۰ — همه روزه",
+      "service_type": "both",
+      "created_at": "2026-01-14T08:30:00Z"
+    }
+  }
+]

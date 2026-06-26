@@ -151,3 +151,13 @@ __pycache__/
 
 .DS_Store
 .vscode/
+
+# Flutter mobile (mobile/lib must not be ignored by Django lib/ rule)
+!mobile/lib/
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/**/*.iml
+mobile/.idea/

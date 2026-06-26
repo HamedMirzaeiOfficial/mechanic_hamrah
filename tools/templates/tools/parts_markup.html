@@ -1,0 +1,29 @@
+{% extends 'tools/partials/calculator_layout.html' %}
+{% load humanize %}
+
+{% block calculator_head_class %}mh-tool-page-head--amber{% endblock %}
+{% block calculator_icon %}fa-tags{% endblock %}
+{% block calculator_subtitle %}قیمت فروش قطعه را با درصد سود و تخفیف محاسبه کنید.{% endblock %}
+
+{% block result_content %}
+{% if result %}
+<div class="mh-result-grid">
+    <div class="mh-result-item">
+        <span class="mh-result-label">قیمت خرید</span>
+        <span class="mh-result-value">{{ result.cost|intcomma:False }} <small>تومان</small></span>
+    </div>
+    <div class="mh-result-item mh-result-item--highlight">
+        <span class="mh-result-label">قیمت فروش</span>
+        <span class="mh-result-value">{{ result.sell_price|intcomma:False }} <small>تومان</small></span>
+    </div>
+    <div class="mh-result-item">
+        <span class="mh-result-label">سود</span>
+        <span class="mh-result-value">{{ result.profit|intcomma:False }} <small>تومان</small></span>
+    </div>
+    <div class="mh-result-item">
+        <span class="mh-result-label">حاشیه سود</span>
+        <span class="mh-result-value">{{ result.margin_percent }} <small>%</small></span>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

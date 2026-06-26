@@ -1,5 +1,6 @@
-{# همان لینک‌ها و شرط‌های sidebar_core_nav — هر تغییری در منو را در هر دو فایل اعمال کنید. #}
+{# Same links as sidebar_core_nav.html #}
 <div class="mobile-more-nav-sections">
+    {% if not is_mh_app_user %}
     <section class="mobile-more-section">
         <h2 class="mobile-more-section__title">میز کار</h2>
         <div class="mobile-more-grid">
@@ -7,87 +8,83 @@
                 <span class="mobile-more-tile__icon"><i class="feather icon-home"></i></span>
                 <span class="mobile-more-tile__label">میز کار</span>
             </a>
+            {% if request.user.is_verified_customer %}
+            <a href="{% url 'tools:index' %}" class="mobile-more-tile {% if '/tools/' in request.path %}is-active{% endif %}">
+                <span class="mobile-more-tile__icon"><i class="fas fa-tools"></i></span>
+                <span class="mobile-more-tile__label">ابزارهای مشتری</span>
+            </a>
+            <a href="{% url 'tools:price-estimate' %}" class="mobile-more-tile">
+                <span class="mobile-more-tile__icon"><i class="fas fa-calculator"></i></span>
+                <span class="mobile-more-tile__label">تخمین قیمت</span>
+            </a>
+            <a href="{% url 'tools:oil-interval' %}" class="mobile-more-tile">
+                <span class="mobile-more-tile__icon"><i class="fas fa-oil-can"></i></span>
+                <span class="mobile-more-tile__label">تعویض روغن</span>
+            </a>
+            <a href="{% url 'tools:maintenance-checklist' %}" class="mobile-more-tile">
+                <span class="mobile-more-tile__icon"><i class="fas fa-list-check"></i></span>
+                <span class="mobile-more-tile__label">چک‌لیست سرویس</span>
+            </a>
+            {% endif %}
+            {% if request.user.is_verified_workshop_owner %}
+            <a href="{% url 'workshop:dashboard' %}" class="mobile-more-tile {% if '/workshop/' in request.path %}is-active{% endif %}">
+                <span class="mobile-more-tile__icon"><i class="fas fa-store"></i></span>
+                <span class="mobile-more-tile__label">پنل کارگاه</span>
+            </a>
+            <a href="{% url 'workshop:customers' %}" class="mobile-more-tile">
+                <span class="mobile-more-tile__icon"><i class="fas fa-users"></i></span>
+                <span class="mobile-more-tile__label">مشتریان</span>
+            </a>
+            <a href="{% url 'workshop:invoices' %}" class="mobile-more-tile">
+                <span class="mobile-more-tile__icon"><i class="fas fa-file-invoice"></i></span>
+                <span class="mobile-more-tile__label">فاکتورها</span>
+            </a>
+            {% endif %}
         </div>
     </section>
+    {% endif %}
 
     <section class="mobile-more-section">
-        <h2 class="mobile-more-section__title">کارها و پروژه‌ها</h2>
+        <h2 class="mobile-more-section__title">{% if is_mh_app_user %}مکانیک همراه{% else %}محتوا و پروفایل{% endif %}</h2>
         <div class="mobile-more-grid">
-            <a href="{% url 'work:tasks' %}" class="mobile-more-tile {% if request.path == '/work/tasks/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-check-square"></i></span>
-                <span class="mobile-more-tile__label">کارها</span>
+            {% if is_mh_app_user and request.user.is_verified_customer %}
+            <a href="{% url 'tools:index' %}" class="mobile-more-tile {% if '/tools/' in request.path %}is-active{% endif %}">
+                <span class="mobile-more-tile__icon"><i class="fas fa-tools"></i></span>
+                <span class="mobile-more-tile__label">ابزارهای مشتری</span>
             </a>
-            <a href="{% url 'sdo:projects' %}" class="mobile-more-tile {% if request.path == '/projects/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-briefcase"></i></span>
-                <span class="mobile-more-tile__label">پروژه‌ها</span>
+            {% endif %}
+            {% if is_mh_app_user and request.user.is_verified_workshop_owner %}
+            <a href="{% url 'workshop:dashboard' %}" class="mobile-more-tile {% if '/workshop/' in request.path %}is-active{% endif %}">
+                <span class="mobile-more-tile__icon"><i class="fas fa-store"></i></span>
+                <span class="mobile-more-tile__label">پنل کارگاه</span>
             </a>
-        </div>
-    </section>
-
-    <section class="mobile-more-section">
-        <h2 class="mobile-more-section__title">گزارش‌ها</h2>
-        <div class="mobile-more-grid">
-            <a href="{% url 'reports:users' %}" class="mobile-more-tile {% if request.path == '/reports/users/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-trending-up"></i></span>
-                <span class="mobile-more-tile__label">گزارش عملکرد</span>
+            <a href="{% url 'workshop:customers' %}" class="mobile-more-tile">
+                <span class="mobile-more-tile__icon"><i class="fas fa-users"></i></span>
+                <span class="mobile-more-tile__label">مشتریان</span>
             </a>
-            <a href="{% url 'reports:users-free-times' %}" class="mobile-more-tile {% if request.path == '/reports/users/free-times/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-calendar"></i></span>
-                <span class="mobile-more-tile__label">تقویم کاربران</span>
+            <a href="{% url 'workshop:invoices' %}" class="mobile-more-tile">
+                <span class="mobile-more-tile__icon"><i class="fas fa-file-invoice"></i></span>
+                <span class="mobile-more-tile__label">فاکتورها</span>
             </a>
-            {% if request.user.is_superuser or request.user.is_main_manager %}
-            <a href="{% url 'reports:daily-work-report' %}" class="mobile-more-tile {% if request.path == '/reports/daily_work_report/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-file-text"></i></span>
-                <span class="mobile-more-tile__label">کارهای روزانه</span>
+            {% endif %}
+            <a href="{% url 'blog:articles' %}" class="mobile-more-tile {% if '/blog/' in request.path %}is-active{% endif %}">
+                <span class="mobile-more-tile__icon"><i class="fas fa-newspaper"></i></span>
+                <span class="mobile-more-tile__label">مقالات</span>
             </a>
-            <a href="{% url 'reports:project-work-summary' %}" class="mobile-more-tile {% if request.path == '/reports/project_work_summary/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-users"></i></span>
-                <span class="mobile-more-tile__label">مشارکت پروژه‌ها</span>
+            <a href="{% url 'accounts:profile' %}" class="mobile-more-tile {% if request.path == '/accounts/me/' %}is-active{% endif %}">
+                <span class="mobile-more-tile__icon"><i class="fas fa-user"></i></span>
+                <span class="mobile-more-tile__label">پروفایل من</span>
             </a>
-            <a href="{% url 'reports:coins-history-management' %}" class="mobile-more-tile {% if request.path == '/reports/coins_history_management/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="fas fa-coins"></i></span>
-                <span class="mobile-more-tile__label">گزارش سکه‌ها</span>
-            </a>
-            <a href="{% url 'reports:label-list-report' %}" class="mobile-more-tile {% if '/reports/labels/' in request.path %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-pie-chart"></i></span>
-                <span class="mobile-more-tile__label">گزارش لیبل‌ها</span>
-            </a>
-            <a href="{% url 'reports:work-task-users-report' %}" class="mobile-more-tile {% if request.path == '/reports/work_task_users_report/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-list"></i></span>
-                <span class="mobile-more-tile__label">وظایف کاربران</span>
-            </a>
-            <a href="{% url 'reports:projects-costs' %}" class="mobile-more-tile {% if request.path == '/reports/projects_costs/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-trending-down"></i></span>
-                <span class="mobile-more-tile__label">هزینه پروژه‌ها</span>
-            </a>
-            <a href="{% url 'reports:moods' %}" class="mobile-more-tile {% if request.path == '/reports/moods/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-heart"></i></span>
-                <span class="mobile-more-tile__label">حال و احوال</span>
+            {% if not is_mh_app_user %}
+            <a href="{% url 'chat:home' %}" class="mobile-more-tile {% if request.path == '/chat/' %}is-active{% endif %}">
+                <span class="mobile-more-tile__icon"><i class="feather icon-message-circle"></i></span>
+                <span class="mobile-more-tile__label">گفتگو</span>
             </a>
             {% endif %}
         </div>
     </section>
 
-    <section class="mobile-more-section">
-        <h2 class="mobile-more-section__title">تنظیمات کاری</h2>
-        <div class="mobile-more-grid">
-            <a href="{% url 'work:work-days' %}" class="mobile-more-tile {% if request.path == '/work/days/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-clock"></i></span>
-                <span class="mobile-more-tile__label">ساعت کاری روزها</span>
-            </a>
-            {% if request.has_content_creator_access %}
-            <a href="{% url 'work:labels' %}" class="mobile-more-tile {% if '/work/labels/' in request.path %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-tag"></i></span>
-                <span class="mobile-more-tile__label">مدیریت لیبل‌ها</span>
-            </a>
-            <a href="{% url 'sdo:okr_settings' %}" class="mobile-more-tile {% if request.path == '/okr_settings/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-target"></i></span>
-                <span class="mobile-more-tile__label">شاخص کلیدی عملکرد</span>
-            </a>
-            {% endif %}
-        </div>
-    </section>
-
+    {% if not is_mh_app_user %}
     <section class="mobile-more-section">
         <h2 class="mobile-more-section__title">امتیازات و هدیه‌ها</h2>
         <div class="mobile-more-grid">
@@ -105,106 +102,11 @@
             </a>
         </div>
     </section>
-
-    <section class="mobile-more-section">
-        <h2 class="mobile-more-section__title">بردهای پروژه</h2>
-        <div class="mobile-more-grid">
-            <a href="{% url 'board:board-list' %}" class="mobile-more-tile {% if request.path == '/board/' or '/board/board/' in request.path or '/board/task/' in request.path %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-layout"></i></span>
-                <span class="mobile-more-tile__label">لیست بردها</span>
-            </a>
-        </div>
-    </section>
-
-    {% if request.user.is_content_creator or request.user.is_finance_manager or request.user.is_superuser %}
-    <section class="mobile-more-section">
-        <h2 class="mobile-more-section__title">بخش مالی</h2>
-        <div class="mobile-more-grid">
-            {% if request.user.has_sensitive_data_access %}
-            <a href="{% url 'finance:financial-dashboard' %}" class="mobile-more-tile {% if '/finance/dashboard/' in request.path %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-pie-chart"></i></span>
-                <span class="mobile-more-tile__label">داشبورد مالی</span>
-            </a>
-            <a href="{% url 'finance:salary-history-list' %}" class="mobile-more-tile {% if '/finance/salary-history/' in request.path %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-credit-card"></i></span>
-                <span class="mobile-more-tile__label">تاریخچه حقوق</span>
-            </a>
-            {% endif %}
-            <a href="{% url 'finance:financial-entries' %}" class="mobile-more-tile {% if '/finance/financial-entries/' in request.path %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="fas fa-database"></i></span>
-                <span class="mobile-more-tile__label">دیتاهای مالی</span>
-            </a>
-            <a href="{% url 'finance:financial-tags' %}" class="mobile-more-tile {% if '/finance/financial-tags/' in request.path %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-tag"></i></span>
-                <span class="mobile-more-tile__label">تگ‌های مالی</span>
-            </a>
-            <a href="{% url 'finance:financial-accounts' %}" class="mobile-more-tile {% if '/finance/financial-accounts/' in request.path %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-book"></i></span>
-                <span class="mobile-more-tile__label">حساب‌ها و تنخواه</span>
-            </a>
-            <a href="{% url 'finance:pre-invoices' %}" class="mobile-more-tile {% if '/finance/pre-invoices/' in request.path %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-file-text"></i></span>
-                <span class="mobile-more-tile__label">پیش فاکتورها</span>
-            </a>
-        </div>
-    </section>
     {% endif %}
-
-    <section class="mobile-more-section">
-        <h2 class="mobile-more-section__title">مدیریت اسناد</h2>
-        <div class="mobile-more-grid">
-            <a href="{% url 'notion:document_list' %}" class="mobile-more-tile {% if '/notion/' in request.path and request.path != '/notion/tags/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-list"></i></span>
-                <span class="mobile-more-tile__label">لیست اسناد</span>
-            </a>
-            {% if request.user.is_content_creator %}
-            <a href="{% url 'notion:tag_list' %}" class="mobile-more-tile {% if '/notion/tags/' in request.path %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-hash"></i></span>
-                <span class="mobile-more-tile__label">مدیریت برچسب‌ها</span>
-            </a>
-            {% endif %}
-        </div>
-    </section>
-
-    {% if request.has_admin_access or request.user.is_crm_admin %}
-    <section class="mobile-more-section">
-        <h2 class="mobile-more-section__title">مدیریت مشتریان</h2>
-        <div class="mobile-more-grid">
-            <a href="{% url 'crm:leads' %}" class="mobile-more-tile {% if request.path == '/crm/leads/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-user-plus"></i></span>
-                <span class="mobile-more-tile__label">سرنخ‌ها</span>
-            </a>
-            <a href="{% url 'crm:lines' %}" class="mobile-more-tile {% if request.path == '/crm/lines/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="fas fa-stream"></i></span>
-                <span class="mobile-more-tile__label">لاین‌ها</span>
-            </a>
-            <a href="{% url 'crm:products' %}" class="mobile-more-tile {% if request.path == '/crm/products/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-package"></i></span>
-                <span class="mobile-more-tile__label">محصولات</span>
-            </a>
-        </div>
-    </section>
-    {% endif %}
-
-    <section class="mobile-more-section">
-        <h2 class="mobile-more-section__title">گفتگو آنلاین</h2>
-        <div class="mobile-more-grid">
-            <a href="{% url 'chat:home' %}" class="mobile-more-tile {% if request.path == '/chat/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-message-circle"></i></span>
-                <span class="mobile-more-tile__label">لیست گفتگوها</span>
-            </a>
-            {% if request.has_admin_access %}
-            <a href="{% url 'bale_chat:dashboard' %}" class="mobile-more-tile {% if '/bale-chat/dashboard/' in request.path %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="fab fa-telegram-plane"></i></span>
-                <span class="mobile-more-tile__label">داشبورد بله</span>
-            </a>
-            {% endif %}
-        </div>
-    </section>
 
     {% if request.has_admin_access %}
     <section class="mobile-more-section">
-        <h2 class="mobile-more-section__title">مدیریت کاربران</h2>
+        <h2 class="mobile-more-section__title">مدیریت</h2>
         <div class="mobile-more-grid">
             <a href="{% url 'accounts:users' %}" class="mobile-more-tile {% if request.path == '/accounts/' %}is-active{% endif %}">
                 <span class="mobile-more-tile__icon"><i class="feather icon-users"></i></span>
@@ -213,6 +115,10 @@
             <a href="{% url 'accounts:add-user' %}" class="mobile-more-tile {% if request.path == '/accounts/add/' %}is-active{% endif %}">
                 <span class="mobile-more-tile__icon"><i class="feather icon-user-plus"></i></span>
                 <span class="mobile-more-tile__label">ایجاد کاربر</span>
+            </a>
+            <a href="{% url 'bale_chat:dashboard' %}" class="mobile-more-tile {% if '/bale-chat/dashboard/' in request.path %}is-active{% endif %}">
+                <span class="mobile-more-tile__icon"><i class="fab fa-telegram-plane"></i></span>
+                <span class="mobile-more-tile__label">داشبورد بله</span>
             </a>
         </div>
     </section>
@@ -225,12 +131,10 @@
                 <span class="mobile-more-tile__icon"><i class="fas fa-history"></i></span>
                 <span class="mobile-more-tile__label">نسخه‌های سامانه</span>
             </a>
-            {% if request.has_admin_access %}
-            <a href="{% url 'services:services' %}" class="mobile-more-tile {% if request.path == '/services/' %}is-active{% endif %}">
-                <span class="mobile-more-tile__icon"><i class="feather icon-server"></i></span>
-                <span class="mobile-more-tile__label">سرویس‌ها</span>
+            <a href="{% url 'accounts:logout' %}" class="mobile-more-tile">
+                <span class="mobile-more-tile__icon"><i class="fas fa-right-from-bracket"></i></span>
+                <span class="mobile-more-tile__label">خروج</span>
             </a>
-            {% endif %}
         </div>
     </section>
 </div>

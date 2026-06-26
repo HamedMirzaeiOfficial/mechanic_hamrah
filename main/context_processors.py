@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from .models import SiteSetting, Version
 from accounts.models import User
 from django.db.models import Q, Count, F, Sum
@@ -7,6 +9,7 @@ from chat.models import Message, ChatRoom
 def site_settings(request):
     context = {}
     context["site_settings"] = SiteSetting.objects.last()
+    context["WORKSHOP_MONTHLY_SMS_QUOTA"] = getattr(settings, 'WORKSHOP_MONTHLY_SMS_QUOTA', 30)
     return context
 
 def others(request):

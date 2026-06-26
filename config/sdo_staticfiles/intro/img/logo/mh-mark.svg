@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" role="img" aria-label="E©'FÌ© GE1'G">
+  <defs>
+    <linearGradient id="mh-mark-grad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1a56db"/>
+    </linearGradient>
+  </defs>
+  <rect width="40" height="40" rx="10" fill="url(#mh-mark-grad)"/>
+  <path fill="#fff" d="M27.2 14.8a4.2 4.2 0 0 0-5.9 0l-1.1 1.1-7.8-7.8a2.4 2.4 0 0 0-3.4 3.4l7.8 7.8-1.1 1.1a4.2 4.2 0 0 0 5.9 5.9l2.4-2.4 2.8 2.8a1.6 1.6 0 0 0 2.3-2.3l-2.8-2.8 2.4-2.4a4.2 4.2 0 0 0 0-5.9z"/>
+</svg>

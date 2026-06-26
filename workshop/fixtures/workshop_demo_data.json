@@ -1,0 +1,405 @@
+[
+  {
+    "model": "accounts.user",
+    "pk": 9001,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$hGFy0CNi7xr7SC3tMBkd2u$Cdy1PwYUAbwIY/8Pi+p7pDgdZ26ycDMxy6m1OzYTkVE=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "workshop_demo",
+      "first_name": "علی",
+      "last_name": "رضایی",
+      "email": null,
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "1404-10-20 08:00:00",
+      "phone": "09120000001",
+      "gender": "m",
+      "valid_phone": true,
+      "valid_email": false,
+      "is_manager": false,
+      "is_main_manager": false,
+      "is_working": true,
+      "coins": 150,
+      "teammate_gifts": 150,
+      "has_updated_version": false,
+      "pwa_acknowledged_version": "",
+      "is_super_admin": false,
+      "is_crm_admin": false,
+      "is_content_creator": false,
+      "can_assign_tasks_to_others": false,
+      "is_finance_manager": false,
+      "is_reward_payer": false,
+      "has_access_to_sensitive_data": false
+    }
+  },
+  {
+    "model": "accounts.workshopownerprofile",
+    "pk": 9001,
+    "fields": {
+      "user": 9001,
+      "phone": "09120000001",
+      "national_id": "0499370899",
+      "is_verified": true,
+      "is_workshop_owner": true,
+      "created_at": "2026-01-10T08:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.workshop",
+    "pk": 1,
+    "fields": {
+      "owner": 9001,
+      "name": "تعویض روغن آریا",
+      "phone": "02144556677",
+      "address": "تهران، منطقه ۵، خیابان انقلاب، پلاک ۱۲۴",
+      "working_hours": "۸:۰۰ تا ۲۰:۰۰ — همه روزه",
+      "service_type": "both",
+      "created_at": "2026-01-10T08:30:00Z"
+    }
+  },
+  {
+    "model": "workshop.workshopcustomer",
+    "pk": 101,
+    "fields": {
+      "workshop": 1,
+      "full_name": "محمد کریمی",
+      "phone": "09121110001",
+      "notes": "مشتری ثابت — تعویض روغن هر ۵۰۰۰ کیلومتر",
+      "is_active": true,
+      "created_at": "2026-02-01T09:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.workshopcustomer",
+    "pk": 102,
+    "fields": {
+      "workshop": 1,
+      "full_name": "زهرا موسوی",
+      "phone": "09121110002",
+      "notes": "",
+      "is_active": true,
+      "created_at": "2026-02-05T10:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.workshopcustomer",
+    "pk": 103,
+    "fields": {
+      "workshop": 1,
+      "full_name": "رضا احمدی",
+      "phone": "09121110003",
+      "notes": "ترجیح می‌دهد پیامک یادآور دریافت کند",
+      "is_active": true,
+      "created_at": "2026-02-12T11:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.workshopcustomer",
+    "pk": 104,
+    "fields": {
+      "workshop": 1,
+      "full_name": "فاطمه نوری",
+      "phone": "09121110004",
+      "notes": "",
+      "is_active": true,
+      "created_at": "2026-03-01T08:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.workshopcustomer",
+    "pk": 105,
+    "fields": {
+      "workshop": 1,
+      "full_name": "حسین جعفری",
+      "phone": "09121110005",
+      "notes": "ناگهان مراجعه می‌کند",
+      "is_active": false,
+      "created_at": "2026-03-15T14:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.vehicle",
+    "pk": 201,
+    "fields": {
+      "customer": 101,
+      "plate": "12ب345-67",
+      "brand": "پژو",
+      "model": "206",
+      "year": 1398,
+      "current_km": 87500,
+      "created_at": "2026-02-01T09:15:00Z"
+    }
+  },
+  {
+    "model": "workshop.vehicle",
+    "pk": 202,
+    "fields": {
+      "customer": 102,
+      "plate": "22ج118-45",
+      "brand": "سمند",
+      "model": "EF7",
+      "year": 1400,
+      "current_km": 42000,
+      "created_at": "2026-02-05T10:30:00Z"
+    }
+  },
+  {
+    "model": "workshop.vehicle",
+    "pk": 203,
+    "fields": {
+      "customer": 103,
+      "plate": "55د892-11",
+      "brand": "تیبا",
+      "model": "2",
+      "year": 1397,
+      "current_km": 112000,
+      "created_at": "2026-02-12T11:20:00Z"
+    }
+  },
+  {
+    "model": "workshop.vehicle",
+    "pk": 204,
+    "fields": {
+      "customer": 104,
+      "plate": "88س456-23",
+      "brand": "هایما",
+      "model": "S7",
+      "year": 1401,
+      "current_km": 28500,
+      "created_at": "2026-03-01T08:30:00Z"
+    }
+  },
+  {
+    "model": "workshop.vehicle",
+    "pk": 205,
+    "fields": {
+      "customer": 101,
+      "plate": "33ط721-90",
+      "brand": "دنا",
+      "model": "پلاس",
+      "year": 1402,
+      "current_km": 15600,
+      "created_at": "2026-04-10T09:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.vehicle",
+    "pk": 206,
+    "fields": {
+      "customer": 103,
+      "plate": "77ق305-18",
+      "brand": "پراید",
+      "model": "131",
+      "year": 1389,
+      "current_km": 198500,
+      "created_at": "2026-05-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.invoice",
+    "pk": 301,
+    "fields": {
+      "workshop": 1,
+      "customer": 101,
+      "vehicle": 201,
+      "invoice_number": "INV-1404-001",
+      "status": "paid",
+      "total_amount": 1850000,
+      "notes": "تعویض روغن موتور و فیلتر",
+      "created_at": "2026-06-26T09:30:00Z"
+    }
+  },
+  {
+    "model": "workshop.invoice",
+    "pk": 302,
+    "fields": {
+      "workshop": 1,
+      "customer": 102,
+      "vehicle": 202,
+      "invoice_number": "INV-1404-002",
+      "status": "paid",
+      "total_amount": 920000,
+      "notes": "",
+      "created_at": "2026-06-26T11:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.invoice",
+    "pk": 303,
+    "fields": {
+      "workshop": 1,
+      "customer": 103,
+      "vehicle": 203,
+      "invoice_number": "INV-1404-003",
+      "status": "pending",
+      "total_amount": 2450000,
+      "notes": "لنت جلو + تعویض روغن",
+      "created_at": "2026-06-25T15:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.invoice",
+    "pk": 304,
+    "fields": {
+      "workshop": 1,
+      "customer": 104,
+      "vehicle": 204,
+      "invoice_number": "INV-1404-004",
+      "status": "paid",
+      "total_amount": 1680000,
+      "notes": "سرویس ۲۰ هزار کیلومتر",
+      "created_at": "2026-06-20T10:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.invoice",
+    "pk": 305,
+    "fields": {
+      "workshop": 1,
+      "customer": 101,
+      "vehicle": 205,
+      "invoice_number": "INV-1404-005",
+      "status": "pending",
+      "total_amount": 750000,
+      "notes": "فیلتر هوا و کابین",
+      "created_at": "2026-06-18T08:45:00Z"
+    }
+  },
+  {
+    "model": "workshop.invoiceitem",
+    "pk": 401,
+    "fields": {
+      "invoice": 301,
+      "title": "روغن موتور ۵W30",
+      "quantity": 4,
+      "unit_price": 285000
+    }
+  },
+  {
+    "model": "workshop.invoiceitem",
+    "pk": 402,
+    "fields": {
+      "invoice": 301,
+      "title": "فیلتر روغن",
+      "quantity": 1,
+      "unit_price": 185000
+    }
+  },
+  {
+    "model": "workshop.invoiceitem",
+    "pk": 403,
+    "fields": {
+      "invoice": 301,
+      "title": "دستمزد",
+      "quantity": 1,
+      "unit_price": 550000
+    }
+  },
+  {
+    "model": "workshop.invoiceitem",
+    "pk": 404,
+    "fields": {
+      "invoice": 302,
+      "title": "روغن موتور",
+      "quantity": 3,
+      "unit_price": 240000
+    }
+  },
+  {
+    "model": "workshop.invoiceitem",
+    "pk": 405,
+    "fields": {
+      "invoice": 302,
+      "title": "دستمزد",
+      "quantity": 1,
+      "unit_price": 200000
+    }
+  },
+  {
+    "model": "workshop.invoiceitem",
+    "pk": 406,
+    "fields": {
+      "invoice": 303,
+      "title": "لنت ترمز جلو",
+      "quantity": 1,
+      "unit_price": 1650000
+    }
+  },
+  {
+    "model": "workshop.invoiceitem",
+    "pk": 407,
+    "fields": {
+      "invoice": 303,
+      "title": "روغن و فیلتر",
+      "quantity": 1,
+      "unit_price": 550000
+    }
+  },
+  {
+    "model": "workshop.invoiceitem",
+    "pk": 408,
+    "fields": {
+      "invoice": 303,
+      "title": "دستمزد",
+      "quantity": 1,
+      "unit_price": 250000
+    }
+  },
+  {
+    "model": "workshop.servicereminder",
+    "pk": 501,
+    "fields": {
+      "workshop": 1,
+      "customer": 101,
+      "vehicle": 201,
+      "title": "تعویض روغن",
+      "due_date": "1404-04-15",
+      "due_km": 92500,
+      "is_completed": false,
+      "created_at": "2026-06-26T09:45:00Z"
+    }
+  },
+  {
+    "model": "workshop.servicereminder",
+    "pk": 502,
+    "fields": {
+      "workshop": 1,
+      "customer": 102,
+      "vehicle": 202,
+      "title": "سرویس دوره‌ای",
+      "due_date": "1404-05-01",
+      "due_km": 47000,
+      "is_completed": false,
+      "created_at": "2026-06-20T10:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.servicereminder",
+    "pk": 503,
+    "fields": {
+      "workshop": 1,
+      "customer": 103,
+      "vehicle": 203,
+      "title": "تعویض لنت ترمز",
+      "due_date": "1404-03-28",
+      "due_km": null,
+      "is_completed": false,
+      "created_at": "2026-06-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "workshop.servicereminder",
+    "pk": 504,
+    "fields": {
+      "workshop": 1,
+      "customer": 104,
+      "vehicle": 204,
+      "title": "تعویض فیلتر کابین",
+      "due_date": null,
+      "due_km": 35000,
+      "is_completed": true,
+      "created_at": "2026-05-10T08:00:00Z"
+    }
+  }
+]
