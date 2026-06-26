@@ -1,0 +1,73 @@
+{% if not request.user.profile_check or not request.user.valid_phone or not request.user.valid_email or user_overtime or expired_subtasks or not request.user.birth_date or unread_messages %}
+
+<div class="mb-4 p-3 alert-light" style="border-radius:.5rem">
+    {% if not request.user.profile_check %}
+    <div class="alert alert-dark shadow alert-danger d-inline-block font-14 mb-md-0 mb-2" role="alert">
+        <a class="text-dark font-weight-bold" href="{% url 'accounts:profile' %}">مشخصات فردی</a> خود را
+        تکمیل نمایید!
+    </div>
+    {% endif %}
+
+    {% if not request.user.birth_date %}
+    <div class="alert alert-dark shadow mx-1 d-inline-block font-14 mb-md-0 mb-2" role="alert">
+        <a class="text-dark font-weight-bold" href="{% url 'accounts:profile' %}">
+            تاریخ تولد خود را ثبت نمایید
+        </a>
+    </div>
+    {% endif %}
+
+    {% if not request.user.valid_phone %}
+    <div class="alert alert-dark shadow mx-1 d-inline-block font-14 mb-md-0 mb-2" role="alert">
+        <a class="text-dark font-weight-bold" href="{% url 'accounts:phone-verification' %}">تلفن
+            همراه</a> خود را تایید نمایید!
+    </div>
+    {% endif %}
+
+    {% if not request.user.valid_email %}
+    <div class="alert alert-dark shadow mx-1 d-inline-block font-14 mb-md-0 mb-2" role="alert">
+        <a class="text-dark font-weight-bold" href="{% url 'accounts:email-verification' %}">ایمیل</a>
+        خود را تایید نمایید!
+    </div>
+    {% endif %}
+
+    {% if user_overtime %}
+    <div class="alert alert-dark shadow mx-1 d-inline-block font-14 mb-md-0 mb-2" role="alert">
+        <a class="text-dark font-weight-bold" href="{% url 'reports:users-free-times' %}">
+            شما تا 12 روز آینده 
+            <span class="font-16 text-danger">{{ user_overtime }}</span>
+            ساعت برنامه‌ریزی نشده دارید.
+        </a>
+    </div>
+    {% endif %}
+
+    {% if expired_subtasks %}
+    <div class="alert alert-dark shadow mx-1 d-inline-block font-14 mb-md-0 mb-2" role="alert">
+        <a class="text-dark font-weight-bold" href="{% url 'work:tasks' %}?past_date_tasks=on">
+            شما 
+            <span class="font-16 text-danger">{{ expired_subtasks }} </span>
+           کار معوق دارید
+        </a>
+    </div>
+    {% endif %}
+
+    {% if rejected_tasks_count %}
+    <div class="alert alert-dark shadow mx-1 d-inline-block font-14 mb-md-0 mb-2" role="alert">
+        <a class="text-dark font-weight-bold" href="{% url 'work:tasks' %}?is_rejected=on">
+            شما 
+            <span class="font-16 text-danger">{{ rejected_tasks_count }} </span>
+            کار تایید نشده دارید
+        </a>
+    </div>
+    {% endif %}
+
+    {% if unread_messages %}
+    <div class="alert alert-dark shadow mx-1 d-inline-block font-14 mb-md-0 mb-2" role="alert">
+        <a class="text-dark font-weight-bold" href="{% url 'chat:home' %}">
+            شما 
+            <span class="font-16 text-danger">{{ unread_messages }} </span>
+            پیام جدید دارید
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endif %}

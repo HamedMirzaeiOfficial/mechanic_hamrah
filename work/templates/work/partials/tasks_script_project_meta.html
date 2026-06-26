@@ -1,0 +1,113 @@
+<script>
+    function getProjectFinancialStatusEl($select) {
+        var $headerBadge = $select.closest('.modal-content').find('[data-project-financial-status-badge]').first();
+        if ($headerBadge.length) {
+            return $headerBadge;
+        }
+        var $status = $select.closest('.modern-form-group').find('[data-project-financial-status]').first();
+        if (!$status.length) {
+            $status = $select.closest('.tasks-top-filters').find('[data-project-financial-status]').first();
+        }
+        return $status;
+    }
+
+    function setProjectFinancialStatusText($select, statusText, statusKind) {
+        var $status = getProjectFinancialStatusEl($select);
+        if (!$status.length) {
+            // console.log('[project-meta] status element not found');
+            return;
+        }
+        if (!statusText) {
+            $status.removeClass('is-visible is-loss is-profit is-neutral').text('');
+            // console.log('[project-meta] status text cleared');
+            return;
+        }
+        var kind = statusKind || 'neutral';
+        $status
+            .removeClass('is-loss is-profit is-neutral')
+            .addClass('is-visible')
+            .addClass(kind === 'loss' ? 'is-loss' : (kind === 'profit' ? 'is-profit' : 'is-neutral'))
+            .text(statusText);
+        // console.log('[project-meta] status text set:', statusText);
+    }
+
+    function refillAssignedUsersSelect($projectSelect, usersHtml) {
+        var $assigned = $projectSelect.closest('form').find("select[name='assigned_to']").first();
+        if (!$assigned.length) {
+            return;
+        }
+
+        var previousValue = String($assigned.val() || '');
+        $assigned.html(usersHtml || '<option></option>');
+
+        if (previousValue) {
+            var $sameOption = $assigned.find('option[value="' + previousValue + '"]');
+            if ($sameOption.length) {
+                $assigned.val(previousValue);
+                // console.log('[project-meta] assigned_to kept:', previousValue);
+            } else {
+                $assigned.val('');
+                // console.log('[project-meta] assigned_to cleared (user not in selected project):', previousValue);
+            }
+        } else {
+            $assigned.val('');
+        }
+        $assigned.trigger('change.select2');
+    }
+
+    function fetchProjectMeta($projectSelect, options) {
+        options = options || {};
+        if (!$projectSelect || !$projectSelect.length) {
+            return;
+        }
+        var projectVal = String($projectSelect.val() || '');
+        // console.log('[project-meta] request start. project_id=', projectVal, 'updateUsers=', !!options.updateUsers);
+        if (!projectVal || projectVal === '0') {
+            setProjectFinancialStatusText($projectSelect, '', 'neutral');
+            if (options.updateUsers) {
+                var $formUsers = $projectSelect.closest('form').find("select[name='assigned_to']").first();
+                if ($formUsers.length) {
+                    $formUsers.html('<option></option>').trigger('change.select2');
+                }
+            }
+            return;
+        }
+
+        $.ajax({
+            url: "{% url 'work:project-meta-ajax' %}",
+            data: {
+                'project_id': projectVal
+            },
+            success: function (data) {
+                if (options.updateUsers) {
+                    if (typeof data.users !== 'undefined') {
+                        refillAssignedUsersSelect($projectSelect, data.users);
+                    }
+                }
+                setProjectFinancialStatusText(
+                    $projectSelect,
+                    data.project_financial_status_text || '',
+                    data.project_financial_status_kind || 'neutral'
+                );
+                // console.log('[project-meta] request success:', data);
+                // console.log(
+                //     '[project-meta] totals:',
+                //     'preinvoice=', data.project_preinvoice_total,
+                //     'expense=', data.project_expense_total,
+                //     'financial_expense=', data.project_financial_expense_total,
+                //     'task_salary=', data.project_task_salary_cost_total,
+                //     'net=', data.project_net_amount,
+                //     'status_kind=', data.project_financial_status_kind
+                // );
+            },
+            error: function (xhr) {
+                setProjectFinancialStatusText($projectSelect, 'خطا در بررسی وضعیت مالی پروژه', 'neutral');
+                console.log('[project-meta] request error:', xhr && xhr.responseText ? xhr.responseText : xhr);
+            }
+        });
+    }
+
+    $(document).on('change', "#add_task select[name='project'], [id^='update_task_'] select[name='project']", function(){
+        fetchProjectMeta($(this), { updateUsers: true });
+    });
+</script>

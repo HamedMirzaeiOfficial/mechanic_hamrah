@@ -1,0 +1,2548 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+{% load crispy_forms_tags %}
+{% block title %}لیست گفتگوها{% endblock %}
+
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+<style>
+    .table thead th {
+        background-color: #17a2b8;
+        color: white;
+    }
+
+    :root {
+        --chat-bg: #eef3f8;
+        --chat-surface: #ffffff;
+        --chat-border: #dfe6ef;
+        --chat-text: #1f2937;
+        --chat-muted: #64748b;
+        --chat-primary: #0ea5e9;
+        --chat-primary-dark: #0284c7;
+    }
+
+    body {
+        background:
+            radial-gradient(900px 260px at 8% -8%, rgba(14, 165, 233, 0.18), transparent 60%),
+            radial-gradient(700px 230px at 88% -15%, rgba(2, 132, 199, 0.12), transparent 60%),
+            var(--chat-bg);
+        overflow: hidden;
+        height: 100dvh;
+    }
+
+    /* Ensure this page can stretch vertically */
+    html,
+    body,
+    .pcoded-main-container,
+    .pcoded-wrapper,
+    .pcoded-content,
+    .pcoded-inner-content,
+    .page-header,
+    .main-body,
+    .page-wrapper {
+        min-height: 100dvh;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .chat-shell {
+        background: var(--chat-surface);
+        border: 1px solid var(--chat-border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chat-section {
+        padding: 0.95rem 1rem 0.4rem 1rem;
+        border-top: 1px solid var(--chat-border);
+    }
+
+    .chat-list-title {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        font-size: 14px;
+        font-weight: 900;
+        margin: 0 0 0.8rem 0;
+        color: var(--chat-text);
+    }
+
+    .chat-grid {
+        padding: 0 0 0.9rem 0;
+    }
+
+    .chat-card {
+        position: relative;
+        border: 1px solid #e5ebf3;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 10px 25px rgba(2, 6, 23, 0.06);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .chat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 40px rgba(2, 6, 23, 0.12);
+    }
+
+    .chat-card-head {
+        padding: 0.9rem 1rem 0.6rem 1rem;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.6rem;
+    }
+
+    .chat-card-title {
+        color: #0f172a;
+        font-weight: 900;
+        text-decoration: none;
+        line-height: 1.2;
+        display: -webkit-box;
+        line-clamp: 1;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        max-width: 100%;
+    }
+
+    .chat-card-title:hover {
+        color: var(--chat-primary-dark);
+        text-decoration: none;
+    }
+
+    .chat-card-body {
+        padding: 0 1rem 0.9rem 1rem;
+        color: var(--chat-muted);
+        font-size: 12px;
+    }
+
+    .chat-room-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 2px solid #eaf2ff;
+        object-fit: cover;
+    }
+
+    .chat-card-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    .chat-card-foot {
+        padding: 0.65rem 1rem 1rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+
+    .chat-open-btn {
+        height: 34px;
+        border-radius: 10px;
+        padding: 0 0.85rem;
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 900;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        text-decoration: none;
+        box-shadow: 0 8px 18px rgba(2, 132, 199, 0.28);
+        transition: transform 0.2s ease;
+    }
+
+    .chat-open-btn:hover {
+        transform: translateY(-1px);
+        color: #fff;
+        text-decoration: none;
+    }
+
+    /* Table polish inside chat lists */
+    .tableFixHead {
+        border: none;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+    }
+
+    .chat-shell .table thead th {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+        color: #fff !important;
+        border-color: transparent !important;
+        font-weight: 900;
+        font-size: 12px;
+    }
+
+    .chat-shell .table tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    .chat-shell .table tbody tr:hover {
+        background: rgba(14, 165, 233, 0.06);
+    }
+
+    .chat-shell .table tbody tr {
+        cursor: pointer;
+    }
+
+    .chat-shell .table tbody tr.chat-room-active {
+        background: rgba(56, 189, 248, 0.14) !important;
+        box-shadow: inset 2px 0 0 rgba(56, 189, 248, 0.8);
+    }
+
+    .chat-shell .table td {
+        vertical-align: middle !important;
+        font-size: 13px;
+    }
+
+    /* Telegram-like list (visual only, keeps table structure) */
+    .chat-panel-private,
+    .chat-panel-group {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+    }
+
+    .telegram-chat-table {
+        border-collapse: collapse;
+    }
+
+    .telegram-chat-table thead {
+        display: none;
+    }
+
+    .telegram-chat-table tbody tr {
+        cursor: pointer;
+        background: transparent;
+    }
+
+    .telegram-chat-table tbody tr:hover {
+        background: rgba(14, 165, 233, 0.08) !important;
+    }
+
+    .telegram-chat-table thead th {
+        display: none;
+    }
+
+    .telegram-chat-table td {
+        padding: 10px 10px !important;
+        border-top: none !important;
+    }
+
+    /* Telegram-like item layout */
+    #chat-panel-private .telegram-chat-table tbody tr,
+    #chat-panel-group .telegram-chat-table tbody tr {
+        display: grid !important;
+        grid-template-columns: 54px 1fr 220px 120px;
+        align-items: center;
+        padding: 0;
+        margin: 0;
+        height: 72px;
+        position: relative;
+    }
+
+    /* private: td1 avatar, td2 name, td3 lastmsg, td4 unseen(+delete) */
+    #chat-panel-private .telegram-chat-table tbody tr td:nth-child(1) {
+        grid-column: 1;
+    }
+    #chat-panel-private .telegram-chat-table tbody tr td:nth-child(2) {
+        grid-column: 2;
+    }
+    #chat-panel-private .telegram-chat-table tbody tr td:nth-child(3) {
+        grid-column: 3;
+    }
+    #chat-panel-private .telegram-chat-table tbody tr td:nth-child(4) {
+        grid-column: 4;
+        justify-self: end;
+    }
+
+    /* group: td1 avatar, td2 name, td3 lastmsg, td4 members(hidden), td5 unseen(+delete) */
+    #chat-panel-group .telegram-chat-table tbody tr td:nth-child(1) {
+        grid-column: 1;
+    }
+    #chat-panel-group .telegram-chat-table tbody tr td:nth-child(2) {
+        grid-column: 2;
+    }
+    #chat-panel-group .telegram-chat-table tbody tr td:nth-child(3) {
+        grid-column: 3;
+    }
+    #chat-panel-group .telegram-chat-table tbody tr td:nth-child(4) {
+        display: none !important;
+    }
+    #chat-panel-group .telegram-chat-table tbody tr td:nth-child(5) {
+        grid-column: 4;
+        justify-self: end;
+    }
+
+    /* Title and content styling */
+    #chat-panel-private .telegram-chat-table a,
+    #chat-panel-group .telegram-chat-table a {
+        font-weight: 900;
+        text-decoration: none;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+        max-width: 220px;
+    }
+
+    #chat-panel-private .telegram-last-wrap,
+    #chat-panel-group .telegram-last-wrap {
+        width: 100%;
+    }
+
+    #chat-panel-private .telegram-item-time,
+    #chat-panel-group .telegram-item-time {
+        margin-right: 0;
+        text-align: left;
+    }
+
+    .telegram-item-name,
+    .telegram-item-lastmsg {
+        line-height: 1.2;
+    }
+
+    .telegram-item-lastmsg {
+        color: var(--chat-muted);
+        font-weight: 600;
+        opacity: 0.95;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 270px;
+    }
+    .chat-kind-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        margin-left: 6px;
+        font-size: 10px;
+        background: rgba(148, 163, 184, 0.16);
+        color: #cbd5e1;
+        vertical-align: middle;
+    }
+
+    .telegram-item-time {
+        color: rgba(100, 116, 139, 0.95);
+        font-size: 12px;
+        white-space: nowrap;
+        display: block;
+        margin-top: 2px;
+    }
+
+    .telegram-last-wrap {
+        display: block;
+    }
+
+    .telegram-unseen {
+        min-width: 26px;
+        height: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        padding: 0 6px;
+        border-radius: 12px;
+    }
+
+    .chat-avatar-td {
+        width: 54px;
+    }
+
+    .chat-name-td {
+        width: 1%;
+        white-space: nowrap;
+    }
+
+    /* Hide noisy columns to look more like Telegram list */
+    #chat-panel-group tbody tr td:nth-child(4) {
+        /* members column */
+        display: none;
+    }
+
+    .chat-room-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .chat-more-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        background: rgba(15, 23, 42, 0.35);
+        color: #dbeafe;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .chat-more-btn:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .chat-more-btn.dropdown-toggle::after {
+        display: none;
+    }
+
+    .chat-room-menu {
+        min-width: 140px;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        background: #0f172a;
+        box-shadow: 0 12px 30px rgba(2, 6, 23, 0.3);
+        border-radius: 10px;
+        padding: 4px;
+    }
+
+    .chat-room-menu .dropdown-item {
+        color: #e2e8f0;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 7px 10px;
+    }
+
+    .chat-room-menu .dropdown-item:hover {
+        background: rgba(239, 68, 68, 0.16);
+        color: #fecaca;
+    }
+
+    .chat-unified-list-box {
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 16px;
+        background: #111b2e;
+        overflow: hidden;
+    }
+
+    .chat-unified-list-box #chat-panel-private,
+    .chat-unified-list-box #chat-panel-group {
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+    }
+
+    .chat-unified-list-box #chat-panel-group {
+        border-top: 0 !important;
+    }
+
+    /* Keep existing create-chat buttons */
+    .chatBtn {
+        border: none;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-weight: 900;
+        background: linear-gradient(135deg, #4565ff 0%, #2f4ae6 100%) !important;
+        color: #fff !important;
+        box-shadow: 0 6px 18px rgba(69, 101, 255, 0.22);
+    }
+
+    .chatBtn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 26px rgba(69, 101, 255, 0.28);
+        filter: brightness(1.02);
+        color: #fff !important;
+    }
+
+    /* Telegram-like layout */
+    .chat-telegram-layout {
+        background: transparent;
+    }
+    /* Requested: 3 vertical rows (tabs -> list -> chat pane) */
+    .chat-telegram-layout {
+        flex-direction: column !important;
+        height: calc(100vh - 120px) !important;
+    }
+
+    .chat-left {
+        width: 100% !important;
+        border-right: none !important;
+    }
+
+    .chat-right {
+        width: 100% !important;
+        border-right: none !important;
+        flex: 0 0 auto;
+    }
+
+    .chat-list-scroll {
+        width: 100% !important;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .chat-list-scroll .table-responsive {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto !important;
+    }
+
+    /* Table scroll containment (PV/GROUP tabs) */
+    #chat-panel-private,
+    #chat-panel-group {
+        display: flex;
+        flex-direction: column;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden;
+    }
+
+    #chat-panel-private table,
+    #chat-panel-group table {
+        height: 100%;
+        margin: 0;
+    }
+
+    #chat-panel-private tbody,
+    #chat-panel-group tbody {
+        display: block;
+        overflow-y: auto;
+        min-height: 0;
+        height: 100%;
+    }
+
+    #chat-panel-private tr,
+    #chat-panel-group tr {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #chat-panel-private,
+    #chat-panel-group {
+        max-height: 100%;
+    }
+
+    .chatRoomIframeWrap {
+        height: 100% !important;
+        background: #0f172a;
+        position: relative;
+    }
+
+    /* Ensure iframe keeps full height after load */
+    .chatRoomIframeWrap {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+    }
+
+    #chatRoomIframe {
+        height: 100% !important;
+        min-height: 0 !important;
+        display: block;
+    }
+
+    /* Ensure iframe keeps full height after load */
+    .chatRoomIframeWrap {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+    }
+
+    #chatRoomIframe {
+        height: 100% !important;
+        min-height: 0 !important;
+        display: block;
+    }
+
+    .chat-telegram-root {
+        height: var(--chat-app-height, calc(100dvh - 150px)) !important;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid rgba(223, 230, 239, 0.6);
+        background: #0f172a;
+        color: #e2e8f0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chat-left {
+        background: #0f172a;
+        border-right: 1px solid rgba(148, 163, 184, 0.18);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        width: 360px;
+        flex: 0 0 auto;
+    }
+
+    .chat-right {
+        background: #0f172a;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    /* Dark theme consistency: ensure nothing falls back to default dark text */
+    .chat-telegram-root,
+    .chat-telegram-root * {
+        color: #e2e8f0;
+    }
+
+    .chat-telegram-root a,
+    .chat-telegram-root .text-dark {
+        color: #e2e8f0 !important;
+        text-decoration: none;
+    }
+
+    #chat-panel-private .telegram-chat-table td,
+    #chat-panel-group .telegram-chat-table td {
+        color: #e2e8f0 !important;
+    }
+
+    #chat-panel-private .telegram-chat-table a,
+    #chat-panel-group .telegram-chat-table a {
+        color: #e2e8f0 !important;
+    }
+
+    /* Make tab content area take remaining height */
+    .chat-telegram-layout {
+        height: 100% !important;
+        display: flex;
+        flex-direction: row;
+        min-height: 0;
+    }
+
+    .chat-left {
+        min-height: 0;
+    }
+
+    .chat-list-scroll {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+    }
+
+    .chat-shell {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .table-responsive.chat-panel-private,
+    .table-responsive.chat-panel-group,
+    #chat-panel-private,
+    #chat-panel-group {
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+    }
+
+    .chat-tabs-vertical {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 8px;
+        width: 84px;
+        border-left: none;
+        border-right: 1px solid rgba(148, 163, 184, 0.18);
+        height: 100%;
+        flex: 0 0 auto;
+    }
+
+    .chat-tab-btn {
+        border-radius: 12px;
+        font-weight: 900;
+        border: 1px solid rgba(148, 163, 184, 0.25) !important;
+        background: rgba(148, 163, 184, 0.06) !important;
+        color: #e2e8f0 !important;
+    }
+
+    .chat-tab-btn.active {
+        background: rgba(14, 165, 233, 0.22) !important;
+        border-color: rgba(14, 165, 233, 0.5) !important;
+        box-shadow: 0 12px 30px rgba(14, 165, 233, 0.12);
+    }
+
+    .chat-list-scroll {
+        flex: 1;
+        overflow: auto;
+        padding: 0 8px 8px 8px;
+        width: auto;
+        min-height: 0;
+    }
+
+    .chatRoomIframeWrap {
+        height: 100%;
+        background: #0f172a;
+    }
+
+    .chatRoomIframeWrap iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #0f172a;
+    }
+
+    /* floating action button for create chat */
+    .chat-fab {
+        position: fixed;
+        bottom: 22px;
+        right: 22px;
+        z-index: 9999;
+        width: 56px;
+        height: 56px;
+        border-radius: 18px;
+        border: none;
+        background: linear-gradient(135deg, #4565ff 0%, #2f4ae6 100%);
+        color: #fff;
+        box-shadow: 0 14px 40px rgba(69, 101, 255, 0.25);
+        font-weight: 900;
+    }
+
+    .chat-create-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        background: rgba(2, 6, 23, 0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .chat-create-modal-card {
+        width: 420px;
+        max-width: 100%;
+        background: #0b1220;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 18px 60px rgba(2, 6, 23, 0.35);
+        color: #e2e8f0;
+    }
+
+    .chat-create-modal-card .card-header {
+        background: rgba(14, 165, 233, 0.16);
+        border-bottom: 1px solid rgba(14, 165, 233, 0.22);
+        font-weight: 900;
+        padding: 14px 18px;
+    }
+
+    .chat-create-modal-actions {
+        padding: 14px 18px;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .chat-create-choice-btn {
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-weight: 900;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: rgba(148, 163, 184, 0.06);
+        color: #e2e8f0;
+    }
+
+    .chat-create-choice-btn.primary {
+        background: linear-gradient(135deg, #4565ff 0%, #2f4ae6 100%);
+        border: none;
+    }
+
+    /* Requested UX refinements */
+    .chat-tabs-vertical {
+        display: flex !important;
+    }
+
+    .table-responsive,
+    .chat-list-scroll,
+    .chat-shell {
+        overflow-x: hidden !important;
+    }
+
+    /* private rows: avatar | name+last message | unread+actions */
+    #chat-panel-private .telegram-chat-table tbody tr {
+        grid-template-columns: 52px 1fr auto !important;
+        grid-template-rows: auto auto !important;
+        row-gap: 2px;
+        min-height: 72px;
+        height: auto !important;
+    }
+
+    #chat-panel-private .telegram-chat-table tbody tr td:nth-child(1) {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        align-self: center;
+    }
+
+    #chat-panel-private .telegram-chat-table tbody tr td:nth-child(2) {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: end;
+    }
+
+    #chat-panel-private .telegram-chat-table tbody tr td:nth-child(3) {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: start;
+        padding-top: 0 !important;
+    }
+
+    #chat-panel-private .telegram-chat-table tbody tr td:nth-child(4) {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+        align-self: start;
+    }
+
+    /* group rows: avatar | name+last message | unread+actions */
+    #chat-panel-group .telegram-chat-table tbody tr {
+        grid-template-columns: 52px 1fr auto !important;
+        grid-template-rows: auto auto !important;
+        row-gap: 2px;
+        min-height: 72px;
+        height: auto !important;
+    }
+
+    #chat-panel-group .telegram-chat-table tbody tr td:nth-child(1) {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        align-self: center;
+    }
+
+    #chat-panel-group .telegram-chat-table tbody tr td:nth-child(2) {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: end;
+    }
+
+    #chat-panel-group .telegram-chat-table tbody tr td:nth-child(3) {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: start;
+        padding-top: 0 !important;
+    }
+
+    #chat-panel-group .telegram-chat-table tbody tr td:nth-child(5) {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+        align-self: start;
+    }
+
+    .telegram-item-lastmsg {
+        max-width: 100% !important;
+    }
+
+    /* Strong layout overrides for Telegram-like shell */
+    .chat-telegram-root .chat-left > .row:first-child {
+        display: none !important;
+    }
+
+    .chat-telegram-root .chat-list-scroll {
+        padding: 8px !important;
+        display: block !important;
+    }
+
+    .chat-telegram-root .chat-list-scroll > .col-md-6 {
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin-bottom: 8px !important;
+    }
+
+    .chat-telegram-root .chat-shell {
+        background: #111b2e !important;
+        border-color: rgba(148, 163, 184, 0.2) !important;
+    }
+
+    .chat-telegram-root .chat-list-title {
+        color: #e2e8f0 !important;
+        justify-content: flex-start !important;
+    }
+
+    .chat-telegram-root .tableFixHead {
+        background: #111b2e !important;
+    }
+
+    .chat-telegram-root .telegram-chat-table td {
+        color: #e2e8f0 !important;
+    }
+
+    .chat-telegram-root .telegram-chat-table a {
+        color: #f8fafc !important;
+    }
+
+    #chat-panel-private,
+    #chat-panel-group {
+        height: auto !important;
+        max-height: none !important;
+    }
+
+    .chat-telegram-root .chat-right {
+        border-right: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .chat-right .chat-shell > .chat-section {
+        display: none !important;
+    }
+
+    .chatRoomIframeWrap {
+        height: 100% !important;
+    }
+
+    .chatRoomIframeWrap iframe {
+        height: 100% !important;
+        display: block;
+    }
+
+    /* Ensure right pane stretches fully */
+    .chat-telegram-root .chat-right {
+        height: 100% !important;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Final layout fixes: prevent list panels from collapsing */
+    .chat-telegram-layout {
+        display: flex !important;
+        flex-direction: row !important;
+        height: 100% !important;
+        min-height: 0 !important;
+    }
+
+    .chat-left {
+        min-height: 0 !important;
+        height: 100% !important;
+        flex: 0 0 40% !important;
+        max-width: 40% !important;
+        width: 40% !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: stretch !important;
+    }
+
+    .chat-right {
+        flex: 1 1 auto !important;
+        max-width: none !important;
+        width: auto !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        height: 100% !important;
+    }
+
+    .chat-left .chat-tabs-vertical {
+        flex: 0 0 24% !important;
+        width: 24% !important;
+        max-width: 24% !important;
+        min-width: 88px !important;
+        height: 100% !important;
+        border-right: 1px solid rgba(148, 163, 184, 0.18) !important;
+        padding: 10px 8px !important;
+    }
+
+    .chat-left .chat-list-scroll {
+        flex: 0 0 76% !important;
+        width: 76% !important;
+        max-width: 76% !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        padding: 8px !important;
+        display: block !important;
+    }
+
+    .chat-left .chat-tab-btn {
+        font-size: 12px !important;
+        padding: 8px 6px !important;
+        min-height: 36px;
+        border-radius: 10px !important;
+    }
+
+    .chat-list-scroll > .col-md-6 {
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin-bottom: 8px !important;
+    }
+
+    #chat-panel-private,
+    #chat-panel-group {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    .chat-panel-hidden {
+        display: none !important;
+    }
+
+    .chat-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(15, 27, 46, 0.94));
+    }
+
+    .chat-topbar-title strong {
+        display: block;
+        color: #f8fafc;
+        font-size: 16px;
+        font-weight: 900;
+        line-height: 1.15;
+    }
+
+    .chat-topbar-title span {
+        display: block;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 3px;
+    }
+
+    .chat-topbar-badge {
+        min-width: 42px;
+        height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(37, 99, 235, 0.20));
+        color: #7dd3fc;
+        font-size: 18px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .chat-pane-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(15, 27, 46, 0.94));
+    }
+
+    .chat-pane-head strong {
+        display: block;
+        color: #f8fafc;
+        font-size: 15px;
+        font-weight: 900;
+        line-height: 1.15;
+    }
+
+    .chat-pane-head span {
+        display: block;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 3px;
+    }
+
+    .chat-pane-back {
+        width: 38px;
+        height: 38px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.75);
+        color: #e2e8f0;
+        font-size: 16px;
+    }
+
+    .chat-create-legacy {
+        display: none !important;
+    }
+
+    .chat-fab.chat-fab-hidden {
+        display: none !important;
+    }
+
+    #chat-panel-private table,
+    #chat-panel-group table {
+        height: auto !important;
+        width: 100% !important;
+    }
+
+    #chat-panel-private tbody,
+    #chat-panel-group tbody {
+        display: table-row-group !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    #chat-panel-private tr,
+    #chat-panel-group tr {
+        width: 100% !important;
+    }
+
+    @media (max-width: 991.98px) {
+        .chat-telegram-root {
+            border-radius: 0;
+            border-left: 0;
+            border-right: 0;
+        }
+
+        .chat-left,
+        .chat-right {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+            width: 100% !important;
+        }
+
+        .chat-left {
+            flex-direction: column !important;
+        }
+
+        .chat-left .chat-tabs-vertical {
+            flex-direction: row !important;
+            align-items: center;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            height: auto !important;
+            border-right: 0 !important;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+            padding: 10px 12px !important;
+        }
+
+        .chat-left .chat-tabs-vertical,
+        .chat-left .chat-list-scroll {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .chat-left .chat-list-scroll {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            padding: 10px 12px 14px !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #chat-panel-private .telegram-chat-table tbody tr,
+        #chat-panel-group .telegram-chat-table tbody tr {
+            grid-template-columns: 52px minmax(0, 1fr) auto !important;
+            grid-template-rows: auto auto !important;
+            min-height: 78px !important;
+            height: auto !important;
+            padding: 10px 0 !important;
+        }
+
+        #chat-panel-private .telegram-chat-table tbody tr td:nth-child(1),
+        #chat-panel-group .telegram-chat-table tbody tr td:nth-child(1) {
+            grid-row: 1 / span 2 !important;
+        }
+
+        #chat-panel-private .telegram-chat-table tbody tr td:nth-child(2),
+        #chat-panel-group .telegram-chat-table tbody tr td:nth-child(2) {
+            grid-column: 2 !important;
+            grid-row: 1 !important;
+            align-self: end !important;
+        }
+
+        #chat-panel-private .telegram-chat-table tbody tr td:nth-child(3),
+        #chat-panel-group .telegram-chat-table tbody tr td:nth-child(3) {
+            grid-column: 2 / 4 !important;
+            grid-row: 2 !important;
+            align-self: start !important;
+            padding-top: 0 !important;
+        }
+
+        #chat-panel-private .telegram-chat-table tbody tr td:nth-child(4),
+        #chat-panel-group .telegram-chat-table tbody tr td:nth-child(5) {
+            grid-column: 3 !important;
+            grid-row: 1 !important;
+            align-self: start !important;
+            justify-self: end !important;
+        }
+
+        .telegram-item-lastmsg {
+            max-width: none !important;
+        }
+
+        .chat-right {
+            display: none !important;
+        }
+
+        .chat-telegram-root.chat-mobile-room-open .chat-left {
+            display: none !important;
+        }
+
+        .chat-telegram-root.chat-mobile-room-open .chat-right {
+            display: flex !important;
+        }
+
+        .chat-telegram-root.chat-mobile-room-open .chat-pane-back {
+            display: inline-flex;
+        }
+
+    }
+
+    #chatEmptyState {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #94a3b8;
+        font-weight: 800;
+        font-size: 15px;
+    }
+
+    /* Delete room modal polish + animation */
+    [id^="delete-room-modal-"].modal,
+    [id^="confirm-delete-modal-group-"].modal {
+        backdrop-filter: blur(3px);
+    }
+
+    [id^="delete-room-modal-"] .modal-dialog,
+    [id^="confirm-delete-modal-group-"] .modal-dialog {
+        max-width: 430px;
+        transform: translateY(16px) scale(.98);
+        opacity: 0;
+        transition: transform .22s ease, opacity .22s ease;
+    }
+
+    [id^="delete-room-modal-"].show .modal-dialog,
+    [id^="confirm-delete-modal-group-"].show .modal-dialog {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+
+    [id^="delete-room-modal-"] .modal-content,
+    [id^="confirm-delete-modal-group-"] .modal-content {
+        border: 1px solid rgba(148, 163, 184, .3);
+        border-radius: 16px;
+        background: linear-gradient(180deg, #0f172a, #111b2e);
+        color: #e2e8f0;
+        box-shadow: 0 20px 60px rgba(2, 6, 23, .45);
+        overflow: hidden;
+    }
+
+    [id^="delete-room-modal-"] .modal-header,
+    [id^="confirm-delete-modal-group-"] .modal-header {
+        border-bottom: 1px solid rgba(148, 163, 184, .22);
+        background: rgba(239, 68, 68, .12);
+    }
+
+    [id^="delete-room-modal-"] .modal-title,
+    [id^="confirm-delete-modal-group-"] .modal-title {
+        color: #f8fafc;
+        font-weight: 900;
+        font-size: 15px;
+    }
+
+    [id^="delete-room-modal-"] .modal-body,
+    [id^="confirm-delete-modal-group-"] .modal-body {
+        color: #cbd5e1;
+        font-size: 13px;
+        padding-top: 18px;
+        padding-bottom: 14px;
+    }
+
+    [id^="delete-room-modal-"] .modal-footer,
+    [id^="confirm-delete-modal-group-"] .modal-footer {
+        border-top: 1px solid rgba(148, 163, 184, .2);
+        padding: 12px 16px 16px;
+    }
+
+    [id^="delete-room-modal-"] .modal-footer .btn,
+    [id^="confirm-delete-modal-group-"] .modal-footer .btn {
+        min-width: 62px;
+        height: 38px;
+        border-radius: 10px;
+        font-weight: 900;
+        font-size: 12px;
+    }
+
+    [id^="delete-room-modal-"] .btn-secondary,
+    [id^="confirm-delete-modal-group-"] .btn-secondary {
+        background: rgba(71, 85, 105, .95);
+        border-color: rgba(148, 163, 184, .28);
+        color: #e2e8f0;
+    }
+
+    [id^="delete-room-modal-"] .btn-danger,
+    [id^="confirm-delete-modal-group-"] .btn-danger {
+        border: none;
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: #fff;
+        box-shadow: 0 8px 22px rgba(220, 38, 38, .35);
+    }
+
+    [id^="delete-room-modal-"] .btn-danger:hover,
+    [id^="confirm-delete-modal-group-"] .btn-danger:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+    }
+
+    [id^="delete-room-modal-"] .close,
+    [id^="confirm-delete-modal-group-"] .close {
+        color: #cbd5e1;
+        opacity: .85;
+        text-shadow: none;
+    }
+</style>
+{% endblock stylesheets %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-home ml-1"></i></a></li>
+    <li class="breadcrumb-item">
+        <a href="{{ request.path }}">لیست گفتگوها</a>
+    </li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="chat-telegram-root">
+            <div class="row chat-telegram-layout" style="margin:0; height:100%;">
+                <div class="col-md-6 col-12 chat-left" style="padding-left:0; padding-right:0;">
+        <div class="row chat-create-legacy">
+            <div class="col-md-6 col-12">
+                <form id="privateChatCreateForm" action="." method='post'>
+                    {% csrf_token %}
+                    {{form_2}}
+                    <div class="card">
+                        <div class="row card-body">
+                            <div class="col-md-12 d-flex">
+                                <span class="font-16 mb-4 text-dark align-self-center">
+                                    <i class="feather icon-user"></i>
+                                    ایجاد گفتگوی خصوصی جدید: </span>
+                            </div>
+                            <div class="col-md-12">
+                                <label for="">انتخاب کاربر*</label>
+                                <select class="select2_in_modal visible form-control mr-0" name="selceted_username"
+                                    required style="height: 54px;">
+                                    <option value=""></option>
+                                    {% for user in new_users_pv_list %}
+                                    <option value="{{ user.username }}"
+                                        {% if user == request.user %}selected{% endif %}>
+                                        {{ user.get_full_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-12 mt-3">
+                                <input type="submit" id="privateChatCreateSubmit" class="btn btn-light align-middle chatBtn"
+                                    value="ایجاد و شروع مکالمه">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-md-6 col-12">
+                <form id="groupChatCreateForm" action="." method="post">
+                    {% csrf_token %}
+                    <div class="card">
+                        <div class="row card-body">
+                            <div class="col-md-12 d-flex">
+                                <span class="font-16 mb-4 text-dark align-self-center">
+                                    <i class="feather icon-users"></i>
+                                    ایجاد گفتگوی چند نفره جدید: </span>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-row">
+                                    <div class="col-md-12 mr-0">
+                                        {{ form_1.name|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-12 select2_in_modal mr-0">
+                                        {{ form_1.selected_usernames|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <input type="submit" id="groupChatCreateSubmit" class="btn btn-light align-middle chatBtn"
+                                    value="ایجاد و شروع مکالمه">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+            <div class="chat-tabs-vertical">
+                <button type="button" class="btn chat-tab-btn chat-tab-btn-all active"
+                    data-tab="ALL">همه</button>
+                <button type="button" class="btn chat-tab-btn chat-tab-btn-pv"
+                    data-tab="PV">pv</button>
+                <button type="button" class="btn chat-tab-btn chat-tab-btn-group"
+                    data-tab="GROUP">گروه</button>
+            </div>
+
+            <div class="chat-list-scroll">
+                <div class="chat-list-title chat-list-title-main" style="margin: 4px 6px 10px 6px;">
+                    <i class="fas fa-comments" style="color: var(--chat-primary-dark)"></i>
+                    گفتگوها
+                </div>
+                <div class="chat-unified-list-box">
+                    <div class="table-responsive tableFixHead card chat-panel-private"
+                        id="chat-panel-private"
+                        style="border-top-left-radius:0; border-top-right-radius:0">
+                    <table class="table m-0 telegram-chat-table" style="width: 100%;" role="grid"
+                        aria-describedby="responsive-table-model_info">
+                        <thead>
+                            <tr role="row">
+                                <th class="sorting" tabindex="0" aria-controls="responsive-table-model" rowspan="1"
+                                    colspan="1" data-toggle="tooltip" data-placement="top" title="">
+                                    #
+                                </th>
+                                <th class="sorting text-right" tabindex="0" aria-controls="responsive-table-model"
+                                    rowspan="1" colspan="1" style="min-width: 250px">
+                                </th>
+
+                                <th class="sorting text-right" tabindex="0" aria-controls="responsive-table-model"
+                                    rowspan="1" colspan="1" style="min-width: 220px">
+                                </th>
+
+                                <th class="sorting text-right" tabindex="0" aria-controls="responsive-table-model"
+                                    rowspan="1" colspan="1">
+                                </th>
+
+                                {% comment %} <th class="sorting text-right" tabindex="0"
+                                    aria-controls="responsive-table-model" rowspan="1" colspan="1"
+                                    style="min-width: 250px">
+                                    حذف گفتگو
+                                </th> {% endcomment %}
+                            </tr>
+                        </thead>
+
+                        <tbody id="private-chat-tbody">
+                            {% for room in private_chat_rooms %}
+                            <tr role="row" class="odd" data-room-name="{{ room.user.get_full_name|default:room.user.username }}">
+                                <td>
+                                    {% if room.user.avatar %}
+                                    <img oading="lazy" style="width:45px; height: 45px;" class="rounded-circle"
+                                        src="{{ room.user.avatar.url }}" width='45' height='45' alt="" title="">
+                                    {% else %}
+                                    <img class="rounded-circle" style="width:45px; height: 45px;"
+                                        src="{% static 'img/avatar.png' %}" width='45' height='45' title="">
+                                    {% endif %}
+                                </td>
+                                <td class="text-right">
+                                    <a class="text-dark" href="{% url 'chat:private_room' room.room_slug %}">
+                                        <span class="chat-kind-icon"><i class="fas fa-user"></i></span>
+                                        {{ room.user.get_full_name }}
+                                    </a>
+                                </td>
+                                {% comment %} <td class="text-right">
+                                    {{ room.user.role|default:"--" }}
+                                </td> {% endcomment %}
+
+                                <td class="text-right">
+                                    <div class="telegram-last-wrap">
+                                        <div>
+                                            {% if room.last_message.is_deleted %}
+                                            <div class="font-14 telegram-item-lastmsg" id="private-last-msg-{{ room.room_slug }}">
+                                                این پیام حذف شده است
+                                            </div>
+                                            {% elif room.last_message.message %}
+                                            <div class="font-14 telegram-item-lastmsg" id="private-last-msg-{{ room.room_slug }}">
+                                                {{ room.last_message.message|truncatechars:40 }}
+                                            </div>
+                                            {% else %}
+                                            <div class="font-14 telegram-item-lastmsg" style="opacity:.7;" id="private-last-msg-{{ room.room_slug }}">—</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="font-12 telegram-item-time" id="private-last-time-{{ room.room_slug }}"
+                                            style="opacity:.75;">
+                                            {{ room.last_message.created_at|default:'' }}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-right">
+                                    <div class="chat-room-actions">
+                                        <span
+                                            id="private-unseen-{{ room.room_slug }}"
+                                            class="telegram-unseen {% if room.num_unseen_messages > 0 %}badge badge-info font-16{% else %}font-16 dir_ltr{% endif %} dir_ltr">
+                                            {% if room.num_unseen_messages > 0 %}+ {{ room.num_unseen_messages }}{% endif %}
+                                        </span>
+                                    {% if room.creator and request.user == room.creator %}
+                                    <div class="dropdown d-inline-block">
+                                        <button type="button"
+                                            class="chat-more-btn dropdown-toggle"
+                                            data-toggle="dropdown"
+                                            aria-haspopup="true"
+                                            aria-expanded="false"
+                                            title="عملیات گفتگو">
+                                            <i class="fas fa-ellipsis-v"></i>
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-right chat-room-menu">
+                                            <button type="button"
+                                                class="dropdown-item text-danger chat-delete-open"
+                                                data-target="#delete-room-modal-{{ room.room_slug }}"
+                                                data-delete-url="{% url 'chat:delete_chat' room.id %}">
+                                                حذف گفتگو
+                                            </button>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    </div>
+                                </td>
+
+                                {% comment %} <td class="text-right">
+                                    <a href="#!" data-toggle="modal"
+                                        data-target="#delete-room-modal-{{ room.room_slug }}"
+                                        class="btn btn-danger btn-sm badge">حذف</a>
+                                </td> {% endcomment %}
+
+
+                                <div class="modal fade" id="delete-room-modal-{{ room.room_slug }}" tabindex="-1"
+                                    role="dialog" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="confirmDeleteLabel">تایید حذف گفتگو</h5>
+                                                <button type="button" class="close" data-dismiss="modal"
+                                                    aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>آیا مطمئن هستید که میخواهید این گفتگو را حذف کنید؟</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary"
+                                                    data-dismiss="modal">نه</button>
+                                                <button type="button"
+                                                    class="btn btn-danger chat-delete-confirm"
+                                                    data-delete-url="{% url 'chat:delete_chat' room.id %}">
+                                                    بله
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                    <div class="table-responsive tableFixHead card chat-panel-group"
+                        id="chat-panel-group"
+                        style="border-top-left-radius:0; border-top-right-radius:0">
+                    <table class="table m-0 telegram-chat-table" style="width: 100%;" role="grid"
+                        aria-describedby="responsive-table-model_info">
+                        <thead>
+                            <tr role="row">
+                                <th class="sorting" tabindex="0" aria-controls="responsive-table-model" rowspan="1"
+                                    colspan="1" data-toggle="tooltip" data-placement="top" title="">
+                                    #
+                                </th>
+                                <th class="sorting text-right" tabindex="0" aria-controls="responsive-table-model"
+                                    rowspan="1" colspan="1" >
+                                </th>
+
+                                <th class="sorting text-right" tabindex="0" aria-controls="responsive-table-model"
+                                    rowspan="1" colspan="1" style="min-width: 220px">
+                                </th>
+
+                                <th class="sorting text-right" tabindex="0" aria-controls="responsive-table-model"
+                                    rowspan="1" colspan="1" >
+                                </th>
+
+                                <th class="sorting text-right" tabindex="0" aria-controls="responsive-table-model"
+                                    rowspan="1" colspan="1" >
+                                </th>
+
+                                {% comment %} <th class="sorting text-right" tabindex="0" aria-controls="responsive-table-model"
+                                    rowspan="1" colspan="1" style="min-width: 250px">
+                                    حذف گفتگو
+                                </th> {% endcomment %}
+                            </tr>
+                        </thead>
+
+                        <tbody id="group-chat-tbody">
+                            {% for room in chat_rooms %}
+                            <tr role="row" class="odd" data-room-name="{{ room.room_name }}">
+                                <td>
+                                    {% if room.user.avatar %}
+                                    <img oading="lazy" style="width:45px; height: 45px;" class="rounded-circle"
+                                        src="{{ room.user.avatar.url }}" width='45' height='45' alt="" title="">
+                                    {% else %}
+                                    <img class="rounded-circle" style="width:45px; height: 45px;"
+                                        src="{% static 'img/avatar.png' %}" width='45' height='45' title="">
+                                    {% endif %}
+                                </td>
+                                <td class="text-right">
+                                    <a class="text-dark" href="{% url 'chat:group_room' room.room_slug %}">
+                                        <span class="chat-kind-icon"><i class="fas fa-users"></i></span>
+                                        {{ room.room_name }}
+                                    </a>
+                                </td>
+
+                                <td class="text-right">
+                                    <div class="telegram-last-wrap">
+                                        <div>
+                                            {% if room.last_message.is_deleted %}
+                                            <div class="font-14 telegram-item-lastmsg" id="group-last-msg-{{ room.room_slug }}">
+                                                این پیام حذف شده است
+                                            </div>
+                                            {% elif room.last_message.message %}
+                                            <div class="font-14 telegram-item-lastmsg" id="group-last-msg-{{ room.room_slug }}">
+                                                {{ room.last_message.message|truncatechars:40 }}
+                                            </div>
+                                            {% else %}
+                                            <div class="font-14 telegram-item-lastmsg" style="opacity:.7;" id="group-last-msg-{{ room.room_slug }}">—</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="font-12 telegram-item-time" id="group-last-time-{{ room.room_slug }}"
+                                            style="opacity:.75;">
+                                            {{ room.last_message.created_at|default:'' }}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-right">
+                                    {{ room.users|join:', ' }}
+                                </td>
+
+                                <td class="text-right">
+                                    <div class="chat-room-actions">
+                                        <span
+                                            id="group-unseen-{{ room.room_slug }}"
+                                            class="telegram-unseen {% if room.num_unseen_messages > 0 %}badge badge-info font-16{% else %}font-16 dir_ltr{% endif %} dir_ltr">
+                                            {% if room.num_unseen_messages > 0 %}+ {{ room.num_unseen_messages }}{% endif %}
+                                        </span>
+                                    {% if room.creator and request.user == room.creator %}
+                                    <div class="dropdown d-inline-block">
+                                        <button type="button"
+                                            class="chat-more-btn dropdown-toggle"
+                                            data-toggle="dropdown"
+                                            aria-haspopup="true"
+                                            aria-expanded="false"
+                                            title="عملیات گفتگو">
+                                            <i class="fas fa-ellipsis-v"></i>
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-right chat-room-menu">
+                                            <button type="button"
+                                                class="dropdown-item text-danger chat-delete-open"
+                                                data-target="#confirm-delete-modal-group-{{ room.room_slug }}"
+                                                data-delete-url="{% url 'chat:delete_chat' room.id %}">
+                                                حذف گفتگو
+                                            </button>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    </div>
+                                </td>
+
+                                {% comment %} <td class="text-right">
+                                    {% if request.user == room.creator %}
+                                    <a id="delete-link" href="{% url 'chat:delete_chat' room.id %}"
+                                        class="btn btn-danger btn-sm badge">حذف</a>
+                                    {% else %}
+                                    <p>امکان حذف گروه برای شما وجود ندارد.</p>
+                                    {% endif %}
+                                </td> {% endcomment %}
+
+
+
+
+                                <div class="modal fade" id="confirm-delete-modal-group-{{ room.room_slug }}" tabindex="-1" role="dialog"
+                                    aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="confirmDeleteLabel">تایید حذف گفتگو</h5>
+                                                <button type="button" class="close" data-dismiss="modal"
+                                                    aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>آیا مطمئن هستید که میخواهید این گفتگو را حذف کنید؟</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary"
+                                                    data-dismiss="modal">نه</button>
+                                                <button type="button"
+                                                    class="btn btn-danger chat-delete-confirm"
+                                                    data-delete-url="{% url 'chat:delete_chat' room.id %}">
+                                                    بله
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                </div>
+            </div>
+
+                </div>
+                <div class="col-md-6 col-12 chat-right" style="padding-right:0; padding-left:0;">
+                    <div class="chat-shell" style="height: 100%; border-radius: 0; background:#0f172a; border:0;">
+                        <div class="chatRoomIframeWrap">
+                            <iframe id="chatRoomIframe" title="chat" src="about:blank" style="display:none;"></iframe>
+                            <div id="chatLoadingOverlay"
+                                style="position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(2,6,23,0.55); color:#e2e8f0; font-weight:900; z-index:5;">
+                                در حال بارگذاری چت...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<button type="button" class="chat-fab" id="chatFab" title="ایجاد چت">+</button>
+
+{% include 'chat/partials/modals/chat_create_type_modal.html' %}
+{% include 'chat/partials/modals/chat_pv_modal.html' %}
+{% include 'chat/partials/modals/chat_group_modal.html' %}
+
+{% endblock content %}
+{{ chat_force_http_fallback|json_script:"chat-list-force-http-fallback" }}
+
+{% block javascripts %}
+<script>
+    (function () {
+        var forceHttpFallback = false;
+        var forceHttpEl = document.getElementById('chat-list-force-http-fallback');
+        if (forceHttpEl) {
+            try {
+                forceHttpFallback = JSON.parse(forceHttpEl.textContent || 'false') === true;
+            } catch (e) {
+                forceHttpFallback = false;
+            }
+        }
+        var endpoint = "{% url 'chat:rooms_list_ajax' %}";
+        var unseenEndpoint = "{% url 'chat:rooms_unseen_ajax' %}";
+        var existEndpoint = "{% url 'chat:rooms_exist_ajax' %}";
+        var privateBody = document.getElementById('private-chat-tbody');
+        var groupBody = document.getElementById('group-chat-tbody');
+        var chatRoot = document.querySelector('.chat-telegram-root');
+        var chatFab = document.getElementById('chatFab');
+        var lastStableViewportHeight = 0;
+        var keyboardResizeThreshold = 140;
+
+        function syncChatViewportHeight() {
+            if (!chatRoot) return;
+            var viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+            var isMobile = window.matchMedia('(max-width: 991.98px)').matches;
+            var roomOpen = chatRoot.classList.contains('chat-mobile-room-open');
+
+            if (!lastStableViewportHeight || viewportHeight > lastStableViewportHeight) {
+                lastStableViewportHeight = viewportHeight;
+            }
+
+            if (isMobile && roomOpen && lastStableViewportHeight && (lastStableViewportHeight - viewportHeight) > keyboardResizeThreshold) {
+                return;
+            }
+
+            var top = chatRoot.getBoundingClientRect().top;
+            var bottomGap = 14;
+            var h = Math.max(380, Math.floor(viewportHeight - top - bottomGap));
+            chatRoot.style.setProperty('--chat-app-height', h + 'px');
+        }
+
+        syncChatViewportHeight();
+        window.addEventListener('resize', syncChatViewportHeight);
+
+        function applyChatTab(tab) {
+            var panelPrivate = document.getElementById('chat-panel-private');
+            var panelGroup = document.getElementById('chat-panel-group');
+            var btnAll = document.querySelector('.chat-tab-btn-all');
+            var btnPv = document.querySelector('.chat-tab-btn-pv');
+            var btnGroup = document.querySelector('.chat-tab-btn-group');
+            if (panelPrivate) panelPrivate.classList.add('chat-panel-hidden');
+            if (panelGroup) panelGroup.classList.add('chat-panel-hidden');
+            if (btnAll) btnAll.classList.remove('active');
+            if (btnPv) btnPv.classList.remove('active');
+            if (btnGroup) btnGroup.classList.remove('active');
+            if (tab === 'ALL') {
+                if (panelPrivate) panelPrivate.classList.remove('chat-panel-hidden');
+                if (panelGroup) panelGroup.classList.remove('chat-panel-hidden');
+                if (btnAll) btnAll.classList.add('active');
+            } else if (tab === 'PV') {
+                if (panelPrivate) panelPrivate.classList.remove('chat-panel-hidden');
+                if (btnPv) btnPv.classList.add('active');
+            } else if (tab === 'GROUP') {
+                if (panelGroup) panelGroup.classList.remove('chat-panel-hidden');
+                if (btnGroup) btnGroup.classList.add('active');
+            }
+        }
+
+        document.querySelectorAll('.chat-tab-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                applyChatTab(btn.getAttribute('data-tab') || 'ALL');
+            });
+        });
+
+        // Create chat modal (FAB)
+        var chatFab = document.getElementById('chatFab');
+        var chatCreateModal = document.getElementById('chatCreateModal');
+        var chatCreateModalClose = document.getElementById('chatCreateModalClose');
+        if (chatFab && chatCreateModal) {
+            chatFab.addEventListener('click', function () {
+                chatCreateModal.style.display = 'flex';
+            });
+        }
+        if (chatCreateModalClose && chatCreateModal) {
+            chatCreateModalClose.addEventListener('click', function () {
+                chatCreateModal.style.display = 'none';
+            });
+        }
+        // For now, still use existing forms below; hide modal after click.
+        var chatCreatePV = document.getElementById('chatCreatePV');
+        var chatCreateGroup = document.getElementById('chatCreateGroup');
+        if (chatCreatePV && chatCreateModal) {
+            chatCreatePV.addEventListener('click', function () { chatCreateModal.style.display = 'none'; });
+        }
+        if (chatCreateGroup && chatCreateModal) {
+            chatCreateGroup.addEventListener('click', function () { chatCreateModal.style.display = 'none'; });
+        }
+
+        // Step modals for creation
+        var chatPvModal = document.getElementById('chatPvModal');
+        var chatGroupModal = document.getElementById('chatGroupModal');
+        var chatPvModalClose = document.getElementById('chatPvModalClose');
+        var chatPvModalSubmit = document.getElementById('chatPvModalSubmit');
+        var chatGroupModalClose = document.getElementById('chatGroupModalClose');
+        var chatGroupModalSubmit = document.getElementById('chatGroupModalSubmit');
+
+        if (chatCreatePV && chatPvModal && chatCreateModal) {
+            chatCreatePV.addEventListener('click', function () {
+                chatCreateModal.style.display = 'none';
+                chatPvModal.style.display = 'flex';
+            });
+        }
+        if (chatCreateGroup && chatGroupModal && chatCreateModal) {
+            chatCreateGroup.addEventListener('click', function () {
+                chatCreateModal.style.display = 'none';
+                chatGroupModal.style.display = 'flex';
+            });
+        }
+        if (chatPvModalClose && chatPvModal) {
+            chatPvModalClose.addEventListener('click', function () { chatPvModal.style.display = 'none'; });
+        }
+        if (chatGroupModalClose && chatGroupModal) {
+            chatGroupModalClose.addEventListener('click', function () { chatGroupModal.style.display = 'none'; });
+        }
+
+        async function submitModalCreate(formEl, modalEl, submitBtn) {
+            if (!formEl) return;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                if (!submitBtn.dataset.originalHtml) {
+                    submitBtn.dataset.originalHtml = submitBtn.innerHTML;
+                }
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin ml-1"></i> در حال ساخت...';
+            }
+            var fd = new FormData(formEl);
+            var res = await fetch(formEl.action, {
+                method: 'POST',
+                body: fd,
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            });
+            var data = await res.json().catch(function () { return null; });
+            if (!res.ok || !data || !data.success) {
+                showBottomToast((data && data.message) ? data.message : 'خطا در ساخت گفتگو', 'danger');
+                if (submitBtn && submitBtn.dataset.originalHtml) {
+                    submitBtn.innerHTML = submitBtn.dataset.originalHtml;
+                    submitBtn.disabled = false;
+                }
+                return;
+            }
+            formEl.reset();
+            if (modalEl) modalEl.style.display = 'none';
+            await refreshListNow();
+            await refreshUnseenNow();
+            if (submitBtn && submitBtn.dataset.originalHtml) {
+                submitBtn.innerHTML = submitBtn.dataset.originalHtml;
+                submitBtn.disabled = false;
+                submitBtn.removeAttribute('data-original-html');
+            }
+        }
+
+        var pvModalForm = document.getElementById('chatPvCreateFormModal');
+        var groupModalForm = document.getElementById('chatGroupCreateFormModal');
+        if (chatPvModalSubmit && pvModalForm) {
+            chatPvModalSubmit.addEventListener('click', function () {
+                submitModalCreate(pvModalForm, chatPvModal, chatPvModalSubmit);
+            });
+        }
+        if (chatGroupModalSubmit && groupModalForm) {
+            chatGroupModalSubmit.addEventListener('click', function () {
+                submitModalCreate(groupModalForm, chatGroupModal, chatGroupModalSubmit);
+            });
+        }
+
+        // Load selected chat into iframe (no full page reload)
+        var chatIframe = document.getElementById('chatRoomIframe');
+        var chatLoadingOverlay = document.getElementById('chatLoadingOverlay');
+        var chatEmptyState = document.getElementById('chatEmptyState');
+        var chatPaneBack = document.getElementById('chatPaneBack');
+        var chatPaneHeaderTitle = document.getElementById('chatPaneHeaderTitle');
+        var chatPaneHeaderSubtitle = document.getElementById('chatPaneHeaderSubtitle');
+        var currentRoomHref = '';
+        var overlayDelayTimer = null;
+        var overlayFallbackTimer = null;
+        var mobileRoomMedia = window.matchMedia('(max-width: 991.98px)');
+
+        function clearOverlayTimers() {
+            if (overlayDelayTimer) {
+                clearTimeout(overlayDelayTimer);
+                overlayDelayTimer = null;
+            }
+            if (overlayFallbackTimer) {
+                clearTimeout(overlayFallbackTimer);
+                overlayFallbackTimer = null;
+            }
+        }
+
+        function toPaneHref(href) {
+            var joiner = href.indexOf('?') >= 0 ? '&' : '?';
+            return href + joiner + 'pane=1';
+        }
+
+        function setMobileRoomState(isOpen) {
+            if (!chatRoot) return;
+            if (mobileRoomMedia.matches && isOpen) {
+                chatRoot.classList.add('chat-mobile-room-open');
+                if (chatFab) chatFab.classList.add('chat-fab-hidden');
+            } else {
+                chatRoot.classList.remove('chat-mobile-room-open');
+                if (chatFab) chatFab.classList.remove('chat-fab-hidden');
+                lastStableViewportHeight = window.innerHeight || document.documentElement.clientHeight || lastStableViewportHeight;
+            }
+        }
+
+        function setPaneHeader(roomName, subtitle) {
+            if (chatPaneHeaderTitle) {
+                chatPaneHeaderTitle.textContent = roomName || 'پنل گفتگو';
+            }
+            if (chatPaneHeaderSubtitle) {
+                chatPaneHeaderSubtitle.textContent = subtitle || 'یک گفتگو را برای مشاهده انتخاب کنید';
+            }
+        }
+
+        function markActiveRoomRowByHref(href) {
+            var pureHref = (href || '').split('?')[0];
+            document.querySelectorAll('#private-chat-tbody tr, #group-chat-tbody tr').forEach(function (tr) {
+                tr.classList.remove('chat-room-active');
+            });
+
+            if (!pureHref) return;
+            var links = document.querySelectorAll('#private-chat-tbody a[href^="/chat/"], #group-chat-tbody a[href^="/chat/"]');
+            links.forEach(function (link) {
+                if (link.getAttribute('href') === pureHref) {
+                    var tr = link.closest('tr');
+                    if (tr) tr.classList.add('chat-room-active');
+                }
+            });
+        }
+
+        function openRoomInPane(rawHref, sourceRow) {
+            if (!chatIframe || !rawHref) return;
+            var roomName = sourceRow && sourceRow.dataset ? sourceRow.dataset.roomName : '';
+
+            var paneHref = toPaneHref(rawHref);
+            if (sourceRow) {
+                document.querySelectorAll('#private-chat-tbody tr, #group-chat-tbody tr').forEach(function (tr) {
+                    tr.classList.remove('chat-room-active');
+                });
+                sourceRow.classList.add('chat-room-active');
+            } else {
+                markActiveRoomRowByHref(rawHref);
+            }
+
+            chatIframe.style.display = 'block';
+            if (chatEmptyState) chatEmptyState.style.display = 'none';
+            setMobileRoomState(true);
+
+            if (chatIframe.getAttribute('src') === paneHref) {
+                if (chatLoadingOverlay) chatLoadingOverlay.style.display = 'none';
+                clearOverlayTimers();
+                return;
+            }
+
+            currentRoomHref = rawHref;
+            clearOverlayTimers();
+            overlayDelayTimer = setTimeout(function () {
+                if (chatLoadingOverlay) chatLoadingOverlay.style.display = 'flex';
+            }, 120);
+            overlayFallbackTimer = setTimeout(function () {
+                if (chatLoadingOverlay) chatLoadingOverlay.style.display = 'none';
+            }, 12000);
+
+            chatIframe.src = paneHref;
+        }
+
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('.chat-delete-open, .chat-delete-confirm, .chat-more-btn, .dropdown-menu, .modal, .chat-tab-btn')) {
+                return;
+            }
+
+            var row = e.target.closest('#private-chat-tbody tr, #group-chat-tbody tr');
+            if (row && chatIframe) {
+                var rowLink = row.querySelector('a[href^="/chat/"]');
+                if (rowLink) {
+                    e.preventDefault();
+                    openRoomInPane(rowLink.getAttribute('href'), row);
+                    return;
+                }
+            }
+
+            var a = e.target.closest('.chat-list-scroll a[href^="/chat/"]');
+            if (!a || !chatIframe) return;
+            var href = a.getAttribute('href');
+            if (!href) return;
+            e.preventDefault();
+            openRoomInPane(href, a.closest('tr'));
+        });
+
+        if (chatIframe) {
+            chatIframe.addEventListener('load', function () {
+                clearOverlayTimers();
+                if (chatLoadingOverlay) chatLoadingOverlay.style.display = 'none';
+            });
+        }
+
+        if (chatPaneBack) {
+            chatPaneBack.addEventListener('click', function () {
+                setMobileRoomState(false);
+            });
+        }
+
+        window.addEventListener('message', function (event) {
+            if (event.origin !== window.location.origin || !event.data) return;
+            if (event.data.type === 'chat-pane-back') {
+                setMobileRoomState(false);
+            }
+        });
+
+        if (mobileRoomMedia && typeof mobileRoomMedia.addEventListener === 'function') {
+            mobileRoomMedia.addEventListener('change', function () {
+                if (!mobileRoomMedia.matches) {
+                    setMobileRoomState(false);
+                }
+            });
+        }
+
+        function getCsrfToken() {
+            var el = document.querySelector('input[name="csrfmiddlewaretoken"]');
+            return el ? el.value : '';
+        }
+
+        function setLoadingButton(btn, loading, text) {
+            if (!btn) return;
+            if (loading) {
+                btn.disabled = true;
+                btn.dataset.notionOriginalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin ml-1"></i>' + (text || 'در حال انجام...');
+            } else {
+                btn.disabled = false;
+                if (btn.dataset.notionOriginalText) {
+                    btn.innerHTML = btn.dataset.notionOriginalText;
+                    btn.removeAttribute('data-notion-original-text');
+                }
+            }
+        }
+
+        function showBottomToast(message, type) {
+            var containerId = 'chatBottomToastContainer';
+            var container = document.getElementById(containerId);
+            if (!container) {
+                container = document.createElement('div');
+                container.id = containerId;
+                container.style.position = 'fixed';
+                container.style.bottom = '20px';
+                container.style.right = '20px';
+                container.style.zIndex = '9999';
+                container.style.display = 'flex';
+                container.style.flexDirection = 'column';
+                container.style.gap = '10px';
+                document.body.appendChild(container);
+            }
+            var toast = document.createElement('div');
+            toast.textContent = message || '';
+            toast.style.padding = '12px 14px';
+            toast.style.borderRadius = '12px';
+            toast.style.fontWeight = '800';
+            toast.style.fontSize = '13px';
+            toast.style.boxShadow = '0 10px 26px rgba(2, 6, 23, 0.18)';
+            toast.style.maxWidth = '320px';
+            toast.style.color = '#fff';
+            toast.style.background = type === 'success' ? '#10b981' : '#ef4444';
+            toast.dir = 'rtl';
+            container.appendChild(toast);
+            setTimeout(function () {
+                if (toast && toast.parentNode) {
+                    toast.parentNode.removeChild(toast);
+                }
+            }, 5000);
+        }
+
+        async function refreshListNow() {
+            if (!privateBody || !groupBody) return;
+            try {
+                var res = await fetch(endpoint, {
+                    method: 'GET',
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                });
+                if (!res.ok) return;
+                var data = await res.json();
+                if (data && data.success) {
+                    if (data.private_html !== undefined) privateBody.innerHTML = data.private_html;
+                    if (data.group_html !== undefined) groupBody.innerHTML = data.group_html;
+                    if (currentRoomHref) {
+                        markActiveRoomRowByHref(currentRoomHref);
+                    }
+                }
+            } catch (e) {
+                // silent
+            }
+        }
+
+        async function refreshUnseenNow() {
+            try {
+                var res = await fetch(unseenEndpoint, {
+                    method: 'GET',
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                });
+                if (!res.ok) return;
+                var data = await res.json().catch(function () { return null; });
+                if (!data || !data.success && data.private === undefined) {
+                    // be tolerant
+                }
+                if (data && data.private) {
+                    data.private.forEach(function (row) {
+                        var el = document.getElementById('private-unseen-' + row.room_slug);
+                        if (el) {
+                            var n = row.num_unseen_messages;
+                            el.textContent = n > 0 ? '+ ' + n : '';
+                            el.className = (n > 0)
+                                ? 'telegram-unseen badge badge-info font-16 dir_ltr'
+                                : 'telegram-unseen font-16 dir_ltr';
+                        }
+
+                        // Update last message like Telegram
+                        var lastMsg = row.last_message || {};
+                        var msgEl = document.getElementById('private-last-msg-' + row.room_slug);
+                        var timeEl = document.getElementById('private-last-time-' + row.room_slug);
+                        if (msgEl && timeEl) {
+                            if (lastMsg.is_deleted) {
+                                msgEl.textContent = 'این پیام حذف شده است';
+                                timeEl.textContent = lastMsg.created_at || '';
+                                msgEl.style.opacity = '1';
+                                timeEl.style.opacity = '.75';
+                            } else if (lastMsg.message) {
+                                msgEl.textContent = lastMsg.message;
+                                timeEl.textContent = lastMsg.created_at || '';
+                                msgEl.style.opacity = '1';
+                                timeEl.style.opacity = '.75';
+                            } else {
+                                msgEl.textContent = '—';
+                                timeEl.textContent = '';
+                                msgEl.style.opacity = '.7';
+                                timeEl.style.opacity = '.75';
+                            }
+                        }
+                    });
+                }
+                if (data && data.group) {
+                    data.group.forEach(function (row) {
+                        var el = document.getElementById('group-unseen-' + row.room_slug);
+                        if (el) {
+                            var n = row.num_unseen_messages;
+                            el.textContent = n > 0 ? '+ ' + n : '';
+                            el.className = (n > 0)
+                                ? 'telegram-unseen badge badge-info font-16 dir_ltr'
+                                : 'telegram-unseen font-16 dir_ltr';
+                        }
+
+                        // Update last message like Telegram
+                        var lastMsg = row.last_message || {};
+                        var msgEl = document.getElementById('group-last-msg-' + row.room_slug);
+                        var timeEl = document.getElementById('group-last-time-' + row.room_slug);
+                        if (msgEl && timeEl) {
+                            if (lastMsg.is_deleted) {
+                                msgEl.textContent = 'این پیام حذف شده است';
+                                timeEl.textContent = lastMsg.created_at || '';
+                                msgEl.style.opacity = '1';
+                                timeEl.style.opacity = '.75';
+                            } else if (lastMsg.message) {
+                                msgEl.textContent = lastMsg.message;
+                                timeEl.textContent = lastMsg.created_at || '';
+                                msgEl.style.opacity = '1';
+                                timeEl.style.opacity = '.75';
+                            } else {
+                                msgEl.textContent = '—';
+                                timeEl.textContent = '';
+                                msgEl.style.opacity = '.7';
+                                timeEl.style.opacity = '.75';
+                            }
+                        }
+                    });
+                }
+            } catch (e) {
+                // silent
+            }
+        }
+
+        function collectCurrentSlugs(bodyEl, prefix) {
+            if (!bodyEl) return [];
+            var nodes = bodyEl.querySelectorAll('button.chat-delete-open');
+            var slugs = [];
+            nodes.forEach(function (btn) {
+                var selector = btn.getAttribute('data-target');
+                if (!selector) return;
+                var id = selector.replace('#', '');
+                // modal id has pattern: delete-room-modal-<room_slug> or confirm-delete-modal-group-<room_slug>
+                var m = id.match(/(.+?)-(.+)$/);
+                // fallback: extract after last '-'
+                var extracted = id.split('-').slice(-2).join('-');
+                if (extracted) slugs.push(extracted);
+            });
+            // better: if we can't parse, just return empty and rely on full refresh logic below
+            return slugs;
+        }
+
+        async function checkDeletedRoomsNow() {
+            if (!privateBody || !groupBody) return;
+            // only if DOM contains delete buttons (private/group creator)
+            // then we can use that as evidence; otherwise fallback to no-op
+            try {
+                var res = await fetch(existEndpoint, {
+                    method: 'GET',
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                });
+                if (!res.ok) return;
+                var data = await res.json().catch(function () { return null; });
+                if (!data || !data.success) return;
+
+                var privateSlugs = data.private_slugs || [];
+                var groupSlugs = data.group_slugs || [];
+
+                // collect current shown room slugs from rows (works even if unseen=0)
+                var shownPrivate = Array.prototype.map.call(
+                    privateBody.querySelectorAll('tr[data-room-slug]'),
+                    function (tr) { return tr.getAttribute('data-room-slug'); }
+                );
+                var shownGroup = Array.prototype.map.call(
+                    groupBody.querySelectorAll('tr[data-room-slug]'),
+                    function (tr) { return tr.getAttribute('data-room-slug'); }
+                );
+
+                var shouldRefresh = false;
+                shownPrivate.forEach(function (s) {
+                    if (privateSlugs.indexOf(s) === -1) shouldRefresh = true;
+                });
+                shownGroup.forEach(function (s) {
+                    if (groupSlugs.indexOf(s) === -1) shouldRefresh = true;
+                });
+
+                if (shouldRefresh) {
+                    await refreshListNow();
+                }
+            } catch (e) {
+                // silent
+            }
+        }
+
+        function isPageActive() {
+            return document.visibilityState === 'visible' && document.hasFocus();
+        }
+
+        var chatListSocket = null;
+        var chatListSocketTimer = null;
+        var chatListSocketRetries = 0;
+        var chatListSocketDisabled = !!forceHttpFallback;
+        var chatListSocketMaxRetries = 6;
+
+        function clearChatListSocketTimer() {
+            if (chatListSocketTimer) {
+                clearTimeout(chatListSocketTimer);
+                chatListSocketTimer = null;
+            }
+        }
+
+        function scheduleChatListSocketReconnect() {
+            if (chatListSocketDisabled) return;
+            clearChatListSocketTimer();
+            chatListSocketRetries += 1;
+            if (chatListSocketRetries >= chatListSocketMaxRetries) {
+                chatListSocketDisabled = true;
+                return;
+            }
+            var delay = Math.min(15000, 1000 * Math.pow(1.8, Math.max(0, chatListSocketRetries - 1)));
+            chatListSocketTimer = setTimeout(connectChatListSocket, delay);
+        }
+
+        function connectChatListSocket() {
+            if (chatListSocketDisabled) return;
+            if (chatListSocket &&
+                (chatListSocket.readyState === WebSocket.OPEN || chatListSocket.readyState === WebSocket.CONNECTING)) {
+                return;
+            }
+            var wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+            try {
+                chatListSocket = new WebSocket(wsScheme + '://' + window.location.host + '/ws/chat-list/');
+            } catch (e) {
+                scheduleChatListSocketReconnect();
+                return;
+            }
+
+            chatListSocket.onopen = function () {
+                chatListSocketRetries = 0;
+                clearChatListSocketTimer();
+            };
+
+            chatListSocket.onmessage = function (e) {
+                var data = null;
+                try {
+                    data = JSON.parse(e.data || '{}');
+                } catch (err) {
+                    data = null;
+                }
+                if (!data || data.type !== 'chat_list_update') return;
+                refreshListNow();
+                refreshUnseenNow();
+            };
+
+            chatListSocket.onclose = function () {
+                scheduleChatListSocketReconnect();
+            };
+
+            chatListSocket.onerror = function () {
+                try { chatListSocket.close(); } catch (err) {}
+            };
+        }
+
+        var pollTimers = {
+            unseen: null,
+            exist: null
+        };
+
+        var pollInFlight = {
+            unseen: false,
+            exist: false
+        };
+
+        var pollConfig = {
+            unseenActiveMs: 12000,
+            unseenIdleMs: 30000,
+            existActiveMs: 45000,
+            existIdleMs: 90000
+        };
+
+        function clearPollTimer(name) {
+            if (pollTimers[name]) {
+                clearTimeout(pollTimers[name]);
+                pollTimers[name] = null;
+            }
+        }
+
+        function scheduleUnseenPoll(immediate) {
+            clearPollTimer('unseen');
+            var delay = immediate ? 0 : (isPageActive() ? pollConfig.unseenActiveMs : pollConfig.unseenIdleMs);
+            pollTimers.unseen = setTimeout(runUnseenPoll, delay);
+        }
+
+        function scheduleExistPoll(immediate) {
+            clearPollTimer('exist');
+            var delay = immediate ? 0 : (isPageActive() ? pollConfig.existActiveMs : pollConfig.existIdleMs);
+            pollTimers.exist = setTimeout(runExistPoll, delay);
+        }
+
+        async function runUnseenPoll() {
+            if (pollInFlight.unseen) {
+                scheduleUnseenPoll(false);
+                return;
+            }
+
+            pollInFlight.unseen = true;
+            try {
+                if (document.visibilityState === 'visible') {
+                    await refreshUnseenNow();
+                }
+            } finally {
+                pollInFlight.unseen = false;
+                scheduleUnseenPoll(false);
+            }
+        }
+
+        async function runExistPoll() {
+            if (pollInFlight.exist) {
+                scheduleExistPoll(false);
+                return;
+            }
+
+            pollInFlight.exist = true;
+            try {
+                if (document.visibilityState === 'visible') {
+                    await checkDeletedRoomsNow();
+                }
+            } finally {
+                pollInFlight.exist = false;
+                scheduleExistPoll(false);
+            }
+        }
+
+        // initial render
+        applyChatTab('ALL');
+        refreshListNow();
+        refreshUnseenNow();
+        checkDeletedRoomsNow();
+        if (!chatListSocketDisabled) {
+            connectChatListSocket();
+        }
+        scheduleUnseenPoll(false);
+        scheduleExistPoll(false);
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') {
+                scheduleUnseenPoll(true);
+                scheduleExistPoll(true);
+            } else {
+                scheduleUnseenPoll(false);
+                scheduleExistPoll(false);
+            }
+        });
+
+        window.addEventListener('focus', function () {
+            scheduleUnseenPoll(true);
+            scheduleExistPoll(true);
+        });
+
+        // AJAX create forms (no redirect)
+        var privateForm = document.getElementById('privateChatCreateForm');
+        var groupForm = document.getElementById('groupChatCreateForm');
+        var csrfToken = getCsrfToken();
+
+        async function submitChatCreateForm(form, submitBtn, okText) {
+            if (!form) return;
+            var fd = new FormData(form);
+            setLoadingButton(submitBtn, true, okText || 'در حال ساخت...');
+            try {
+                var res = await fetch(form.action, {
+                    method: 'POST',
+                    body: fd,
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                });
+                var data = await res.json().catch(function () { return null; });
+                if (!res.ok || !data || !data.success) {
+                    var msg = (data && data.message) ? data.message : 'خطا در ایجاد گفتگو';
+                    showBottomToast(msg, 'danger');
+                    if (data && data.errors) {
+                        // Try to show first error from nested forms
+                        try {
+                            var firstFormKey = Object.keys(data.errors)[0];
+                            var formErrors = data.errors[firstFormKey] || {};
+                            var firstFieldKey = Object.keys(formErrors)[0];
+                            var fieldErrors = formErrors[firstFieldKey] || [];
+                            if (Array.isArray(fieldErrors) && fieldErrors.length) {
+                                showBottomToast(fieldErrors[0], 'danger');
+                            }
+                        } catch (e) { }
+                    }
+                    return;
+                }
+                form.reset();
+                // Clear Select2 UI too (form.reset() alone doesn't reset Select2).
+                try {
+                    if (typeof window.$ !== 'undefined' && window.$.fn && window.$.fn.select2) {
+                        form.querySelectorAll('select').forEach(function (sel) {
+                            var $sel = window.$(sel);
+                            if ($sel && $sel.length) {
+                                $sel.val(null).trigger('change');
+                            }
+                        });
+                    } else {
+                        form.querySelectorAll('select').forEach(function (sel) {
+                            sel.value = '';
+                        });
+                    }
+                } catch (e) { }
+                await refreshListNow();
+            } catch (e) {
+                showBottomToast('خطا در ارتباط با سرور', 'danger');
+            } finally {
+                setLoadingButton(submitBtn, false);
+            }
+        }
+
+        if (privateForm) {
+            privateForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                submitChatCreateForm(privateForm, document.getElementById('privateChatCreateSubmit'), 'در حال ایجاد...');
+            });
+        }
+
+        if (groupForm) {
+            groupForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                submitChatCreateForm(groupForm, document.getElementById('groupChatCreateSubmit'), 'در حال ایجاد...');
+            });
+        }
+
+        // Real-time delete
+        document.addEventListener('click', function (e) {
+            var openBtn = e.target.closest('.chat-delete-open');
+            if (openBtn) {
+                var selector = openBtn.getAttribute('data-target');
+                if (!selector) return;
+                var modalEl = document.querySelector(selector);
+                if (!modalEl) return;
+                if (typeof $ !== 'undefined' && $(modalEl).modal) {
+                    $(modalEl).modal('show');
+                }
+                return;
+            }
+
+            var confirmBtn = e.target.closest('.chat-delete-confirm');
+            if (confirmBtn) {
+                var url = confirmBtn.getAttribute('data-delete-url');
+                if (!url) return;
+
+                // loading UI
+                var oldHtml = confirmBtn.innerHTML;
+                confirmBtn.disabled = true;
+                confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin ml-1"></i> در حال حذف...';
+
+                var fdDel = new FormData();
+                fdDel.append('csrfmiddlewaretoken', csrfToken);
+
+                fetch(url, {
+                    method: 'POST',
+                    body: fdDel,
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                })
+                    .then(function (r) { return r.json().catch(function () { return null; }); })
+                    .then(function (data) {
+                        if (typeof $ !== 'undefined') {
+                            var modalEl = confirmBtn.closest('.modal');
+                            if (modalEl) $(modalEl).modal('hide');
+                        }
+                        refreshListNow();
+                    })
+                    .catch(function () {
+                        if (window.alert) window.alert('خطا در حذف گفتگو');
+                        confirmBtn.disabled = false;
+                        confirmBtn.innerHTML = oldHtml;
+                    });
+            }
+        });
+    })();
+</script>
+{% endblock javascripts %}

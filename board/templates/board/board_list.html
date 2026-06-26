@@ -1,0 +1,1142 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}بردهای پروژه{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+<style>
+    :root {
+        --board-bg: #eef3f8;
+        --board-surface: #ffffff;
+        --board-border: #dfe6ef;
+        --board-text: #1f2937;
+        --board-muted: #64748b;
+        --board-primary: #0ea5e9;
+        --board-primary-dark: #0284c7;
+        --board-success: #10b981;
+        --board-warning: #f59e0b;
+    }
+
+    body {
+        background:
+            radial-gradient(900px 260px at 8% -8%, rgba(14, 165, 233, 0.18), transparent 60%),
+            radial-gradient(700px 230px at 88% -15%, rgba(16, 185, 129, 0.14), transparent 60%),
+            var(--board-bg);
+    }
+
+    .board-shell {
+        background: var(--board-surface);
+        border: 1px solid var(--board-border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
+
+    .board-topbar {
+        padding: 0.9rem 1rem;
+        border-bottom: 1px solid var(--board-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        background: linear-gradient(135deg, #ffffff 0%, #f7fbff 100%);
+    }
+
+    .board-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .board-title-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 16px;
+        background: linear-gradient(135deg, var(--board-primary) 0%, var(--board-primary-dark) 100%);
+        box-shadow: 0 10px 20px rgba(2, 132, 199, 0.3);
+    }
+
+    .board-title h4 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--board-text);
+    }
+
+    .board-subtitle {
+        margin-top: 0.15rem;
+        font-size: 12px;
+        color: var(--board-muted);
+        font-weight: 600;
+    }
+
+    .board-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .board-btn {
+        height: 38px;
+        border: none;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 0 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .board-btn-create {
+        color: #fff;
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        box-shadow: 0 8px 18px rgba(2, 132, 199, 0.28);
+    }
+
+    .board-btn-create:hover {
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 10px 22px rgba(2, 132, 199, 0.32);
+    }
+
+    .board-btn-filter {
+        height: 38px;
+        border-radius: 10px;
+        border: 2px solid #dfe6ef;
+        background: #fff;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 0 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        position: relative;
+        transition: all 0.2s ease;
+    }
+
+    .board-btn-filter:hover {
+        background: #f8fafc;
+        transform: translateY(-1px);
+    }
+
+    .board-filter-badge {
+        position: absolute;
+        top: -7px;
+        right: -7px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #ef4444;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .filter-overlay {
+        position: fixed;
+        top: 0;
+        right: 0;
+        left: 0;
+        bottom: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 1040;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.25s ease;
+    }
+
+    .filter-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .filter-sidebar {
+        position: fixed;
+        top: 0;
+        left: -390px;
+        width: 390px;
+        max-width: 92vw;
+        height: 100vh;
+        background: #fff;
+        z-index: 1050;
+        box-shadow: 2px 0 14px rgba(15, 23, 42, 0.16);
+        transition: left 0.25s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter-sidebar.active {
+        left: 0;
+    }
+
+    .filter-sidebar-header {
+        padding: 1rem;
+        border-bottom: 1px solid #e2e8f0;
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .filter-sidebar-header h5 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 800;
+        color: #fff;
+    }
+
+    .close-filter-btn {
+        border: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .filter-sidebar-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1rem;
+    }
+
+    .filter-group {
+        margin-bottom: 0.9rem;
+    }
+
+    .filter-label {
+        display: block;
+        margin-bottom: 0.38rem;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .filter-sidebar-footer {
+        padding: 1rem;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .board-filter-input,
+    .board-filter-select {
+        width: 100%;
+        height: 40px;
+        border-radius: 10px;
+        border: 2px solid #e4eaf2;
+        padding: 0 0.8rem;
+        font-size: 13px;
+        color: var(--board-text);
+        transition: all 0.2s ease;
+        background: #fff;
+    }
+
+    .board-filter-input:focus,
+    .board-filter-select:focus {
+        outline: none;
+        border-color: var(--board-primary);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+    }
+
+    .board-btn-secondary {
+        height: 40px;
+        border-radius: 10px;
+        border: 2px solid #dfe6ef;
+        background: #fff;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 0 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        text-decoration: none;
+    }
+
+    .board-btn-secondary:hover {
+        text-decoration: none;
+        background: #f8fafc;
+        color: #334155;
+    }
+
+    .board-grid {
+        padding: 1rem;
+    }
+
+    .board-card {
+        background: #fff;
+        border: 1px solid #e5ebf3;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+        transition: all 0.25s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .board-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 22px rgba(15, 23, 42, 0.11);
+        border-color: #cfd8e6;
+    }
+
+    .board-card-head {
+        padding: 0.9rem;
+        background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+        color: #fff;
+    }
+
+    .board-card-head a {
+        color: #fff;
+        text-decoration: none;
+        font-size: 0.98rem;
+        font-weight: 800;
+        display: inline-block;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .board-card-project {
+        margin-top: 0.2rem;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.88);
+    }
+
+    .board-card-body {
+        padding: 0.9rem;
+        flex: 1;
+    }
+
+    .board-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .board-stat {
+        background: #f8fafc;
+        border: 1px solid #e5ebf3;
+        border-radius: 10px;
+        padding: 0.45rem 0.35rem;
+        text-align: center;
+    }
+
+    .board-stat-value {
+        font-size: 15px;
+        font-weight: 800;
+        color: #1e293b;
+        line-height: 1;
+    }
+
+    .board-stat-label {
+        margin-top: 0.25rem;
+        font-size: 11px;
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .board-progress-wrap {
+        margin-bottom: 0.75rem;
+    }
+
+    .board-progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #64748b;
+        margin-bottom: 0.25rem;
+        font-weight: 700;
+    }
+
+    .board-progress {
+        height: 7px;
+        border-radius: 999px;
+        background: #e5ebf3;
+        overflow: hidden;
+    }
+
+    .board-progress-bar {
+        height: 100%;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+
+    .board-card-foot {
+        padding: 0.7rem 0.9rem;
+        border-top: 1px solid #edf2f7;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .board-date {
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .board-open-btn {
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid #bfdbfe;
+        color: #1d4ed8;
+        background: #eff6ff;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 0 0.7rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        text-decoration: none;
+    }
+
+    .board-open-btn:hover {
+        color: #1e40af;
+        background: #dbeafe;
+        text-decoration: none;
+    }
+
+    .board-foot-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .board-icon-btn {
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dbe5f1;
+        border-radius: 8px;
+        background: #f8fafc;
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .board-icon-btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .board-icon-btn.board-edit-btn:hover {
+        border-color: #93c5fd;
+        color: #1d4ed8;
+        background: #eff6ff;
+    }
+
+    .board-icon-btn.board-delete-btn:hover {
+        border-color: #fca5a5;
+        color: #b91c1c;
+        background: #fef2f2;
+    }
+
+    #editBoardProject {
+        display: block !important;
+        width: 100%;
+        height: 40px;
+        border: 2px solid #e4eaf2;
+        border-radius: 10px;
+        background: #fff;
+        color: #1f2937;
+    }
+
+    .board-empty {
+        text-align: center;
+        padding: 3rem 1rem;
+        border: 1px dashed #cbd5e1;
+        border-radius: 14px;
+        background: #f8fafc;
+        color: #64748b;
+    }
+
+    @media (max-width: 768px) {
+        .board-topbar {
+            padding: 0.75rem;
+        }
+
+        .board-grid {
+            padding: 0.75rem;
+        }
+
+        .board-actions {
+            width: 100%;
+        }
+
+        .board-btn-create {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .board-btn-filter {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock stylesheets %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-home ml-1"></i></a></li>
+    <li class="breadcrumb-item"><a href="{{ request.path }}">بردها</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="board-shell">
+            <div class="board-topbar">
+                <div class="board-title">
+                    <span class="board-title-icon"><i class="fas fa-columns"></i></span>
+                    <div>
+                        <h4>بردهای پروژه</h4>
+                        <div class="board-subtitle">مدیریت وضعیت کارها به سبک کانبان</div>
+                    </div>
+                </div>
+                <div class="board-actions">
+                    <button type="button" class="board-btn-filter" id="openFilterSidebar">
+                        <i class="fas fa-filter"></i>
+                        فیلترها
+                        {% if active_filters_count > 0 %}
+                        <span class="board-filter-badge" id="boardFilterBadge">{{ active_filters_count }}</span>
+                        {% else %}
+                        <span class="board-filter-badge" id="boardFilterBadge" style="display:none;">0</span>
+                        {% endif %}
+                    </button>
+                    <button type="button" class="board-btn board-btn-create" data-toggle="modal" data-target="#createBoardModal">
+                        <i class="fas fa-plus"></i>
+                        ایجاد برد جدید
+                    </button>
+                </div>
+            </div>
+
+            <div class="filter-overlay" id="filterOverlay"></div>
+            <div class="filter-sidebar" id="filterSidebar">
+                <div class="filter-sidebar-header">
+                    <h5><i class="fas fa-filter ml-2"></i>فیلتر بردها</h5>
+                    <button type="button" class="close-filter-btn" id="closeFilterSidebar"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="filter-sidebar-body">
+                    <form id="boardFilterForm" method="get">
+                        <div class="filter-group">
+                            <label class="filter-label">جستجو</label>
+                            <input type="text" name="search" id="boardSearchInput" class="board-filter-input" placeholder="جستجو در عنوان برد یا پروژه..." value="{{ search }}" autocomplete="off">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">پروژه</label>
+                            <select name="project" id="boardProjectSelect" class="board-filter-select">
+                                <option value="">همه پروژه‌ها</option>
+                                {% for project in user_projects %}
+                                <option value="{{ project.id }}" {% if selected_project_id == project.id|stringformat:'s' %}selected{% endif %}>{{ project.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="filter-sidebar-footer">
+                    <a href="{% url 'board:board-list' %}" class="board-btn-secondary" style="flex:1; justify-content:center;">
+                        <i class="fas fa-redo"></i> پاکسازی
+                    </a>
+                    <button type="button" id="closeFilterSidebarFooter" class="board-btn-secondary" style="flex:1; justify-content:center;">
+                        <i class="fas fa-check"></i> بستن
+                    </button>
+                </div>
+            </div>
+
+            <div class="board-grid" id="boardGridContainer">
+                {% if boards %}
+                <div class="row">
+                    {% for board in boards %}
+                    <div class="col-xl-3 col-lg-4 col-md-6 mb-3" data-board-id="{{ board.id }}">
+                        <div
+                            class="board-card"
+                            data-board-id="{{ board.id }}"
+                            data-board-title="{{ board.title|escape }}"
+                            data-board-description="{{ board.description|default:''|escape }}"
+                            data-board-project-id="{{ board.project_id }}"
+                            data-board-project-title="{{ board.project.title|escape }}"
+                        >
+                            <div class="board-card-head">
+                                <a href="{% url 'board:board-detail' board.pk %}" class="board-card-title">{{ board.title }}</a>
+                                <div class="board-card-project">{{ board.project.title }}</div>
+                            </div>
+                            <div class="board-card-body">
+                                <div class="board-stats">
+                                    <div class="board-stat">
+                                        <div class="board-stat-value">{{ board.todo_tasks }}</div>
+                                        <div class="board-stat-label">شروع نشده</div>
+                                    </div>
+                                    <div class="board-stat">
+                                        <div class="board-stat-value">{{ board.in_progress_tasks }}</div>
+                                        <div class="board-stat-label">در حال انجام</div>
+                                    </div>
+                                    <div class="board-stat">
+                                        <div class="board-stat-value">{{ board.done_tasks }}</div>
+                                        <div class="board-stat-label">انجام شده</div>
+                                    </div>
+                                </div>
+
+                                <div class="board-progress-wrap">
+                                    <div class="board-progress-label">
+                                        <span>پیشرفت</span>
+                                        <span>
+                                            {% if board.total_tasks %}
+                                                {% widthratio board.done_tasks board.total_tasks 100 %}%
+                                            {% else %}
+                                                0%
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="board-progress">
+                                        <div class="board-progress-bar" style="width:{% if board.total_tasks %}{% widthratio board.done_tasks board.total_tasks 100 %}{% else %}0{% endif %}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="board-card-foot">
+                                <div class="board-date">
+                                    <i class="far fa-calendar-alt"></i>
+                                    {{ board.get_created_at_shamsi }}
+                                </div>
+                                <div class="board-foot-actions">
+                                    <button type="button" class="board-icon-btn board-edit-btn js-edit-board" data-board-id="{{ board.id }}" title="ویرایش برد">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    {% if board.created_by == request.user %}
+                                    <button type="button" class="board-icon-btn board-delete-btn js-delete-board" data-board-id="{{ board.id }}" title="حذف برد">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    {% endif %}
+                                    <a href="{% url 'board:board-detail' board.pk %}" class="board-open-btn">
+                                        ورود
+                                        <i class="fas fa-arrow-left"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="board-empty">
+                    <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+                    <h6 class="mb-2">بردی یافت نشد</h6>
+                    <p class="mb-3">برای شروع مدیریت کارها، اولین برد را ایجاد کنید.</p>
+                    <button type="button" class="board-btn board-btn-create" data-toggle="modal" data-target="#createBoardModal" style="display:inline-flex;">
+                        <i class="fas fa-plus"></i>
+                        ایجاد برد جدید
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="createBoardModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 14px; overflow: hidden;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); color: #fff;">
+                <h5 class="modal-title mb-0"><i class="fas fa-plus-circle ml-1"></i>ایجاد برد جدید</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form method="post" action="{% url 'board:board-list' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    {% if create_board_form.errors %}
+                    <div class="alert alert-danger mb-3">
+                        {% for field in create_board_form %}
+                            {% for error in field.errors %}
+                                <div>{{ field.label }}: {{ error }}</div>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for error in create_board_form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="form-group">
+                        <label class="filter-label">پروژه <span class="text-danger">*</span></label>
+                        {{ create_board_form.project }}
+                    </div>
+                    <div class="form-group">
+                        <label class="filter-label">عنوان برد <span class="text-danger">*</span></label>
+                        {{ create_board_form.title }}
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="filter-label">توضیحات</label>
+                        {{ create_board_form.description }}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="board-btn-secondary" data-dismiss="modal">
+                        <i class="fas fa-times"></i> انصراف
+                    </button>
+                    <button type="submit" class="board-btn board-btn-create">
+                        <i class="fas fa-save"></i> ذخیره برد
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editBoardModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 14px; overflow: hidden;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); color: #fff;">
+                <h5 class="modal-title mb-0"><i class="fas fa-edit ml-1"></i>ویرایش برد</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="editBoardForm">
+                {% csrf_token %}
+                <input type="hidden" id="editBoardId" name="board_id">
+                <div class="modal-body">
+                    <div id="editBoardErrors" class="alert alert-danger mb-3" style="display:none;"></div>
+                    <div class="form-group">
+                        <label class="filter-label">پروژه <span class="text-danger">*</span></label>
+                        <select class="form-control normal" id="editBoardProject" name="project">
+                            <option value="">انتخاب پروژه</option>
+                            {% for project in user_projects %}
+                            <option value="{{ project.id }}">{{ project.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="filter-label">عنوان برد <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="editBoardTitle" name="title" required>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="filter-label">توضیحات</label>
+                        <textarea class="form-control" id="editBoardDescription" name="description" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="board-btn-secondary" data-dismiss="modal">
+                        <i class="fas fa-times"></i> انصراف
+                    </button>
+                    <button type="submit" id="saveEditBoardBtn" class="board-btn board-btn-create">
+                        <i class="fas fa-save"></i> ذخیره تغییرات
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteBoardModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 14px; overflow: hidden;">
+            <div class="modal-header" style="background: #ef4444; color: #fff;">
+                <h5 class="modal-title mb-0"><i class="fas fa-trash ml-1"></i>حذف برد</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="deleteBoardId">
+                <p class="mb-0">برد <strong id="deleteBoardTitle"></strong> حذف شود؟ این عمل قابل بازگشت نیست.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="board-btn-secondary" data-dismiss="modal">
+                    <i class="fas fa-times"></i> انصراف
+                </button>
+                <button type="button" id="confirmDeleteBoardBtn" class="board-btn" style="background:#ef4444; color:#fff;">
+                    <i class="fas fa-trash"></i> حذف برد
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    (function() {
+        const overlay = document.getElementById('filterOverlay');
+        const sidebar = document.getElementById('filterSidebar');
+        const openBtn = document.getElementById('openFilterSidebar');
+        const closeBtn = document.getElementById('closeFilterSidebar');
+        const closeFooterBtn = document.getElementById('closeFilterSidebarFooter');
+        const searchInput = document.getElementById('boardSearchInput');
+        const projectSelect = document.getElementById('boardProjectSelect');
+        const boardGridContainer = document.getElementById('boardGridContainer');
+        const boardFilterBadge = document.getElementById('boardFilterBadge');
+        const editBoardForm = document.getElementById('editBoardForm');
+        const editBoardErrors = document.getElementById('editBoardErrors');
+        const editBoardIdInput = document.getElementById('editBoardId');
+        const editBoardProject = document.getElementById('editBoardProject');
+        const editBoardTitle = document.getElementById('editBoardTitle');
+        const editBoardDescription = document.getElementById('editBoardDescription');
+        const saveEditBoardBtn = document.getElementById('saveEditBoardBtn');
+        const deleteBoardIdInput = document.getElementById('deleteBoardId');
+        const deleteBoardTitle = document.getElementById('deleteBoardTitle');
+        const confirmDeleteBoardBtn = document.getElementById('confirmDeleteBoardBtn');
+        const boardUpdateUrlPattern = "{% url 'board:board-update' 0 %}";
+        const boardDeleteUrlPattern = "{% url 'board:board-delete' 0 %}";
+
+        function initEditProjectSelect() {
+            if (!(window.jQuery && jQuery.fn && jQuery.fn.select2)) {
+                return;
+            }
+
+            const $editSelect = $('#editBoardProject');
+            if (!$editSelect.length) {
+                return;
+            }
+
+            if ($editSelect.data('select2')) {
+                $editSelect.select2('destroy');
+            }
+
+            $editSelect.select2({
+                allowClear: false,
+                width: '100%',
+                dropdownParent: $('#editBoardModal'),
+                placeholder: 'انتخاب پروژه',
+                language: {
+                    noResults: function () {
+                        return 'موردی یافت نشد!';
+                    }
+                },
+                escapeMarkup: function (markup) {
+                    return markup;
+                }
+            });
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i += 1) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function getCsrfToken() {
+            const cookieToken = getCookie('sdo_csrftoken') || getCookie('csrftoken');
+            if (cookieToken) {
+                return cookieToken;
+            }
+            const tokenInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+            return (tokenInput && tokenInput.value) ? tokenInput.value : '';
+        }
+
+        function resolveBoardUrl(pattern, boardId) {
+            return pattern.replace('/0/', `/${boardId}/`);
+        }
+
+        function showBoardMessage(text, type) {
+            const mappedType = type === 'error' ? 'danger' : (type || 'info');
+
+            if (typeof notify === 'function') {
+                notify(text, mappedType);
+                return;
+            }
+
+            if (window.Swal && typeof window.Swal.fire === 'function') {
+                window.Swal.fire({
+                    text: text,
+                    icon: type === 'error' ? 'error' : 'success',
+                    confirmButtonText: 'باشه'
+                });
+                return;
+            }
+
+            window.alert(text);
+        }
+
+        function updateBoardCardInPlace(board) {
+            const card = boardGridContainer.querySelector(`.board-card[data-board-id="${board.id}"]`);
+            if (!card) {
+                applyFiltersRealtime();
+                return;
+            }
+
+            card.setAttribute('data-board-title', board.title || '');
+            card.setAttribute('data-board-description', board.description || '');
+            card.setAttribute('data-board-project-id', String(board.project_id || ''));
+            card.setAttribute('data-board-project-title', board.project_title || '');
+
+            const titleEl = card.querySelector('.board-card-title');
+            if (titleEl) {
+                titleEl.textContent = board.title || '';
+            }
+            const projectEl = card.querySelector('.board-card-project');
+            if (projectEl) {
+                projectEl.textContent = board.project_title || '';
+            }
+
+            const activeProjectFilter = (projectSelect && projectSelect.value) ? String(projectSelect.value) : '';
+            if (activeProjectFilter && String(board.project_id) !== activeProjectFilter) {
+                const col = card.closest('[data-board-id]');
+                if (col) {
+                    col.remove();
+                }
+            }
+        }
+
+        function openEditModal(boardId) {
+            const card = boardGridContainer.querySelector(`.board-card[data-board-id="${boardId}"]`);
+            if (!card) {
+                showBoardMessage('برد انتخاب‌شده پیدا نشد.', 'error');
+                return;
+            }
+            editBoardErrors.style.display = 'none';
+            editBoardErrors.innerHTML = '';
+            editBoardIdInput.value = boardId;
+            editBoardTitle.value = card.getAttribute('data-board-title') || '';
+            editBoardDescription.value = card.getAttribute('data-board-description') || '';
+            const projectId = card.getAttribute('data-board-project-id') || '';
+            const projectTitle = card.getAttribute('data-board-project-title') || '';
+            const hasProjectOption = Array.from(editBoardProject.options).some(opt => String(opt.value) === String(projectId));
+            if (projectId && !hasProjectOption) {
+                const dynamicOption = new Option(projectTitle || `پروژه ${projectId}`, projectId, true, true);
+                editBoardProject.add(dynamicOption);
+            }
+            editBoardProject.value = projectId;
+            if (window.jQuery && jQuery.fn && jQuery.fn.select2) {
+                $('#editBoardProject').val(projectId).trigger('change');
+            }
+            $('#editBoardModal').modal('show');
+        }
+
+        function openDeleteModal(boardId) {
+            const card = boardGridContainer.querySelector(`.board-card[data-board-id="${boardId}"]`);
+            if (!card) {
+                showBoardMessage('برد انتخاب‌شده پیدا نشد.', 'error');
+                return;
+            }
+            deleteBoardIdInput.value = boardId;
+            deleteBoardTitle.textContent = card.getAttribute('data-board-title') || '';
+            $('#deleteBoardModal').modal('show');
+        }
+
+        function openSidebar() {
+            sidebar.classList.add('active');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function buildParams() {
+            const params = new URLSearchParams();
+            const searchValue = (searchInput.value || '').trim();
+            const projectValue = (projectSelect.value || '').trim();
+
+            if (searchValue) {
+                params.set('search', searchValue);
+            }
+
+            if (projectValue) {
+                params.set('project', projectValue);
+            }
+            return params;
+        }
+
+        function updateFilterBadge(params) {
+            const activeCount = Array.from(params.keys()).length;
+            if (!boardFilterBadge) return;
+            if (activeCount > 0) {
+                boardFilterBadge.textContent = activeCount;
+                boardFilterBadge.style.display = 'inline-flex';
+            } else {
+                boardFilterBadge.style.display = 'none';
+            }
+        }
+
+        function applyFiltersRealtime() {
+            const params = buildParams();
+            const queryString = params.toString();
+            const targetUrl = window.location.pathname + (queryString ? ('?' + queryString) : '');
+
+            boardGridContainer.style.opacity = '0.55';
+            fetch(targetUrl, {
+                method: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newGrid = doc.getElementById('boardGridContainer');
+                if (newGrid && boardGridContainer) {
+                    boardGridContainer.innerHTML = newGrid.innerHTML;
+                }
+
+                updateFilterBadge(params);
+                window.history.replaceState({}, '', targetUrl);
+            })
+            .finally(() => {
+                boardGridContainer.style.opacity = '';
+            });
+        }
+
+        let searchTimer = null;
+        function debounceApply() {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(applyFiltersRealtime, 450);
+        }
+
+        openBtn.addEventListener('click', openSidebar);
+        closeBtn.addEventListener('click', closeSidebar);
+        closeFooterBtn.addEventListener('click', closeSidebar);
+        overlay.addEventListener('click', closeSidebar);
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && sidebar.classList.contains('active')) {
+                closeSidebar();
+            }
+        });
+
+        searchInput.addEventListener('input', debounceApply);
+        projectSelect.addEventListener('change', applyFiltersRealtime);
+        boardGridContainer.addEventListener('click', function(e) {
+            const editBtn = e.target.closest('.js-edit-board');
+            if (editBtn) {
+                openEditModal(editBtn.getAttribute('data-board-id'));
+                return;
+            }
+            const deleteBtn = e.target.closest('.js-delete-board');
+            if (deleteBtn) {
+                openDeleteModal(deleteBtn.getAttribute('data-board-id'));
+            }
+        });
+
+        editBoardForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const boardId = (editBoardIdInput.value || '').trim();
+            if (!boardId) {
+                return;
+            }
+            const formData = new FormData(editBoardForm);
+            const originalBtnHtml = saveEditBoardBtn.innerHTML;
+            saveEditBoardBtn.disabled = true;
+            saveEditBoardBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ذخیره...';
+
+            fetch(resolveBoardUrl(boardUpdateUrlPattern, boardId), {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': getCsrfToken()
+                },
+                body: formData
+            })
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok || !data.success) {
+                    throw data;
+                }
+                return data;
+            })
+            .then(data => {
+                $('#editBoardModal').modal('hide');
+                updateBoardCardInPlace(data.board);
+                showBoardMessage('برد با موفقیت ویرایش شد.', 'success');
+            })
+            .catch(err => {
+                const errors = (err && err.errors) ? err.errors : {};
+                const messages = [];
+                Object.keys(errors).forEach(field => {
+                    errors[field].forEach(errorText => messages.push(errorText));
+                });
+                editBoardErrors.innerHTML = messages.length ? messages.join('<br>') : 'خطا در ویرایش برد';
+                editBoardErrors.style.display = 'block';
+            })
+            .finally(() => {
+                saveEditBoardBtn.disabled = false;
+                saveEditBoardBtn.innerHTML = originalBtnHtml;
+            });
+        });
+
+        confirmDeleteBoardBtn.addEventListener('click', function() {
+            const boardId = (deleteBoardIdInput.value || '').trim();
+            if (!boardId) {
+                return;
+            }
+            const originalBtnHtml = confirmDeleteBoardBtn.innerHTML;
+            confirmDeleteBoardBtn.disabled = true;
+            confirmDeleteBoardBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال حذف...';
+
+            fetch(resolveBoardUrl(boardDeleteUrlPattern, boardId), {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': getCsrfToken()
+                }
+            })
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok || !data.success) {
+                    throw data;
+                }
+                return data;
+            })
+            .then(() => {
+                $('#deleteBoardModal').modal('hide');
+                applyFiltersRealtime();
+                showBoardMessage('برد با موفقیت حذف شد.', 'success');
+            })
+            .catch(() => {
+                showBoardMessage('خطا در حذف برد', 'error');
+            })
+            .finally(() => {
+                confirmDeleteBoardBtn.disabled = false;
+                confirmDeleteBoardBtn.innerHTML = originalBtnHtml;
+            });
+        });
+
+        $('#editBoardModal').on('shown.bs.modal', function() {
+            initEditProjectSelect();
+        });
+
+        initEditProjectSelect();
+
+        {% if create_board_form.errors %}
+        $('#createBoardModal').modal('show');
+        {% endif %}
+    })();
+</script>
+{% endblock %}

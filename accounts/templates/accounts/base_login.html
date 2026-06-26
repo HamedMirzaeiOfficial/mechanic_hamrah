@@ -1,0 +1,70 @@
+{% extends "layouts/base-fullscreen.html" %}
+{% load static %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/extra_login.css' %}">
+{% endblock stylesheets %}
+
+
+{% block content %}
+<div class="auth-wrapper aut-bg-img-side cotainer-fiuid align-items-stretch">
+	<div class="row align-items-center w-100 align-items-stretch bg-white">
+		{% comment %} Form {% endcomment %}
+		<div class="col-lg-3 align-items-stret h-100 align-items-center d-flex justify-content-center">
+			<div class=" auth-content text-center">
+				<div class="mb-4">
+					{% if site_settings.large_logo_dark %}
+					<a href="/">
+						<img src="{{ site_settings.large_logo_dark.url }}" class="mx-auto d-flex" loading="lazy"
+						alt="{{ site_settings.title }}" height="30px">
+					</a>	 
+					{% endif %}
+				</div>
+				<h5 class="font-20">
+					<span class="text-dark">
+						{{ site_settings.title }}
+						<br>
+					</span>
+					
+					<div class="text-muted d-flex mt-2 justify-content-center w-100">
+						{% block form_title %}{% endblock form_title %}
+					</div>
+				</h3>
+
+				<div class="mx-0 mx-lg-2 mt-3">
+					{% block form %}
+					<form role="form" class="mb-4" method="post" action="">
+						{% csrf_token %}
+
+						{% block form_inputs %}{% endblock form_inputs %}
+
+						<button type="submit" name="login" 
+						class="btn btn-primary shadow-2 mb-1 mx-0 d-flex w-100 justify-content-center">
+							{% block form_button %}{% endblock form_button %}
+						</button>
+					</form>
+					{% endblock form %}
+					<hr>
+					{% block form_footer %}{% endblock form_footer %}
+				</div>
+			</div>
+		</div>
+
+		{% comment %} Backgorund {% endcomment %}
+		{% comment %} <div class="lazy d-none d-lg-block col-lg-8 align-items-center justify-content-center login_background"
+			{% if site_settings.login_background %} style=" background-size: cover; background-position: center; background-repeat: no-repeat;
+                    background-image:url('{{ site_settings.login_background.url }}')" {% else %}
+			style="background-color: #04a9f5" {% endif %}>
+
+			<div class="col-md-12  align-self-baseline mt-5 pt-5">
+				<h1 class="text-white text-center mt-2">
+				{{ site_settings.login_title|default:"" }}</h1>
+			</div>
+		</div> {% endcomment %}
+
+		{% include 'accounts/login_background.html' %}
+
+	</div>
+</div>
+
+{% endblock content %}

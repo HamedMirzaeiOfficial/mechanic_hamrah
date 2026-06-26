@@ -1,0 +1,35 @@
+
+{% load humanize %}
+{% load thumbnail %}
+{% load static %}
+
+<div class="col-lg-4 col-md-6 col-12">
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item" role="tabpanel">
+            <a class="nav-link active" id="last-projects-tab" data-toggle="tab" href="#last_projects" role="tab"
+                aria-controls="home" aria-selected="true">پروژه های اخیر</a>
+        </li>
+    </ul>
+    <div class="tab-content card p-1 mb-3" id="myTabContent" style="border-top-right-radius: 0;" >
+        <div class="tab-pane fade show active" id="last_projects" role="tabpanel" aria-labelledby="last-projects-tab">
+            <div class="card-block d-flex" style="height:195px">
+                <div class="align-self-start justify-content-center card-active w-100">
+                    <div class="w-100">
+                        {% for item in last_projects_invites %}
+                        {% ifchanged item.description %}
+                        <div class="{% if not forloop.first %}mt-2 pt-3 border-top{% endif %} w-100">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span class="text-dark text-break" title="{{ item.description }}">{{ item.description|truncatechars:36 }}</span>
+                                <span class="text-dark">{{ item.created_at.date }}</span>
+                            </div>
+                        </div>
+                        {% endifchanged %}
+                        {% empty %}
+                        <div class="text-center text-muted py-4">موردی برای نمایش وجود ندارد.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

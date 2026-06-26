@@ -1,0 +1,11 @@
+<script>
+    $(document).ready(function() {
+        $('#repeat_type').on('change', function() {
+            if ($(this).val() === 'weekly') {
+                $('#repeat_days_of_week_field').show(); 
+            } else {
+                $('#repeat_days_of_week_field').hide();
+            }
+        });
+    });
+</script>

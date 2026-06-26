@@ -1,0 +1,48 @@
+<div class="row">
+    {% if users_data %}
+
+    {% if the_filtered_user %}
+    <div class="col-lg-3 col-md-6 col-12">
+        <div class="mb-3 pt-2" style="min-height:400px">
+            <div id="user_assignments_pie_chart"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="col-lg-3 col-md-6 col-12">
+        <div class="mb-3 pt-2" style="min-height:400px">
+            <div id="user_projects_pie_chart"></div>
+        </div>
+    </div>
+
+    
+    <div class="{% if the_filtered_user %} col-lg-6 {% else %} col-lg-9 {% endif %}col-md-12 col-12">
+        <div class="mb-3 pt-2" style="min-height:400px">
+            <div id="user_priority_chart"></div>
+        </div>
+    </div>
+
+    {% else %}
+    {% if not request.has_admin_access and not request.user.is_project_manager %}
+    <div class="col-12 d-flex justify-content-center" style="height:100px">
+        <h5 class="text-muted align-self-center text-center d-flex justify-content-center">
+            به سامانه مدیریتی اس دو خوش آمدید. در حال حاضر هیچ فعالیتی از شما در سامانه ثبت نشده
+            است.
+        </h5>
+        <i class="feather icon-calendar text-muted align-self-center pb-3 pr-2 font-30"></i>
+    </div>
+    {% endif %}
+
+    {% if request.has_admin_access or request.user.is_project_manager %}
+    <div class="col-12 d-flex justify-content-center" style="height:100px">
+        <h5 class="text-muted align-self-center text-center d-flex justify-content-center">
+            گزارشی در بازه زمانی و فیلتر موردنظر یافت نشد
+        </h5>
+        <i class="feather icon-filter text-muted align-self-center pb-3 pr-2 font-30"></i>
+    </div>
+    {% endif %}
+    {% endif %}
+    <div class="col-12">
+        {% include 'main/user_priority_table.html' %}
+    </div>
+</div>

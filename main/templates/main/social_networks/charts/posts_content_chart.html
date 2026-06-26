@@ -1,0 +1,106 @@
+
+
+Highcharts.chart('posts_content_chart', {
+    chart: {
+      type: 'bar',
+      height: 480,
+    },
+    
+    title: {
+      text: 'رتبه بندی محتوای پست ها',
+      y: 20,
+    },
+
+    xAxis: {
+      type: 'category',
+      title: {
+        text: null
+      }
+    },
+
+    yAxis: {
+      min: 0,
+      title: {
+        text: 'تعداد',
+        align: 'high'
+      },
+      labels: {
+        overflow: 'justify'
+      }
+    },
+    tooltip: {
+     
+  },
+    plotOptions: {
+      bar: {
+        dataLabels: {
+          enabled: true
+        }
+      }
+    },
+    legend: {
+      layout: 'vertical',
+      align: 'right',
+      verticalAlign: 'top',
+      x: -40,
+      y: 80,
+      floating: true,
+      borderWidth: 1,
+      backgroundColor:
+        Highcharts.defaultOptions.legend.backgroundColor || '#FFFFFF',
+      shadow: true
+    },
+    credits: {
+      enabled: false
+    },
+    series: [{
+      showInLegend: false, 
+      name: '',
+      data: [
+      
+      {
+        name: 'پست اول',
+        y: 18560,
+        color:'#000066'
+      },
+      
+      {
+        name: 'پست دوم',
+        y: 16250,
+        color:'#004C99'
+      },
+      
+      {
+        name: 'پست سوم',
+        y: 14120,
+        color:'#00FF80'
+      },
+      
+      {
+        name: 'پست چهارم',
+        y: 13200,
+        color:'#00FF00'
+      },
+      
+      {
+        name: 'پست پنجم',
+        y: 12300,
+        color:'#80FF00'
+      },
+      
+      {
+        name: 'پست ششم',
+        y: 10000,
+        color:'#FFFF00'
+      },
+      
+      {
+        name: 'پست هفتم',
+        y: 5000,
+        color:'#FF8000'
+      },
+      
+      
+      ]
+    }]
+  });

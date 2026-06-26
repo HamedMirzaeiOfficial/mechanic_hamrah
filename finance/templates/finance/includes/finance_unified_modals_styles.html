@@ -1,0 +1,277 @@
+/* Unified finance modals — include once per page (inside <style> or via shared_styles.html) */
+.finance-form-modal .modal-content {
+    border: 1px solid #e3e8f1;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 24px 50px rgba(15, 23, 42, 0.22);
+}
+
+.finance-form-modal-dialog {
+    max-width: 480px;
+}
+
+.finance-form-modal-dialog--wide {
+    max-width: 640px;
+}
+
+.finance-form-modal-dialog--entries {
+    max-width: 720px;
+}
+
+.finance-form-modal-header {
+    border-bottom: none;
+    padding: 0.65rem 1rem;
+    background: linear-gradient(to left, #ffbd47 0%, #ff7b61 100%);
+    color: #212529;
+}
+
+.finance-form-modal-header .modal-title {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.finance-form-modal-close {
+    color: #212529 !important;
+    opacity: 0.75;
+    text-shadow: none;
+}
+
+.finance-form-modal-close:hover {
+    opacity: 1;
+}
+
+/* Match pre-invoice / shared_styles .modern-modal-body + .modern-input field sizing */
+.finance-form-modal-body {
+    padding: 1.5rem;
+    background: #f8f9fa;
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+}
+
+.finance-form-modal-body .finance-form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #212529;
+    margin-bottom: 0.5rem;
+}
+
+.finance-form-modal-body .form-group {
+    margin-bottom: 0.75rem;
+}
+
+.finance-form-modal-body .form-control,
+.finance-form-modal-body select.form-control,
+.finance-form-modal-body textarea.form-control,
+.finance-form-modal-body .form-control-sm,
+.finance-form-modal-body select.form-control-sm,
+.finance-form-modal-body textarea.form-control-sm {
+    font-size: 13px;
+    padding: 0.75rem 0.875rem;
+    height: auto;
+    min-height: auto;
+    border-radius: 10px;
+    border: 2px solid #e2e8f0;
+    background: #fff;
+    color: #212529;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.finance-form-modal-body .form-control:focus,
+.finance-form-modal-body select.form-control:focus,
+.finance-form-modal-body textarea.form-control:focus,
+.finance-form-modal-body .form-control-sm:focus,
+.finance-form-modal-body select.form-control-sm:focus,
+.finance-form-modal-body textarea.form-control-sm:focus {
+    border-color: #4565ff;
+    box-shadow: 0 0 0 4px rgba(69, 101, 255, 0.12);
+    outline: none;
+}
+
+.finance-form-modal-body textarea.form-control,
+.finance-form-modal-body textarea.form-control-sm {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.finance-form-modal-body .form-text {
+    font-size: 11px;
+    line-height: 1.35;
+    margin-top: 0.2rem;
+}
+
+.finance-form-modal-body .modern-label {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #212529;
+    font-size: 13px;
+}
+
+.finance-form-modal-body .modern-input,
+.finance-form-modal-body select.modern-input,
+.finance-form-modal-body textarea.modern-input {
+    width: 100%;
+    padding: 0.75rem 0.875rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 13px;
+    transition: all 0.3s ease;
+    background: #fff;
+    color: #212529;
+}
+
+.finance-form-modal-body .modern-input:focus,
+.finance-form-modal-body select.modern-input:focus,
+.finance-form-modal-body textarea.modern-input:focus {
+    outline: none;
+    border-color: #4565ff;
+    box-shadow: 0 0 0 4px rgba(69, 101, 255, 0.12);
+}
+
+.finance-form-modal-body textarea.modern-input,
+.finance-form-modal-body textarea.modern-textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.finance-form-modal-body .modern-input::placeholder {
+    color: #a0aec0;
+}
+
+.finance-form-alert {
+    font-size: 13px;
+    border-radius: 10px;
+}
+
+.finance-form-modal-footer {
+    border-top: 1px solid #e3e8f1;
+    background: #f8fafc;
+    padding: 0.6rem 0.85rem;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.finance-form-btn-cancel {
+    border-radius: 10px;
+    font-weight: 600;
+    min-width: 96px;
+    border-color: #cbd5e1;
+    color: #475569;
+}
+
+.finance-form-btn-cancel:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #334155;
+}
+
+.finance-form-btn-submit {
+    border-radius: 10px;
+    font-weight: 600;
+    min-width: 108px;
+    background: linear-gradient(to left, #ffbd47 0%, #ff7b61 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(255, 123, 97, 0.35);
+    color: #212529;
+}
+
+.finance-form-btn-submit:hover {
+    background: linear-gradient(to left, #ffc85a 0%, #ff8a72 100%);
+    box-shadow: 0 6px 20px rgba(255, 123, 97, 0.45);
+    color: #212529;
+}
+
+.finance-form-modal-body .financial-tag-color-row {
+    gap: 0.5rem;
+}
+
+.finance-form-modal-body .financial-tag-color-input {
+    width: 48px;
+    height: 44px;
+    padding: 2px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+    border: 2px solid #e2e8f0;
+}
+
+.finance-form-modal-body .financial-tag-swatch {
+    height: 44px;
+    min-width: 0;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.04);
+}
+
+.finance-form-modal.finance-form-modal--danger .finance-form-modal-header {
+    background: linear-gradient(135deg, #fecaca 0%, #f87171 100%);
+    color: #7f1d1d;
+}
+
+.finance-form-modal.finance-form-modal--danger .finance-form-modal-close {
+    color: #7f1d1d !important;
+}
+
+.finance-delete-modal-body {
+    padding-top: 0.75rem;
+}
+
+.finance-delete-icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fecdd3 0%, #f87171 100%);
+    color: #991b1b;
+    box-shadow: 0 6px 16px rgba(239, 68, 68, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.5rem;
+}
+
+.finance-delete-icon-wrap .feather {
+    width: 24px;
+    height: 24px;
+}
+
+.finance-delete-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #334155;
+}
+
+.finance-delete-detail {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.7;
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.finance-delete-badge {
+    font-size: 0.9rem;
+    font-weight: 700;
+    border-radius: 999px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+
+.finance-delete-note {
+    font-size: 12px;
+    line-height: 1.5;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.finance-form-btn-danger {
+    border-radius: 10px;
+    font-weight: 600;
+    min-width: 118px;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+}

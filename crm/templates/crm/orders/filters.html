@@ -1,0 +1,398 @@
+<div class="card-block py-0">
+
+
+    <div class="collapse" id="ProSearch" style="">
+        <h5 class="text-center pt-4">
+            <i class="feather icon-search"></i>
+            جست‌وجو:
+        </h5>
+        <div class="card-body px-2">
+            <form method="GET" action=".">
+                <input type="hidden" name="filtering" value="True">
+                <div class="row">
+                    <div class="col-lg-2 col-md-4 col-12">
+                        <div class="form-group">
+                            <label for="order_id">شماره فاکتور</label>
+                            <input type="text" name="order_id" class="form-control" id="order_id" value="">
+                        </div>
+                    </div>
+
+                    <div class="col-lg-2 col-md-4 col-12">
+                        <div class="form-group">
+                            <label for="customer_name">نام مشتری</label>
+                            <input type="text" name="customer_name" class="form-control" id="customer_name" value="">
+                        </div>
+                    </div>
+
+                    <div class="col-lg-2 col-md-4 col-12">
+                        <div class="form-group">
+                            <label for="customer_id">شناسه مشتری</label>
+                            <input type="number" name="customer_id" class="form-control" id="customer_id" dir="ltr"
+                                value="">
+                        </div>
+                    </div>
+
+                    <div class="col-lg-2 col-md-4 col-12">
+                        <div class="form-group">
+                            <label for="phone">موبایل مشتری</label>
+                            <input type="text" name="phone" dir="ltr" class="form-control" id="phone" value="">
+                        </div>
+                    </div>
+
+                    <div class="col-lg-2 col-md-4 col-12">
+                        <div class="form-group">
+                            <label for="product_id1">نام محصول</label>
+                            <span class="select2 select2-container select2-container--default" dir="ltr"
+                                data-select2-id="2129" style="width: 400px;"><span class="selection"><span
+                                        class="select2-selection select2-selection--single" role="combobox"
+                                        aria-haspopup="true" aria-expanded="false" tabindex="0"
+                                        aria-labelledby="select2-product_title-container"><span
+                                            class="select2-selection__rendered" id="select2-product_title-container"
+                                            role="textbox" aria-readonly="true"><span
+                                                class="select2-selection__placeholder">انتخاب
+                                                کنید</span></span><span class="select2-selection__arrow"
+                                            role="presentation"><b role="presentation"></b></span></span></span><span
+                                    class="dropdown-wrapper" aria-hidden="true"></span></span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-2 col-md-4 col-12">
+                        <div class="form-group">
+                            <label for="product_id">شناسه محصول</label>
+                            <input type="number" name="product_id" class="form-control" id="product_id" dir="ltr"
+                                value="">
+                        </div>
+                    </div>
+
+                    <div class="col-lg-2 col-md-4 col-12">
+                        <div class="form-group">
+                            <label for="order_status">وضعیت سفارش</label>
+                            <select class="js-example-basic-single select2-hidden-accessible" id="order_status"
+                                name="order_status" data-select2-id="order_status" tabindex="-1" aria-hidden="true">
+                                <option data-select2-id="4"></option>
+
+                                <option value="wc-completed" data-select2-id="2130">تکمیل شده
+                                </option>
+
+                                <option value="wc-on-hold" data-select2-id="2131">در انتظار توزیع
+                                </option>
+
+                                <option value="wc-pending" data-select2-id="2132">در انتظار پرداخت
+                                </option>
+
+                                <option value="wc-refunded" data-select2-id="2133">ناموفق</option>
+
+                                <option value="wc-cancelled" data-select2-id="2134">لغو شده</option>
+
+                            </select><span class="select2 select2-container select2-container--default" dir="ltr"
+                                data-select2-id="2135" style="width: 400px;"><span class="selection"><span
+                                        class="select2-selection select2-selection--single" role="combobox"
+                                        aria-haspopup="true" aria-expanded="false" tabindex="0"
+                                        aria-labelledby="select2-order_status-container"><span
+                                            class="select2-selection__rendered" id="select2-order_status-container"
+                                            role="textbox" aria-readonly="true"><span
+                                                class="select2-selection__placeholder">انتخاب
+                                                کنید</span></span><span class="select2-selection__arrow"
+                                            role="presentation"><b role="presentation"></b></span></span></span><span
+                                    class="dropdown-wrapper" aria-hidden="true"></span></span>
+                        </div>
+                    </div>
+
+
+                    <div class="col-lg-2 col-md-4 col-12">
+                        <div class="form-group">
+                            <label for="paginate_by">نمایش در هر صفحه</label>
+                            <select class="js-example-basic-single select2-hidden-accessible" id="paginate_by"
+                                name="paginate_by" data-select2-id="paginate_by" tabindex="-1" aria-hidden="true">
+                                <option data-select2-id="6"></option>
+                                <option value="10" data-select2-id="2136">10</option>
+                                <option value="20" data-select2-id="2137">20</option>
+                                <option value="50" data-select2-id="2138">50</option>
+                                <option value="100" data-select2-id="2139">100</option>
+                                <option value="200" data-select2-id="2140">200</option>
+                                <option value="500" data-select2-id="2141">500</option>
+                            </select><span class="select2 select2-container select2-container--default" dir="ltr"
+                                data-select2-id="2142" style="width: 400px;"><span class="selection"><span
+                                        class="select2-selection select2-selection--single" role="combobox"
+                                        aria-haspopup="true" aria-expanded="false" tabindex="0"
+                                        aria-labelledby="select2-paginate_by-container"><span
+                                            class="select2-selection__rendered" id="select2-paginate_by-container"
+                                            role="textbox" aria-readonly="true"><span
+                                                class="select2-selection__placeholder">انتخاب
+                                                کنید</span></span><span class="select2-selection__arrow"
+                                            role="presentation"><b role="presentation"></b></span></span></span><span
+                                    class="dropdown-wrapper" aria-hidden="true"></span></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <button type="submit" class="btn btn-success d-flex">جست‌وجو کنید</button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="collapse" id="ProFilter" style="">
+        <h5 class="text-center pt-4">
+            <i class="feather icon-filter"></i>
+            فیلتر:
+        </h5>
+        <div class="card-body px-2">
+
+            <input type="hidden" name="filtering" value="True">
+            <div class="row justify-content-center">
+
+
+                <div class="col-lg-2 col-md-4 col-12">
+                    <div class="form-group shadow-sm py-4 px-2 rounded">
+                        <label class="d-flex justify-content-center font-weight-bold">مبلغ خط فاکتور</label>
+                        <div class="price_filter" dir="ltr">
+                            <label class="price_filter__label">
+                                <input type="text" name="product_net_revenue_min"
+                                    class="price_filter__input price_filter__input0">
+                            </label>
+
+                            <label class="price_filter__label">
+                                <input type="text" name="product_net_revenue_max"
+                                    class="price_filter__input price_filter__input0">
+                            </label>
+
+                            <div id="sliderPrice0" class="sliderPrice price_filter__slider-price" data-min="0"
+                                data-max="1000000" data-step="10000">
+                            </div>
+                            <span class="d-none" id="price_filtered_min_0">0</span>
+                            <span class="d-none" id="price_filtered_max_0">1000000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-4 col-12">
+                    <div class="form-group shadow-sm py-4 px-2 rounded">
+                        <label class="d-flex justify-content-center font-weight-bold">مبلغ مالیات</label>
+                        <div class="price_filter" dir="ltr">
+                            <label class="price_filter__label">
+                                <input type="text" name="tax_amount_min"
+                                    class="price_filter__input price_filter__input1">
+                            </label>
+
+                            <label class="price_filter__label">
+                                <input type="text" name="tax_amount_max"
+                                    class="price_filter__input price_filter__input1">
+                            </label>
+
+                            <div id="sliderPrice1" class="sliderPrice price_filter__slider-price" data-min="0"
+                                data-max="1000000" data-step="10">
+                            </div>
+                            <span class="d-none" id="price_filtered_min_1">0</span>
+                            <span class="d-none" id="price_filtered_max_1">1000000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-4 col-12">
+                    <div class="form-group shadow-sm py-4 px-2 rounded">
+                        <label class="d-flex justify-content-center font-weight-bold">هزینه ارسال</label>
+                        <div class="price_filter" dir="ltr">
+                            <label class="price_filter__label">
+                                <input type="text" name="delivery_price_min"
+                                    class="price_filter__input price_filter__input2">
+                            </label>
+
+                            <label class="price_filter__label">
+                                <input type="text" name="delivery_price_max"
+                                    class="price_filter__input price_filter__input2">
+                            </label>
+
+                            <div id="sliderPrice2" class="sliderPrice price_filter__slider-price" data-min="0"
+                                data-max="1000000" data-step="10">
+                            </div>
+                            <span class="d-none" id="price_filtered_min_2">0</span>
+                            <span class="d-none" id="price_filtered_max_2">1000000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-4 col-12">
+                    <div class="form-group shadow-sm py-4 px-2 rounded">
+                        <label class="d-flex justify-content-center font-weight-bold" for="product_prices2">مبلغ کل
+                            فاکتور
+                        </label>
+                        <div class="price_filter" dir="ltr">
+                            <label class="price_filter__label">
+                                <input type="text" name="total_sale_min"
+                                    class="price_filter__input price_filter__input3">
+                            </label>
+
+                            <label class="price_filter__label">
+                                <input type="text" name="total_sale_max"
+                                    class="price_filter__input price_filter__input3">
+                            </label>
+
+                            <div id="sliderPrice3" class="sliderPrice price_filter__slider-price" data-min="0"
+                                data-max="1000000" data-step="10000">
+                            </div>
+                            <span class="d-none" id="price_filtered_min_3">0</span>
+                            <span class="d-none" id="price_filtered_max_3">1000000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-4 col-12">
+                    <div class="form-group shadow-sm py-4 px-2 rounded">
+                        <label class="d-flex justify-content-center font-weight-bold" for="product_prices2">مبلغ
+                            تخفیف</label>
+                        <div class="price_filter" dir="ltr">
+                            <label class="price_filter__label">
+                                <input type="text" name="coupon_amount_min"
+                                    class="price_filter__input price_filter__input4">
+                            </label>
+
+                            <label class="price_filter__label">
+                                <input type="text" name="coupon_amount_max"
+                                    class="price_filter__input price_filter__input4">
+                            </label>
+
+                            <div id="sliderPrice4" class="sliderPrice price_filter__slider-price" data-min="0"
+                                data-max="1000000" data-step="10000">
+                            </div>
+                            <span class="d-none" id="price_filtered_min_4">0</span>
+                            <span class="d-none" id="price_filtered_max_4">1000000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 col-12 my-3">
+                    <div class="row bg-light py-3 shadow-sm rounded d-flex mx-1">
+                        <div class="col-12 mb-2">
+                            <span class="font-14 text-dark font-weight-bold
+                    d-flex justify-content-center">تاریخ سفارش</span>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label class="text-muted d-flex justify-content-center">از</label>
+                                <input class="form-control text-center" data-jdp="" name="date_created_from" value="">
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label class="text-muted d-flex justify-content-center">تا</label>
+                                <input class="form-control text-center" data-jdp="" name="date_created_to" value="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-dark d-flex mx-auto">فیلتر کنید</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <div class="collapse" id="ProOrder" style="">
+        <h5 class="text-center pt-4">
+            <i class="feather icon-filter"></i>
+            مرتب‌سازی:
+        </h5>
+        <div class="card-body px-2 pt-3 justify-content-center">
+            <div class="row justify-content-center">
+                <div class="col-lg-3 col-md-6 col-12">
+                    <div class="form-group">
+                        <label for="order_by">ویژگی موردنظر</label>
+                        <select class="js-example-basic-single select2-hidden-accessible" id="order_by" name="order_by"
+                            data-select2-id="order_by" tabindex="-1" aria-hidden="true">
+                            <option data-select2-id="8"></option>
+
+                            <option value="order_id" data-select2-id="2143">
+                                شماره فاکتور</option>
+
+                            <option value="date_created" data-select2-id="2144">
+                                تاریخ سفارش</option>
+
+                            <option value="customer_id" data-select2-id="2145">
+                                شناسه مشتری</option>
+
+                            <option value="fullname" data-select2-id="2146">
+                                نام مشتری</option>
+
+                            <option value="phone" data-select2-id="2147">
+                                موبایل مشتری</option>
+
+                            <option value="product_id" data-select2-id="2148">
+                                شناسه محصول</option>
+
+                            <option value="product_qty" data-select2-id="2149">
+                                تعداد محصول</option>
+
+                            <option value="tax_amount" data-select2-id="2150">
+                                مبلغ مالیات</option>
+
+                            <option value="delivery_price" data-select2-id="2151">
+                                هزینه ارسال کل</option>
+
+                            <option value="product_net_revenue" data-select2-id="2152">
+                                مبلغ خط فاکتور</option>
+
+                            <option value="total_sale" data-select2-id="2153">
+                                مبلغ کل فاکتور</option>
+
+                            <option value="coupon_amount" data-select2-id="2154">
+                                مبلغ تخفیف</option>
+
+                            <option value="order_date" data-select2-id="2155">
+                                زمان ارسال سفارش</option>
+
+                            <option value="order_status" data-select2-id="2156">
+                                وضعیت سفارش</option>
+
+
+                        </select><span class="select2 select2-container select2-container--default" dir="ltr"
+                            data-select2-id="2157" style="width: 400px;"><span class="selection"><span
+                                    class="select2-selection select2-selection--single" role="combobox"
+                                    aria-haspopup="true" aria-expanded="false" tabindex="0"
+                                    aria-labelledby="select2-order_by-container"><span
+                                        class="select2-selection__rendered" id="select2-order_by-container"
+                                        role="textbox" aria-readonly="true"><span
+                                            class="select2-selection__placeholder">انتخاب
+                                            کنید</span></span><span class="select2-selection__arrow"
+                                        role="presentation"><b role="presentation"></b></span></span></span><span
+                                class="dropdown-wrapper" aria-hidden="true"></span></span>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 col-12">
+                    <div class="form-group">
+                        <label for="ordering">نوع مرتب‌سازی</label>
+                        <select class="js-example-basic-single select2-hidden-accessible" id="ordering" name="ordering"
+                            data-select2-id="ordering" tabindex="-1" aria-hidden="true">
+                            <option data-select2-id="10"></option>
+                            <option value="asc" data-select2-id="2158">صعودی</option>
+                            <option value="desc" data-select2-id="2159">نزولی</option>
+                        </select><span class="select2 select2-container select2-container--default" dir="ltr"
+                            data-select2-id="2160" style="width: 400px;"><span class="selection"><span
+                                    class="select2-selection select2-selection--single" role="combobox"
+                                    aria-haspopup="true" aria-expanded="false" tabindex="0"
+                                    aria-labelledby="select2-ordering-container"><span
+                                        class="select2-selection__rendered" id="select2-ordering-container"
+                                        role="textbox" aria-readonly="true"><span
+                                            class="select2-selection__placeholder">انتخاب
+                                            کنید</span></span><span class="select2-selection__arrow"
+                                        role="presentation"><b role="presentation"></b></span></span></span><span
+                                class="dropdown-wrapper" aria-hidden="true"></span></span>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary d-flex mx-auto">مرتب کنید</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>

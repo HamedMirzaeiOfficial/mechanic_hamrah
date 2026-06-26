@@ -1,0 +1,145 @@
+{% load humanize %}
+
+<div class="col-lg-4 col-md-6 col-12">
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <a class="nav-link active" id="users-tab" data-toggle="tab" href="#users-count" role="tab"
+                aria-controls="home" aria-selected="true">کاربران</a>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <a class="nav-link" id="subtasks-tab" data-toggle="tab" href="#subtasks-status" role="tab"
+                aria-controls="profile" aria-selected="false">کارها</a>
+        </li>
+    </ul>
+    <div class="tab-content card p-1" id="myTabContent" style="border-top-right-radius: 0;">
+        <div class="tab-pane fade  show active" id="users-count" role="tabpanel" aria-labelledby="tasks-tab" style="height:257px">
+            {% comment %} Users Count {% endcomment %}
+            <a href="{% url 'accounts:users' %}">
+                <div class="">
+                    <div class="card-block border-bottom">
+                        <div class="row align-items-center justify-content-center">
+        
+                            <div class="col">
+                                <h3>{{ users_count|intcomma:False }}</h3>
+                                <h5 class="text-c-green mb-0"><span class="text-muted">کاربران</span></h5>
+                            </div>
+                            <div class="col-auto">
+                                <i class="feather icon-users text-primary f-36"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-block"  style="min-height:168px">
+                        <div class="row align-items-center justify-content-center card-active">
+                            <div class="col-12">
+                                <span class="text-muted m-r-5 float-left">آقا:</span>
+                                <span class="text-muted m-r-5 float-right font-1">
+                                    <span class="font-12">({{ male_users_percent }}%)</span>
+                                    {{ male_users_count|intcomma:False }}
+                                </span>
+                                <br>
+                                <div class="progress mt-1">
+        
+                                    <div class="progress-bar progress-c-theme" role="progressbar"
+                                        style="width:{{ male_users_percent }}%;height:7px;"></div>
+                                </div>
+                            </div>
+        
+                            <div class="col-12 mt-3">
+                                <span class="text-muted m-r-5 float-left">خانم:</span>
+                                <span class="text-muted m-r-5 float-right font-1">
+                                    <span class="font-12">({{ female_users_percent }}%)</span>
+                                    {{ female_users_count|intcomma:False }}
+                                </span>
+                                <br>
+                                <div class="progress mt-1">
+                                    <div class="progress-bar progress-c-theme2" role="progressbar"
+                                        style="width:{{ female_users_percent }}%;height:7px;"></div>
+                                </div>
+                            </div>
+        
+                        </div>
+                    </div>
+                   
+                </div>
+            </a>
+            {% comment %} /Users count {% endcomment %}
+
+        </div>
+
+        <div class="tab-pane fade" id="subtasks-status" role="tabpanel" aria-labelledby="subtasks-tab" style="height:257px">
+            {% comment %} Subtasks Count {% endcomment %}
+            <a >
+                <div class="">
+                    <div class="card-block border-bottom">
+                        <div class="row align-items-center justify-content-center">
+
+                            <div class="col">
+                                <h3>{{ subtasks_count|intcomma:False }}</h3>
+                                <h5 class="text-c-green mb-0"><span class="text-muted">کل زیرمجموعه‌ها</span></h5>
+                            </div>
+                            <div class="col-auto">
+                                <i class="feather icon-server text-primary f-36"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-block">
+                        <div class="row align-items-center justify-content-center card-active">
+                            <div class="col-12">
+                                <span class="text-muted m-r-5 float-left">تکمیل شده:</span>
+                                <span class="text-muted m-r-5 float-right font-1">
+                                    <span class="font-12">({{ completed_subtasks_percent }}%)</span>
+                                    {{ completed_subtasks_count|intcomma:False }}
+                                </span>
+                                <br>
+                                <div class="progress mt-1">
+
+                                    <div class="progress-bar progress-c-theme" role="progressbar"
+                                        style="width:{{ completed_subtasks_percent }}%;height:7px;"
+                                        aria-valuenow="{{ completed_subtasks_count }}" aria-valuemin="0"
+                                        aria-valuemax="{{ subtasks_count }}"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-3">
+                                <span class="text-muted m-r-5 float-left">انجام نشده (مهلت دار):</span>
+                                <span class="text-muted m-r-5 float-right font-1">
+                                    <span class="font-12">({{ incompleted_subtasks_percent }}%)</span>
+                                    {{ incompleted_subtasks_count|intcomma:False }}
+                                </span>
+                                <br>
+                                <div class="progress mt-1">
+                                    <div class="progress-bar progress-c-theme2" role="progressbar"
+                                        style="width:{{ incompleted_subtasks_percent }}%;height:7px;"
+                                        aria-valuenow="{{ incompleted_subtasks_count }}" aria-valuemin="0"
+                                        aria-valuemax="{{ subtasks_count }}"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-3">
+                                <span class="text-muted m-r-5 float-left">معوق:</span>
+                                <span class="text-muted m-r-5 float-right font-1">
+                                    <span class="font-12">({{ expired_subtasks_percent }}%)</span>
+                                    {{ expired_subtasks_count|intcomma:False }}
+                                </span>
+                                <br>
+                                <div class="progress mt-1">
+
+                                    <div class="progress-bar progress-c-red" role="progressbar"
+                                        style="width:{{ expired_subtasks_percent }}%;height:7px;"
+                                        aria-valuenow="{{ expired_subtasks_count }}" aria-valuemin="0"
+                                        aria-valuemax="{{ subtasks_count }}"></div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% comment %} /Subtasks Count {% endcomment %}
+        </div>
+
+
+    </div>
+</div>

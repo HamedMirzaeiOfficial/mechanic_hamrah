@@ -1,0 +1,75 @@
+{% load jalali_tags %}
+{% load humanize %}
+
+<div class="card">
+    <div class="card-header">
+        <h5>فیلتر تاریخ</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-lg-6 col-12 my-2">
+                <label>از تاریخ</label>
+                <input class="form-control text-center task-date-filters" data-jdp name="date_from"
+                    placeholder="{{ default_date_from|to_jalali:'%Y/%m/%d' }}"
+                    value="{{ request.GET.date_from }}" 
+                    autocomplete="off">
+            </div>
+            <div class="col-lg-6 col-12 my-2">
+                <label>تا تاریخ</label>
+                <input class="form-control text-center task-date-filters" data-jdp name="date_to"
+                    placeholder="{{ default_date_to|to_jalali:'%Y/%m/%d' }}"
+                    value="{{ request.GET.date_to }}" 
+                    autocomplete="off">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header">
+        <h5>فیلتر وضعیت تاییدها</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-lg-6 col-12 my-2">
+                <a href="#" class="btn btn-light d-flex font-13 task-filters" name='pm_status' value='approved'>
+                    تایید مدیر پروژه
+                </a>
+            </div>
+            <div class="col-lg-6 col-12 my-2">
+                <a href="#" class="btn btn-light d-flex font-13 task-filters" name='pm_status' value='open'>
+                    در انتظار مدیر پروژه
+                </a>
+            </div>
+            {% if request.user.is_main_manager %}
+            <div class="col-lg-6 col-12 my-2">
+                <a href="#" class="btn btn-light d-flex font-13 task-filters" name='admin_status' value='open'>
+                    در انتظار مدیر کل
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+$('.task-date-filters').on('input', function(e){
+    const urlParams = new URLSearchParams(window.location.search);
+    var field_name = this.name
+    field_value = $(this).val()
+    if (field_value == null || field_value == 0)
+        urlParams.delete(field_name);
+    else
+        urlParams.set(field_name, field_value);
+    window.location.search = urlParams;
+});
+
+$('.task-filters').on('click', function(e) {
+    e.preventDefault();
+    const urlParams = new URLSearchParams(window.location.search);
+    var field_name = $(this).attr('name')
+    var field_value = $(this).attr('value')
+    urlParams.set(field_name, field_value);
+    window.location.search = urlParams;
+});
+</script>

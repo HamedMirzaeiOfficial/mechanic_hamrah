@@ -1,0 +1,466 @@
+{% extends 'intro/layouts/base.html' %}
+{% load static %}
+
+{% block title %}
+اس دو - SDO | سامانه مدیریتی یکپارچه
+{% endblock title %}
+
+{% block stylesheets %}{% endblock stylesheets %}
+
+{% block content %}
+
+
+
+<main class="main">
+
+    <div class="hero-section">
+        <div class="hero-single custom-hero-single">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-6 col-lg-6">
+                        <div class="hero-content">
+                            <h6 class="hero-sub-title wow animate__animated animate__fadeInUp" data-wow-duration="1s" data-wow-delay=".25s"># مدیریت آسان شد</h6>
+                            <h1 class="hero-title wow animate__animated animate__fadeInUp" data-wow-duration="1s" data-wow-delay=".50s">
+                                ما راه حل های بهتری ارائه می دهیم
+                            </h1>
+                            <p class="wow animate__animated animate__fadeInUp" data-wow-duration="1s" data-wow-delay=".75s">
+                                اس دو، ارائه دهنده خدمات مشاوره مدیریت و نرم افزاری یکپارچه سازمانی
+                            </p>
+                            <div class="hero-btn wow animate__animated animate__fadeInUp" data-wow-duration="1s" data-wow-delay="1s">
+                                <a href="{% url "accounts:login" %}" class="theme-btn">
+                                    ورود به حساب کاربری
+                                    <i class="fa fa-arrow-left"></i></a>
+                                {% comment %} <div class="hero-intro">
+                                    <div class="video-btn">
+                                        <a href="#" class="play-btn popup-youtube"><i class="fas fa-play"></i></a>
+                                    </div>
+                                    <p>ویدیوی معرفی</p>
+                                </div> {% endcomment %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-6">
+                        <div class="hero-img">
+                            <img src="{% static "intro/img/slider/hero-2.png" %}" alt="SDO | اس دو">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-shape">
+                <img src="{% static "intro/img/shape/01.png" %}" alt="SDO | اس دو">
+            </div>
+            <div class="hero-right-circles"></div>
+        </div>
+    </div>
+
+
+    <div class="feature-area pt-120">
+        <div class="container">
+            <div class="feature-wrapper">
+                <div class="row">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="feature-item">
+                            <div class="feature-top">
+                                <div class="feature-icon">
+                                    <i class="ti-bookmark-alt"></i>
+                                </div>
+                                <h4>
+                                    تضمین امنیت
+                                </h4>
+                            </div>
+                            <div class="feature-content">
+                                <p>
+                                    امنیت اطلاعات هر کسب و کار، اهمیت بالایی دارد و باید محرمانه باشد، تیم SDO امنیت تمام اطلاعات شما را تضمین می‌کند.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="feature-item">
+                            <div class="feature-top">
+                                <div class="feature-icon">
+                                    <i class="ti-paint-bucket"></i>
+                                </div>
+                                <h4>
+                                    تکنولوژی های روز
+                                </h4>
+                            </div>
+                            <div class="feature-content">
+                                <p>
+                                    استفاده از به روز ترین تکنولوژی های روز دنیا در پلتفرم اس دو، باعث شده تا نسبت به سایر رقبای خود، برتری های زیادی داشته باشد.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="feature-item">
+                            <div class="feature-top">
+                                <div class="feature-icon">
+                                    <i class="ti-layers-alt"></i>
+                                </div>
+                                <h4>پشتیبانی آنلاین</h4>
+                            </div>
+                            <div class="feature-content">
+                                <p>
+                                    تیم پشتیبانی اس دو هر روز هقته آماده پاسخگویی به شما عزیزان می‌باشد تا در صورت بروز هرگونه مشکل احتمالی، آن را در سریع ترین زمان ممکن رفع کنیم.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="about-area py-120">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="about-left">
+                        <div class="about-img">
+                            <img src="{% static "intro/img/about/01.png" %}" alt="SDO | اس دو">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="about-right">
+                        <div class="site-heading mb-3">
+                            <span class="site-title-tagline">درباره ما</span>
+                            <h2 class="site-title">
+                                ارائه <span>بهترین راه کار</span> مدیریت
+                            </h2>
+                        </div>
+                        <p class="about-text text-justify font-12">
+                           
+                                ما در SDO باور داریم که مدیریت تسک‌ها نباید پیچیده و زمان‌بر باشد. پلتفرم ما با هدف ساده‌سازی فرآیند مدیریت پروژه‌ها و بهبود بهره‌وری تیم‌ها طراحی شده است. با استفاده از هوش مصنوعی، ما به کاربران خود کمک می‌کنیم تا با دقت بیشتری وظایف خود را مدیریت کرده و از پیشرفت پروژه‌هایشان مطلع شوند.
+                                 این پلتفرم انعطاف‌پذیر، کاربردی و قابل دسترسی برای انواع مختلف سازمان‌ها و تیم‌های پروژه است.
+                                 <br>
+                                 <strong style="color:#4565ff">
+                                  با SDO، دنیای مدیریت تسک‌ها را متحول کنید و بهره‌وری تیم خود را به سطح بالاتری ببرید.
+                                 </strong>
+                        </p>
+                        <div class="about-list-wrapper">
+                            <ul class="about-list list-unstyled">
+                                <li>
+                                    استفاده از هوش مصنوعی برای مدیریت کسب و کار
+                                </li>
+                                <li>
+                                    طراحی زیبا و کاربر پسند محیط کاربری
+                                </li>
+                                <li>
+                                    استفاده از به روز ترین تکنولوژی های روز دنیا
+                                </li>
+                            </ul>
+                        </div>
+                        <a href="/about" class="theme-btn mt-4">بیشتر بدانید<i class="fa fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="service-area bg py-120">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 mx-auto">
+                    <div class="site-heading text-center">
+                        <span class="site-title-tagline">خدمات</span>
+                        <h2 class="site-title">پلتفرم SDO <span> چه محصولاتی دارد؟</span></h2>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 col-lg-4">
+                    <div class="service-item">
+                        <div class="service-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="service-content">
+                            <h3 class="service-title">
+                                <a href="#">
+                                    سامانه مدیریت کار
+                                </a>
+                            </h3>
+                            <p class="service-text">
+                                مهم ترین محصول اس دو، سامانه هوشمند مدیریت کار هاست که به شما در مدیریت کسب و کار کمک می‌کند.
+                            </p>
+                            <div class="service-arrow">
+                                <a href="#">ادامه مطلب <i class="fa fa-arrow-left"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="service-item">
+                        <div class="service-icon">
+                            <i class="fas fa-money-check-alt"></i>
+                        </div>
+                        <div class="service-content">
+                            <h3 class="service-title">
+                                <a href="#">
+                                    سامانه قیمت گذاری
+                                </a>
+                            </h3>
+                            <p class="service-text">
+                                اس دو با پلتفرم قیمت گذاری هوشمند، یکی از دغدغه های اصلی کسب و کار ها را رفع کرده است.
+                            </p>
+                            <div class="service-arrow">
+                                <a href="#">ادامه مطلب <i class="fa fa-arrow-left"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="service-item">
+                        <div class="service-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="service-content">
+                            <h3 class="service-title">
+                                <a href="#">
+                                    مدیریت ارتباط با مشتری
+                                </a>
+                            </h3>
+                            <p class="service-text">
+                                یکی از محصولات پلتفرم SDO، نرم افزار CRM مدیریت ارتباط با مشتریان می‌باشد.
+                            </p>
+                            <div class="service-arrow">
+                                <a href="#"> ادامه مطلب <i class="fa fa-arrow-left"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <div class="counter-area pt-80 pb-80">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3 col-sm-6">
+                    <div class="counter-box">
+                        <div class="icon">
+                            <i class="ti-stats-up"></i>
+                        </div>
+                        <div>
+                            <span class="counter" data-count="+" data-to="30" data-speed="3000">50</span>
+                            <h6 class="title">+ شرکت و سازمان
+                            </h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-sm-6">
+                    <div class="counter-box">
+                        <div class="icon">
+                            <i class="ti-timer"></i>
+                        </div>
+                        <div>
+                            <span class="counter" data-count="+" data-to="5" data-speed="3500">5</span>
+                            <h6 class="title">+ 
+                                سال تجربه
+                            </h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-sm-6">
+                    <div class="counter-box">
+                        <div class="icon">
+                            <i class="ti-pulse"></i>
+                        </div>
+                        <div>
+                            <span class="counter" data-count="+" data-to="30" data-speed="4000">30</span>
+                            <h6 class="title">+ 
+                                تیم تخصصی توسعه
+                            </h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-sm-6">
+                    <div class="counter-box">
+                        <div class="icon">
+                            <i class="ti-package"></i>
+                        </div>
+                        <div>
+                            <span class="counter" data-count="+" data-to="150" data-speed="5000">150</span>
+                            <h6 class="title">+ 
+                                کاربر استفاده کننده
+                            </h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="choose-area py-120">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="choose-content">
+                        <div class="site-heading mb-3">
+                            <span class="site-title-tagline">
+                                مزایای اس دو
+                            </span>
+                            <h2 class="site-title">
+                                برخی از <span>مزایای SDO</span> در دنیای امروز
+                            </h2>
+                        </div>
+                        <p>
+                            برای استفاده از پلتفرم اس دو، نیاز دارید تا اطلاعات زیر را بدانید
+                        </p>
+                        <div class="choose-wrapper mt-4">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="choose-item">
+                                        <i class="far fa-check-double"></i>
+                                        <h6>پایگاه داده ایمن</h6>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="choose-item">
+                                        <i class="far fa-check-double"></i>
+                                        <h6>
+                                            استفاده از تکنولوژی های به روز
+                                        </h6>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="choose-item">
+                                        <i class="far fa-check-double"></i>
+                                        <h6>
+                                            سرعت بالا در استفاده
+                                        </h6>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="choose-item">
+                                        <i class="far fa-check-double"></i>
+                                        <h6>
+                                            رابط کاربری جذاب و آسان
+                                        </h6>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="choose-item">
+                                        <i class="far fa-check-double"></i>
+                                        <h6>
+                                            امکان اتصال به سایر نرم افزار ها
+                                        </h6>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="choose-item">
+                                        <i class="far fa-check-double"></i>
+                                        <h6>
+                                            استفاده از سرور ابری
+                                        </h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="choose-img">
+                        <img src="{% static "intro/img/choose/01.png" %}" alt>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="blog-area bg py-120">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 mx-auto">
+                    <div class="site-heading text-center">
+                        <span class="site-title-tagline">وبلاگ ما</span>
+                        <h2 class="site-title">
+                            آخرین مقالات اس دو
+                        </h2>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                {% for item in articles %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="blog-item">
+                        <div class="blog-item-img" style="max-height:280px">
+                            <a href="{{ item.get_absolute_url }}">
+                                <img src="{{ item.thumbnail.url }}" loading='lazy' alt="{{ item.meta_title }}">
+                            </a>
+                        </div>
+                        <div class="blog-item-info">
+                            <h4 class="blog-title d-none">
+                                <a href="{{ item.get_absolute_url }}">{{ item.title|truncatewords:4 }}</a>
+                            </h4>
+                            <div  class="float-right mb-1">
+                                <ul>
+                                    <li>
+                                        <i class="far fa-calendar-alt"></i>
+                                        {{ item.get_shamsi_created_at }}
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <a href="{{ item.get_absolute_url }}" class="text-dark">
+                                {{ item.meta_description|truncatewords:15 }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+
+    <div class="cta-area pt-80 pb-80">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7 text-center text-lg-end">
+                    <div class="cta-text cta-divider">
+                        <h2 class="text-white mb-4">همین حالا شروع کنید!</h2>
+                        <p>
+                            پلتفرم اس دو، با تکیه بر هوش مصنوعی و کمک به هوشمند سازی تمام فعالیت های کسب و کار، اکنون آماده است تا تمام فعالیت های مدیریت کسب و کار شما را به صورت هوشمند و حرفه ای انجام دهد.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-lg-5 text-center text-lg-start">
+                    <div class="mb-20">
+                        <a href="tel:+982140443660" class="cta-border-btn"><i class="fas fa-headset"></i>60 36 44 40 021</a>
+                    </div>
+                    <div>
+                        <a href="/contact" class="theme-btn">تماس با اس دو<i class="fa fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+</main>
+
+
+
+{% comment %} 
+{% if company_brands %}
+{% include 'intro/company_brands.html' %}
+{% endif %}
+
+{% if licenses %}
+{% include 'intro/licenses.html' %}
+{% endif %} {% endcomment %}
+
+
+{% endblock content %}
+
+{% block javascripts %}
+
+{% endblock javascripts %}

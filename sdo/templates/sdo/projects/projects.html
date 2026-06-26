@@ -1,0 +1,62 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}پروژه‌ها{% endblock %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+    <li class="breadcrumb-item"><a href="{% url 'sdo:projects' %}">پروژه‌ها</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<!-- [ list name ] end -->
+<div class="main-body">
+    <div class="page-wrapper">
+        <!-- [ Main Content ] start -->
+        <form action="." method='GET' id="myForm">
+        <div class="row">
+            <div class="col-lg-9 col-12">
+                {% include 'sdo/projects/projects_search_add.html' %}
+                
+                <div id="Projects-box">
+                    {% include 'sdo/projects/project_card.html' %}
+                </div>
+                
+            </div>
+
+            {% comment %} Project filters {% endcomment %}
+            <div class="col-lg-3 col-12 mb-2 mb-lg-0" id="filters_box"> 
+                {% include 'sdo/projects/filters.html' %}
+            </div>
+
+            <div class="col-12 mb-3">
+                {% include 'includes/pagination.html' %}
+            </div>
+
+        </div>
+    </form>
+        <!-- [Content Page] end -->
+    </div>
+    <!-- [ Main Content ] end -->
+</div>
+
+{% comment %} Add New Project {% endcomment %}
+{% include 'sdo/projects/create_project_modal.html' %}
+
+{% endblock content %}
+
+{% block javascripts %}
+<script src="{% static 'js/load_dropdown_options.js' %}"></script>
+<script>
+    $(".submit-btn").click(function(){
+        $('#myForm')[0].submit();
+    }); 
+    {% if form.errors %}
+    $('#add_project').modal('show');
+    {% endif %}
+</script>
+{% endblock javascripts %}

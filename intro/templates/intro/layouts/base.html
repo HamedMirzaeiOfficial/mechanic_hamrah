@@ -1,0 +1,122 @@
+{% load static %}
+{% load thumbnail %}
+
+<!DOCTYPE html>
+<html lang="en" dir='rtl'>
+
+<head>
+    <title>
+        {% block title %} {{ site_settings.title|default:"سامانه مدیریتی اس دو" }} {% endblock title %}
+    </title>
+    <!-- Meta -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="google-site-verification" content="9DBAt8WomjAgC5c0lXNmqsXQ6nhViSUd6Kfv2_WTgDs" />
+
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'intro/img/favicon/apple-touch-icon.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'intro/img/favicon/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'intro/img/favicon/favicon-16x16.png' %}/favicon-16x16.png">
+    {% comment %} <link rel="manifest" href="/site.webmanifest"> {% endcomment %}
+
+    
+    <meta property="og:title" content="سامانه مدیریتی Sdo" />
+    <meta property="og:description" content="با مدیریت کردن کارهات، به قله‌ها پرواز کن" />
+    
+
+    {% block meta %}
+    {% endblock meta %}
+
+    
+
+    {% comment %} Base Seo {% endcomment %}
+    {% if site_settings.fav_icon_180 %}
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{ request.build_absolute_uri }}" />
+
+    <meta property="og:image" content="{% static 'pwa//static/intro/images/logo160x160.png' %}">
+    <meta property="twitter:image" content="{% static 'pwa//static/intro/images/logo160x160.png' %}">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="{{ request.build_absolute_uri }}">
+
+    <!-- Favicon icon -->
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ site_settings.fav_icon_180.url }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ site_settings.fav_icon_32.url }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ site_settings.fav_icon_32.url }}">
+    {% endif %}
+    <!--     Chrome and Firefox OS & opera title bar color  -->
+    <meta name="theme-color" content="#04a9f5">
+    <!--     Windows Phone title bar color  -->
+    <meta name="msapplication-navbutton-color" content="yes">
+    <!--     Sfarai / iOS title bar color  -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+
+    <!-- PLUGINS CSS STYLE -->
+    <link rel="stylesheet" href="{% static 'intro/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/all-fontawesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/themify-icons.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/flaticon.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/animate.min.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/magnific-popup.min.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/owl.carousel.min.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'intro/css/custom.css' %}">
+
+    
+
+    <!-- select2  for searchabale selectable input -->
+    {% comment %}
+    <link href="{% static 'plugins/select2/select2.min.css' %}" rel="stylesheet" /> {% endcomment %}
+
+
+    {% block stylesheets %}{% endblock stylesheets %}
+</head>
+
+<body>
+
+    <div class="preloader">
+        <div class="loader-ripple">
+            <div></div>
+            <div></div>
+        </div>
+    </div>
+    
+    {% include 'intro/includes/header.html' %}
+    
+    {% block content %}{% endblock content %}
+    
+
+    
+
+    {% include 'intro/includes/footer.html' %}
+
+    <!-- To Top -->
+    <a href="#" id="scroll-top"><i class="fa fa-arrow-up"></i></a>
+
+
+    <!-- JAVASCRIPTS -->
+    <script src="{% static "intro/js/jquery-3.6.0.min.js" %}"></script>
+    <script src="{% static "intro/js/modernizr.min.js" %}"></script>
+    <script src="{% static "intro/js/bootstrap.bundle.min.js" %}"></script>
+    <script src="{% static "intro/js/imagesloaded.pkgd.min.js" %}"></script>
+    <script src="{% static "intro/js/jquery.magnific-popup.min.js" %}"></script>
+    <script src="{% static "intro/js/isotope.pkgd.min.js" %}"></script>
+    <script src="{% static "intro/js/jquery.appear.min.js" %}"></script>
+    <script src="{% static "intro/js/jquery.easing.min.js" %}"></script>
+    <script src="{% static "intro/js/owl.carousel.min.js" %}"></script>
+    <script src="{% static "intro/js/counter-up.js" %}"></script>
+    <script src="{% static "intro/js/wow.min.js" %}"></script>
+    <script src="{% static "intro/js/main.js" %}"></script>
+
+    
+    {% block javascripts %}{% endblock javascripts %}
+</body>
+
+</html>

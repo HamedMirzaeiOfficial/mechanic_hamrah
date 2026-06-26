@@ -1,0 +1,252 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}
+لیست {{ object_name_fa_plural }}
+{% endblock %}
+
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+<style>
+    .clear-filters {
+        transition: all 0.3s ease;
+    }
+    
+    .clear-filters:hover {
+        background-color: #dc3545;
+        color: white;
+        border-color: #dc3545;
+    }
+
+    table#sortable-table tbody tr.bg-primary-light:hover,
+    table#sortable-table tbody tr.bg-success-light:hover,
+    table#sortable-table tbody tr.bg-secondary-light:hover {
+        background-color: rgba(112, 8, 8, 0.075) !important;
+        background-color: #999ab6;
+    }
+</style>
+{% endblock stylesheets %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/"><i class="fas fa-tachometer-alt ml-1"></i>{{ object_name_fa_plural }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ request.path }}">لیست {{ object_name_fa_plural }}</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <!-- [ Filter Section ] start -->
+        <div class="row align-items-center justify-content-between bg-light rounded shadow-sm py-2" style="margin: 0 1px">
+            <!-- Clear all filters button -->
+            <div class="col-12 mb-2">
+                {% if request.GET %}
+                <button class="btn btn-outline-secondary float-left clear-filters">
+                    <i class="fa fa-times ml-1"></i>
+                    حذف فیلترها
+                </button>
+                {% endif %}
+            </div>
+            
+            <!-- Filter by status -->
+            <div class="col-lg-3 my-lg-0">
+                <select class="form-control lead_filter" name="status">
+                    <option value="">همه وضعیت‌ها</option>
+                    {% for status in STATUS_CHOICES %}
+                        <option value="{{ status.0 }}" 
+                            {% if status.0 == request.GET.status %}selected{% endif %}>
+                            {{ status.1 }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Filter by assigned_to -->
+            <div class="col-lg-3 my-3">
+                <select class="form-control lead_filter" name="assigned_to">
+                    <option value="">همه کارشناسان</option>
+                    {% for user in users %}
+                        <option value="{{ user.id }}"
+                            {% if user.id|stringformat:"i" == request.GET.assigned_to %}selected{% endif %}>
+                            {{ user.get_full_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Filter by date range -->
+            <div class="col-lg-3 my-lg-0">
+                <input type="text" name="date_from" class="form-control lead_filter" 
+                    data-jdp autocomplete="off" dir="rtl"
+                    placeholder="از تاریخ..." 
+                    value="{{ request.GET.date_from }}">
+            </div>
+            
+            <div class="col-lg-3 my-lg-0">
+                <input type="text" name="date_to" class="form-control lead_filter" 
+                    data-jdp autocomplete="off" dir="rtl"
+                    placeholder="تا تاریخ..." 
+                    value="{{ request.GET.date_to }}">
+            </div>
+        </div>
+        <!-- [ Filter Section ] end -->
+
+        <div class="card card-default mt-2">
+            <div class="card-body">
+                <div class="col-md-12 col-sm-12 col-xs-12">
+                    <div class="row">
+                        <div class="col-12 col-md-2">
+                            <a href="" class="btn btn-success mb-3 w-100" data-toggle="modal" data-target="#item_add">
+                                <i class="fa fa-plus font-17 mx-2" ></i>
+                                افزودن {{ object_name_fa }} جدید
+                            </a>
+                            {{ form.errors }}
+                        </div>
+
+                        <div class="col-md-10">
+                            {% include "./search.html" %}
+                        </div>
+                        <div class="col-sm-12 table-responsive">
+                            <table class="table" role="grid" aria-describedby="datatable-checkbox_info">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center" style='min-width:150px'>مشتری</th>
+                                        <th class="text-center" style='min-width:150px'>شماره تلفن/پست الکترونیک</th>
+                                        <th class="text-center" style='min-width:80px'>لاین</th>
+                                        <th class="text-center" style='min-width:80px'>محصولات درخواستی</th>
+                                        <th class="text-center" style='min-width:80px'>نحوه آشنایی</th>
+                                        <th class="text-center" style='min-width:100px'>تاریخ درخواست</th>
+                                        <th class="text-center" style='min-width:100px'>واگذاری</th>
+                                        <th class="text-center">فعالیت‌ها</th>
+                                        <th class="text-center" style='min-width:100px'>تاریخ و فرد ایجاد کننده</th>
+                                        <th class="text-center" style='min-width:90px'>اقدامات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for object in leads %}
+                                    <tr data-id="{{ object.id }}" style="background-color: {{ object.get_status_color_table_row }};">
+                                        <td class="text-center">
+                                            <a href="{% url 'crm:lead-activities' object.id %}" class="text-info font-weight-bold">
+                                                {{ object.customer_name|default:"_" }}
+                                                {% if object.company_name %}| {{ object.company_name|default:"" }}{% endif %}
+                                            </a>
+                                        </td>
+                                        
+                                        <td class="text-center">
+                                            <ul class="list-unstyled" class="{% if object.is_converted_to_project %}text-success{% endif %}">
+                                                <li>{{ object.phone|default:"_" }}</li>
+                                                <li>{{ object.email|default:"_" }}</li>
+                                            </ul>
+                                        </td>
+                                        
+                                        <td class="text-center">{{ object.get_line_titles |default:"_" }}</td>
+                                        <td class="text-center">{{ object.get_product_titles |default:"_" }}</td>
+                                        <td class="text-center">{{ object.introduction |default:"_" }}</td>
+                                        <td class="text-center">{{ object.get_request_date }}</td>
+                                        <td class="text-center">{{ object.assigned_to |default:"_" }}</td>
+                                        <td class="text-center">{{ object.activities.all.count }}</td>
+                                        <td class="text-center">{{ object.get_created_at |default:"_" }} توسط {{ object.created_by }}</td>
+                                        <td class="text-center">
+                                            <a href="{{ object.get_absolute_url }}" class="text-info">
+                                                <i class="fas fa-th-large text-warning font-17 mx-2"
+                                                    data-toggle="tooltip" title=""
+                                                    data-original-title="جزییات"></i>
+                                            </a>
+
+                                            <a href="" data-toggle="modal" class="text-info"
+                                                data-target="#item_edit_{{ object.id }}">
+                                                <i class="fa fa-edit text-info font-17 mx-2"
+                                                    data-toggle="tooltip" title=""
+                                                    data-original-title="ویرایش"></i>
+                                            </a>
+
+                                            <a href="" data-toggle="modal" class="text-danger"
+                                                data-target="#item_delete_{{ object.id }}">
+                                                <i class="fa fa-trash text-danger font-17 mx-2"
+                                                    data-toggle="tooltip" title=""
+                                                    data-original-title="حذف"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    
+                    
+                                    {% comment %} delete modals {% endcomment %}
+                                    <div class="modal fade" id="item_delete_{{ object.id }}" tabindex="-1"
+                                        aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="exampleModalLabel">آیا از
+                                                        حذف {{ object_name_fa }} 
+                                                        <span class="text-info">
+                                                            {{ object.title }}
+                                                        </span> مطمئن هستید؟</h5>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <h6 class="text-danger font-16">درصورت حذف {{ object_name_fa }} سوابق آن نیز از سامانه حذف خواهد شد.</h6>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary ml-1"
+                                                        data-dismiss="modal">خیر</button>
+                                                        <form method="POST" action="{% url 'crm:delete-lead' object.pk %}">
+                                                            {% csrf_token %}
+                                                            <input class="btn btn-danger" type="submit" value="حذف شود">
+                                                         </form>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                   {% include "./edit_lead_modal.html" %}
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                            {% include "includes/pagination.html" %}
+                            <span>{{ objects_count }} مورد یافت شد.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include "./add_lead_modal.html" %}
+
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+    // Handle filters
+    $('.lead_filter').on('change', function(e) {
+        const urlParams = new URLSearchParams(window.location.search);
+        var field_name = this.name;
+        var field_value = $(this).val();
+        
+        if (!field_value) {
+            urlParams.delete(field_name);
+        } else {
+            urlParams.set(field_name, field_value);
+        }
+        
+        window.location.search = urlParams;
+    });
+
+    // Clear all filters
+    $('.clear-filters').on('click', function() {
+        window.location.href = window.location.pathname;
+    });
+
+    // Initialize datepicker
+    jalaliDatepicker.startWatch({
+        minDate: "attr",
+        maxDate: "attr"
+    });
+</script>
+{% endblock javascripts %}

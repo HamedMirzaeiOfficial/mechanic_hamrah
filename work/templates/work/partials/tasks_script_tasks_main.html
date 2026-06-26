@@ -1,0 +1,710 @@
+<script>
+    $(document).ready(function() {
+    {% if form.errors %}
+    $('#add_task').modal('show'); 
+    {% endif %}
+
+    function initTaskModalSelect2($modal) {
+        var $dropdownRoot = $modal.find('.modal-content').first();
+        if (!$dropdownRoot.length) {
+            $dropdownRoot = $modal;
+        }
+        $modal.find('select.select2_in_modal').each(function () {
+            const $select = $(this);
+            if ($select.data('select2')) {
+                $select.off('.taskModalRtl');
+                $select.select2('destroy');
+            }
+            $select.select2({
+                allowClear: true,
+                width: '100%',
+                dir: 'rtl',
+                dropdownParent: $dropdownRoot,
+                dropdownCssClass: 'task-modal-select2-dropdown',
+                placeholder: "انتخاب کنید",
+                language: {
+                    noResults: function () {
+                        return "موردی یافت نشد!";
+                    }
+                },
+                escapeMarkup: function (markup) {
+                    return markup;
+                }
+            });
+            $select.on('select2:open.taskModalRtl', function () {
+                var $container = $(this).next('.select2-container');
+                var w = $container.outerWidth();
+                window.setTimeout(function () {
+                    $modal.find('.select2-dropdown.task-modal-select2-dropdown').css({
+                        width: w,
+                        minWidth: w,
+                        maxWidth: '100%',
+                        boxSizing: 'border-box'
+                    });
+                }, 0);
+            });
+        });
+    }
+
+    $(document).on('shown.bs.modal', '#add_task, [id^="update_task_"]', function () {
+        var $modal = $(this);
+        initTaskModalSelect2($modal);
+        fetchProjectMeta($modal.find("select[name='project']").first(), { updateUsers: true });
+    });
+
+    $(document).on('shown.bs.collapse', '#taskRepeatCollapse', function () {
+        initTaskModalSelect2($('#add_task'));
+    });
+
+    // Defensive cleanup: after any modal hides, if no other modal is shown,
+    // make sure no orphan `.modal-backdrop` (a transparent/dim overlay) is
+    // left covering the page — otherwise task cards become unclickable.
+    $(document).on('hidden.bs.modal', '.modal', function () {
+        setTimeout(function () {
+            if (!$('.modal.show').length) {
+                $('body').removeClass('modal-open').css('padding-right', '');
+                $('.modal-backdrop').remove();
+            }
+        }, 50);
+    });
+
+    function buildUrlFromParams(urlParams) {
+        const query = urlParams.toString();
+        return window.location.pathname + (query ? ('?' + query) : '');
+    }
+
+    function updateBrowserUrl(urlParams) {
+        history.replaceState({}, '', buildUrlFromParams(urlParams));
+    }
+
+    function syncToolbarFromUrl(urlParams) {
+        const $toolbar = $('.tasks-top-filters');
+        $('#search_input').val(urlParams.get('search') || '');
+        $toolbar.find("select[name='project']").val(urlParams.get('project') || '0');
+        fetchProjectMeta($toolbar.find("select[name='project']"), { updateUsers: false });
+
+        const $assigned = $toolbar.find("select[name='assigned_to']");
+        if ($assigned.length) {
+            $assigned.val(urlParams.get('assigned_to') || 'all');
+        }
+
+        $toolbar.find("select[name='order_by']").val(urlParams.get('order_by') || '');
+        $toolbar.find("select[name='order_direction']").val(urlParams.get('order_direction') || 'asc');
+    }
+
+    function setTaskModalSubmitLoading($btn, loading) {
+        if (!$btn || !$btn.length) {
+            return;
+        }
+        if (loading) {
+            if (!$btn.data('task-html-original')) {
+                $btn.data('task-html-original', $btn.html());
+            }
+            var msg = $btn.data('loading-text') || 'لطفاً صبر کنید...';
+            $btn.prop('disabled', true).addClass('is-loading');
+            $btn.html(
+                '<span class="spinner-border spinner-border-sm ml-1 align-middle" role="status" aria-hidden="true"></span> ' +
+                '<span>' + msg + '</span>'
+            );
+        } else {
+            var orig = $btn.data('task-html-original');
+            $btn.prop('disabled', false).removeClass('is-loading');
+            if (orig) {
+                $btn.html(orig);
+            }
+            $btn.removeData('task-html-original');
+        }
+    }
+
+    function fetchTasksRealtime(urlParams, options) {
+        options = options || {};
+        const silent = !!options.silent;
+        const scrollToTaskId = options.scrollToTaskId != null ? options.scrollToTaskId : null;
+        const targetUrl = buildUrlFromParams(urlParams);
+        const root = $('#tasks-realtime-root');
+        const loader = $('#tasks-global-loader');
+        const loaderDelayMs = 120;
+        let showLoaderTimer = null;
+        let loaderVisible = false;
+
+        if (window.currentTasksAjaxRequest && window.currentTasksAjaxRequest.readyState !== 4) {
+            window.currentTasksAjaxRequest.abort();
+        }
+
+        if (!silent) {
+            showLoaderTimer = setTimeout(function () {
+                loader.css('display', 'flex');
+                loaderVisible = true;
+            }, loaderDelayMs);
+            root.css('opacity', '0.55');
+        } else {
+            root.addClass('tasks-realtime-refreshing');
+        }
+
+        window.currentTasksAjaxRequest = $.ajax({
+            url: targetUrl,
+            type: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            success: function (html) {
+                const $html = $('<div>').append($.parseHTML(html));
+                const $newRoot = $html.find('#tasks-realtime-root');
+                const $newNotices = $html.find('#tasks-notices');
+                if ($newRoot.length) {
+                    // Hide any open modals living inside the root before we
+                    // tear it down, otherwise Bootstrap leaves orphan
+                    // backdrops and `modal-open` on body (page stays dim).
+                    root.find('.modal.show').each(function () {
+                        try { $(this).modal('hide'); } catch (e) {}
+                    });
+                    root.html($newRoot.html());
+                    // Defensive cleanup in case any modal was killed mid-hide.
+                    if (!$('.modal.show').length) {
+                        $('body').removeClass('modal-open').css('padding-right', '');
+                        $('.modal-backdrop').remove();
+                    }
+                    if ($newNotices.length) {
+                        $('#tasks-notices').html($newNotices.html());
+                    }
+                    updateBrowserUrl(urlParams);
+                    syncToolbarFromUrl(urlParams);
+                    if (scrollToTaskId) {
+                        setTimeout(function () {
+                            var $card = $('#task-' + scrollToTaskId);
+                            if ($card.length) {
+                                $('html, body').animate({ scrollTop: Math.max(0, $card.offset().top - 80) }, 350);
+                                $card.addClass('task-card-new-highlight');
+                                setTimeout(function () {
+                                    $card.removeClass('task-card-new-highlight');
+                                }, 2200);
+                            }
+                        }, 60);
+                    }
+                } else if (!silent) {
+                    window.location.assign(targetUrl);
+                } else {
+                    notify('خطا در به‌روزرسانی لیست', 'danger');
+                }
+            },
+            error: function (xhr, textStatus) {
+                if (textStatus === 'abort') {
+                    return;
+                }
+                if (silent) {
+                    notify('خطا در به‌روزرسانی لیست', 'danger');
+                    return;
+                }
+                window.location.assign(targetUrl);
+            },
+            complete: function () {
+                if (showLoaderTimer) {
+                    clearTimeout(showLoaderTimer);
+                }
+                root.css('opacity', '1');
+                root.removeClass('tasks-realtime-refreshing');
+                if (loaderVisible) {
+                    loader.hide();
+                }
+                window.currentTasksAjaxRequest = null;
+            }
+        });
+    }
+
+    function getCurrentUrlParams() {
+        return new URLSearchParams(window.location.search);
+    }
+
+    function decrementTasksFoundCount() {
+        var $el = $('#tasks-found-count');
+        if (!$el.length) {
+            return;
+        }
+        var raw = ($el.text() || '0').replace(/[,،\s]/g, '');
+        var n = parseInt(raw, 10);
+        if (isNaN(n)) {
+            n = 0;
+        }
+        n = Math.max(0, n - 1);
+        $el.text(n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+    }
+
+    syncToolbarFromUrl(getCurrentUrlParams());
+    fetchProjectMeta($('#add_task select[name="project"]'), { updateUsers: true });
+    $('[id^="update_task_"] select[name="project"]').each(function () {
+        fetchProjectMeta($(this), { updateUsers: false });
+    });
+
+    function taskModalClearAjaxErrors($form) {
+        $form.find('.task-modal-ajax-errors').empty().hide();
+    }
+
+    function taskModalShowAjaxErrors($form, errors) {
+        var $box = $form.find('.task-modal-ajax-errors');
+        $box.empty();
+        (errors || []).forEach(function (msg) {
+            $box.append($('<div class="alert alert-danger mb-2"/>').text(msg));
+        });
+        $box.show();
+    }
+
+    $(document).on('submit', '#add_task form', function (e) {
+        e.preventDefault();
+        var $form = $(this);
+        if ($form.data('taskAjaxSubmitting')) {
+            return;
+        }
+        var $wrap = $('#add_task');
+        taskModalClearAjaxErrors($form);
+        var $btn = $form.find('button[type="submit"].task-modal-submit-btn');
+        if (!$btn.length) {
+            $btn = $form.find('button[type="submit"]');
+        }
+        $form.data('taskAjaxSubmitting', true);
+        setTaskModalSubmitLoading($btn, true);
+
+        // Important: do NOT include attachment files in the main create-task POST.
+        // We upload attachments separately after the task is created via AJAX.
+        if (window.workTaskCreateAttachments && typeof window.workTaskCreateAttachments.queueStagedIfNeeded === 'function') {
+            window.workTaskCreateAttachments.queueStagedIfNeeded();
+        }
+        if (window.workTaskCreateAttachments && typeof window.workTaskCreateAttachments.clearNativeCreateFileInput === 'function') {
+            window.workTaskCreateAttachments.clearNativeCreateFileInput();
+        }
+
+        $.ajax({
+            url: $form.attr('action'),
+            type: 'POST',
+            data: new FormData($form[0]),
+            dataType: 'json',
+            headers: {'X-Requested-With': 'XMLHttpRequest'},
+            contentType: false,
+            processData: false,
+            success: function (res) {
+                if (res && res.ok) {
+                    notify(res.message || 'ثبت شد', 'success');
+                    if ($form[0]) {
+                        $form[0].reset();
+                    }
+                    $form.find('select').each(function () {
+                        var $s = $(this);
+                        if ($s.prop('multiple')) {
+                            $s.val(null);
+                        } else {
+                            $s.val('');
+                        }
+                        $s.trigger('change');
+                    });
+                    // Run the list refresh AFTER the modal is fully hidden
+                    // so its hide animation cannot race with the DOM update
+                    // (which used to leave a stuck dim backdrop on the page).
+                    // Upload staged attachments (create mode) AFTER task is created.
+                    if (res.task_id && window.workTaskCreateAttachments && typeof window.workTaskCreateAttachments.uploadAndClear === 'function') {
+                        window.workTaskCreateAttachments.uploadAndClear(res.task_id);
+                    }
+
+                    var refreshPayload = {
+                        silent: true,
+                        scrollToTaskId: res.task_id || null
+                    };
+                    $wrap.one('hidden.bs.modal', function () {
+                        fetchTasksRealtime(getCurrentUrlParams(), refreshPayload);
+                    });
+                    $wrap.modal('hide');
+                }
+            },
+            error: function (xhr) {
+                var j = xhr.responseJSON;
+                if (j && j.errors && j.errors.length) {
+                    taskModalShowAjaxErrors($form, j.errors);
+                } else if (j && j.message) {
+                    notify(j.message, 'danger');
+                } else {
+                    notify('خطا در ثبت کار', 'danger');
+                }
+            },
+            complete: function () {
+                $form.removeData('taskAjaxSubmitting');
+                setTaskModalSubmitLoading($btn, false);
+            }
+        });
+    });
+
+    $(document).on('submit', '[id^="update_task_"] form', function (e) {
+        e.preventDefault();
+        var $form = $(this);
+        if ($form.data('taskAjaxSubmitting')) {
+            return;
+        }
+        var $modal = $form.closest('.modal');
+        taskModalClearAjaxErrors($form);
+        var $btn = $form.find('button[type="submit"].task-modal-submit-btn');
+        if (!$btn.length) {
+            $btn = $form.find('button[type="submit"]');
+        }
+        $form.data('taskAjaxSubmitting', true);
+        setTaskModalSubmitLoading($btn, true);
+        $.ajax({
+            url: $form.attr('action'),
+            type: 'POST',
+            data: $form.serialize(),
+            dataType: 'json',
+            headers: {'X-Requested-With': 'XMLHttpRequest'},
+            success: function (res) {
+                if (res && res.ok) {
+                    notify(res.message || 'ذخیره شد', 'success');
+                    var refreshPayload = {
+                        silent: true,
+                        scrollToTaskId: res.task_id || null
+                    };
+                    // Wait for the modal hide animation to finish before
+                    // replacing the realtime DOM, so Bootstrap can clean up
+                    // its backdrop properly.
+                    $modal.one('hidden.bs.modal', function () {
+                        fetchTasksRealtime(getCurrentUrlParams(), refreshPayload);
+                    });
+                    $modal.modal('hide');
+                }
+            },
+            error: function (xhr) {
+                var j = xhr.responseJSON;
+                if (j && j.errors && j.errors.length) {
+                    taskModalShowAjaxErrors($form, j.errors);
+                } else if (j && j.message) {
+                    notify(j.message, 'danger');
+                } else {
+                    notify('خطا در ذخیرهٔ کار', 'danger');
+                }
+            },
+            complete: function () {
+                $form.removeData('taskAjaxSubmitting');
+                setTaskModalSubmitLoading($btn, false);
+            }
+        });
+    });
+
+    $(document).on('submit', '[id^="remove_task_"] form', function (e) {
+        e.preventDefault();
+        var $form = $(this);
+        var $modal = $form.closest('.modal');
+        var mid = $modal.attr('id') || '';
+        var pk = mid.replace('remove_task_', '');
+        taskModalClearAjaxErrors($form);
+        var $btn = $form.find('button[type="submit"]');
+        setTaskModalSubmitLoading($btn, true);
+        $.ajax({
+            url: $form.attr('action'),
+            type: 'POST',
+            data: $form.serialize(),
+            dataType: 'json',
+            headers: {'X-Requested-With': 'XMLHttpRequest'},
+            success: function (res) {
+                if (res && res.ok) {
+                    notify(res.message || 'انجام شد', 'success');
+                    $modal.modal('hide');
+                    if (pk) {
+                        $('#update_task_' + pk).modal('hide');
+                    }
+                    $('body').removeClass('modal-open');
+                    $('.modal-backdrop').remove();
+                    fetchTasksRealtime(getCurrentUrlParams(), { silent: true });
+                }
+            },
+            error: function (xhr) {
+                var j = xhr.responseJSON;
+                if (j && j.errors && j.errors.length) {
+                    taskModalShowAjaxErrors($form, j.errors);
+                } else if (j && j.message) {
+                    notify(j.message, 'danger');
+                } else {
+                    notify('خطا در حذف کار', 'danger');
+                }
+            },
+            complete: function () {
+                setTaskModalSubmitLoading($btn, false);
+            }
+        });
+    });
+
+    let dateFilterTimer = null;
+
+    $(document).on('change', '.project_or_user_filter', function() {
+        const urlParams = getCurrentUrlParams();
+        var field_name = this.name;
+        var field_value = $(this).val();
+        if (field_name === 'project') {
+            fetchProjectMeta($(this), { updateUsers: false });
+        }
+        if (field_value == null || field_value == 0 || field_value == 'all' || field_value == '') {
+            urlParams.delete(field_name);
+            if (field_name == 'order_by') {
+                urlParams.delete('order_direction');
+            }
+        } else {
+            urlParams.set(field_name, field_value);
+        }
+        urlParams.delete('page');
+        fetchTasksRealtime(urlParams);
+    });
+
+    $(document).on('click', '.task-filters', function(e) {
+        e.preventDefault();
+        const urlParams = $(this).hasClass('reset-all-filters')
+            ? new URLSearchParams()
+            : getCurrentUrlParams();
+        var field_name = $(this).attr('name');
+        urlParams.set(field_name, 'on');
+        urlParams.delete('page');
+        fetchTasksRealtime(urlParams);
+    });
+
+    $(document).on('input', '.task-date-filters', function() {
+        const field_name = this.name;
+        const field_value = $(this).val();
+        clearTimeout(dateFilterTimer);
+        dateFilterTimer = setTimeout(function() {
+            const urlParams = getCurrentUrlParams();
+            if (field_value == null || field_value == 0 || field_value == '') {
+                urlParams.delete(field_name);
+            } else {
+                urlParams.set(field_name, field_value);
+            }
+            urlParams.delete('page');
+            fetchTasksRealtime(urlParams);
+        }, 300);
+    });
+
+    $(document).on('click', '.delete-task-filters', function(e) {
+        e.preventDefault();
+        const urlParams = getCurrentUrlParams();
+        var field_name = this.name;
+        urlParams.delete(field_name);
+        var alsoDelete = $(this).attr('data-also-delete');
+        if (alsoDelete) {
+            urlParams.delete(alsoDelete);
+        }
+        urlParams.delete('page');
+        fetchTasksRealtime(urlParams);
+    });
+
+    $(document).on('click', '#tasks-realtime-root .pagination a', function(e) {
+        e.preventDefault();
+        const href = $(this).attr('href');
+        if (!href) {
+            return;
+        }
+        const parsed = new URL(href, window.location.origin);
+        const urlParams = new URLSearchParams(parsed.search);
+        fetchTasksRealtime(urlParams);
+    });
+
+    $(document).on('click', '.approve-task', function() {
+        var task_id = $(this).attr('task_id');
+        var task_card = '#task-' + task_id;
+        var admin_description = $('input[task_id="' + task_id + '"]').val();
+        $.ajax({
+            url: '/work/tasks/' + task_id + '/update/ajax/',
+            type: 'POST',
+            data: {
+                'field_name': 'pm_status',
+                'field_value': 'approved',
+                'admin_description': admin_description,
+                'csrfmiddlewaretoken': "{{ csrf_token }}"
+            },
+
+            success: function (response){
+                $(task_card).delay("200").hide("1000")
+                notify(response.message, 'success');
+            },
+            error: function(response){
+                notify(response.responseJSON.message, 'danger');
+            }
+        })
+    });
+
+    $(document).on('click', '.reject-task', function() {
+        var task_id = $(this).attr('task_id');
+        var task_card = '#task-' + task_id;
+        var admin_description = $('input[task_id="' + task_id + '"]').val();
+
+        $.ajax({
+            url: '/work/tasks/' + task_id + '/update/ajax/',
+            type: 'POST',
+            data: {
+                'field_name': 'pm_status',
+                'field_value': 'rejected',
+                'admin_description': admin_description,
+                'csrfmiddlewaretoken': "{{ csrf_token }}"
+            },
+
+            success: function (response){
+                $(task_card).delay("1000").hide("1000")
+                notify(response.message, 'success');
+            },
+            error: function(response){
+                notify(response.responseJSON.message, 'danger');
+            }
+        })
+    });
+
+
+    $(document).on('click', '.approve-task-admin', function() {
+        var task_id = $(this).attr('task_id');
+        var task_card = '#task-' + task_id;
+        var admin_description = $('input[task_id="' + task_id + '"]').val();
+        $.ajax({
+            url: '/work/tasks/' + task_id + '/update/ajax/',
+            type: 'POST',
+            data: {
+                'field_name': 'admin_status',
+                'field_value': 'approved',
+                'admin_description': admin_description,
+                'csrfmiddlewaretoken': "{{ csrf_token }}"
+            },
+
+            success: function (response){
+                $(task_card).delay("200").hide("1000")
+                notify(response.message, 'success');
+            },  
+            error: function(response){
+                notify(response.responseJSON.message, 'danger');
+            }
+        })
+    });
+
+    $(document).on('click', '.reject-task-admin', function() {
+        var task_id = $(this).attr('task_id');
+        var task_card = '#task-' + task_id;
+        var admin_description = $('input[task_id="' + task_id + '"]').val();
+
+        $.ajax({
+            url: '/work/tasks/' + task_id + '/update/ajax/',
+            type: 'POST',
+            data: {
+                'field_name': 'admin_status',
+                'field_value': 'rejected',
+                'admin_description': admin_description,
+                'csrfmiddlewaretoken': "{{ csrf_token }}"
+            },
+
+            success: function (response){
+                $(task_card).delay("1000").hide("1000")
+                notify(response.message, 'success');
+            },
+            error: function(response){
+                notify(response.responseJSON.message, 'danger');
+            }
+        })
+    });
+    // 
+
+    let searchFilterTimer = null;
+
+    function applySearchFilter() {
+        const urlParams = getCurrentUrlParams();
+        const field_name = 'search';
+        const field_value = $('#search_input').val();
+        if (field_value == null || field_value == 0 || field_value === '') {
+            urlParams.delete(field_name);
+        } else {
+            urlParams.set(field_name, field_value);
+        }
+        urlParams.delete('page');
+        fetchTasksRealtime(urlParams);
+    }
+
+    $(document).on('input', '#search_input', function() {
+        clearTimeout(searchFilterTimer);
+        searchFilterTimer = setTimeout(function() {
+            applySearchFilter();
+        }, 350);
+    });
+
+    $(document).on("keydown", "#search_input", function(event) {
+        if (event.which == 13) {
+            event.preventDefault();
+            clearTimeout(searchFilterTimer);
+            applySearchFilter();
+        }
+    });
+
+    $(document).on('input', 'input.task_deadline_input', function(){
+        var task_id = $(this).attr("task_id");
+        var field_name = this.name
+        var field_value = $(this).val()
+        var task_card = '#task-' + task_id
+        var listQuery = (window.location.search || '').replace(/^\?/, '');
+
+        $.ajax({
+            url: '/work/tasks/' + task_id + '/update/ajax/',
+            type: 'POST',
+            data: {
+                'field_name': field_name,
+                'field_value': field_value,
+                'list_query': listQuery,
+                'csrfmiddlewaretoken': "{{ csrf_token }}"
+            },
+
+            success: function (response){
+                notify(response.message, 'success');
+                if (response.remove_from_list) {
+                    $(task_card).fadeOut(280, function () { $(this).remove(); });
+                    decrementTasksFoundCount();
+                }
+            },
+            error: function(response){
+                notify(response.responseJSON.message, 'danger');
+            }
+        })
+    });
+
+    $(document).on('change', '.done_checkbox', function() {
+        var checkbox = $(this);
+        var original_checked = checkbox.prop('checked');
+        var task_id = checkbox.attr("task_id");
+        var task_card = '#task-' + task_id;
+        
+        // Disable checkbox to prevent multiple clicks
+        checkbox.prop('disabled', true);
+        
+        var field_value = original_checked ? 'done' : 'added';
+        var field_name = checkbox.attr('name');
+
+        $.ajax({
+            url: '/work/tasks/' + task_id + '/update/ajax/',
+            type: 'POST',
+            data: {
+                'field_name': field_name,
+                'field_value': field_value,
+                'csrfmiddlewaretoken': "{{ csrf_token }}"
+            },
+
+            success: function (response){
+                notify(response.message, 'success');
+                // Update UI based on response from server
+                if (response.status === 'done' || response.is_done){
+                    $(task_card).addClass('border border-success bg-light-2');
+                    checkbox.prop('checked', true);
+                }
+                else{
+                    $(task_card).removeClass('border border-success bg-light-2');
+                    checkbox.prop('checked', false);
+                }
+                // Re-enable checkbox after successful update
+                checkbox.prop('disabled', false);
+            },
+            error: function(response){
+                // Revert checkbox to original state
+                checkbox.prop('checked', !original_checked);
+                checkbox.prop('disabled', false);
+                
+                var error_message = 'خطا در ثبت تغییرات';
+                if (response.responseJSON && response.responseJSON.message) {
+                    error_message = response.responseJSON.message;
+                }
+                notify(error_message, 'danger');
+            }
+        })
+    });
+});
+</script>

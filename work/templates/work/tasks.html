@@ -1,0 +1,360 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+{% load jalali_tags %}
+
+{% block title %}لیست کارها{% endblock %}
+
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+{% include "finance/includes/shared_styles.html" %}
+{% include "work/partials/tasks_styles_head.html" %}
+{% endblock stylesheets %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-home ml-1"></i></a></li>
+    <li class="breadcrumb-item"><a href="{{ request.path }}">لیست کارها</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+{% include "work/partials/tasks_styles_content.html" %}
+
+<div id="tasks-global-loader" class="tasks-global-loader" aria-hidden="true">
+    <div class="loader-box">
+        <span class="spinner-border spinner-border-sm text-primary" role="status" aria-hidden="true"></span>
+        <span>در حال بارگذاری...</span>
+    </div>
+</div>
+
+<div id="tasks-notices">
+    <div class="row mx-0">
+        {% if total_awaiting_approval_me_count %}
+        <div class="col-md-6 col-12 px-1">
+            <div class="task-notice task-notice--warning task-filters reset-all-filters"
+                name='awaiting_approval_me' value='1'>{{ request.user.first_name }} عزیز، <span class="font-16 text-dark"> {{ total_awaiting_approval_me_count }} </span> کار در انتظار تایید شما می‌باشد.
+
+            {% if request.GET.deadline_from or request.GET.deadline_to %}
+            (جهت مشاهده همه، فیلتر تاریخ را خالی کنید.)
+            {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if admin_waiting_approval_count %}
+        <div class="col-md-6 col-12 px-1">
+            <div class="task-notice task-notice--warning task-filters reset-all-filters"
+                name='approval_pending_admin' value='1'>{{ request.user.first_name }} عزیز، <span class="font-16 text-dark"> {{ admin_waiting_approval_count }} </span> کار در انتظار تایید شما(تایید مدیر کل) می‌باشد.
+
+            {% if request.GET.deadline_from or request.GET.deadline_to %}
+            (جهت مشاهده همه، فیلتر تاریخ را خالی کنید.)
+            {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if past_date_tasks_count %}
+        <div class="col-md-6 col-12 px-1">
+            <div class="task-notice task-notice--danger task-filters reset-all-filters"
+                name='past_date_tasks' value='1'>{{ request.user.first_name }} عزیز، <span class="font-16 text-dark"> {{ past_date_tasks_count }} </span> کار شما معوق شده است.
+
+            {% if request.GET.deadline_from or request.GET.deadline_to %}
+            (جهت مشاهده همه، فیلتر تاریخ را خالی کنید.)
+            {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-12">
+                <div class="row align-items-center bg-light rounded shadow-sm py-2 mx-0 tasks-top-filters">
+                    <div class="col-xl-1 col-lg-1 col-md-2 col-12 my-1">
+                        <button type="button" class="btn app-btn-submit w-100" data-toggle="modal" data-target="#add_task"
+                        style='height:42px;'>+</button>
+                    </div>
+
+                    <div class="col-xl-3 col-lg-3 col-md-10 col-12 my-1">
+                        <input id="search_input" type="text" class="form-control" autocomplete="off"
+                            name="search" placeholder="شناسه یا عنوان تسک را اینجا جستجو کنید ..." value="{{ request.GET.search }}"
+                            title="">
+                    </div>
+
+                    <div class="col-xl-2 col-lg-2 col-md-4 col-12 my-1">
+                        <select class="form-control project_or_user_filter"
+                            name="project" id="">
+                            <option value="0">همه پروژه‌ها</option>
+                            {% for project in all_projects %}
+                            <option value="{{ project.id }}" project_title="{{ project.title }}"
+                                data-loss-warning="{% if project.id in project_loss_warning_ids %}1{% else %}0{% endif %}"
+                                {% if project.id|stringformat:"i" == request.GET.project %}selected{% endif %}>
+                                {{ project.title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="project-loss-warning-text" data-project-financial-status>
+                            وضعیت مالی پروژه
+                        </small>
+                    </div>
+
+                    {% if request.user.is_project_manager or request.user.is_super_admin %}
+                    <div class="col-xl-2 col-lg-2 col-md-4 col-12 my-1">
+                        <select class="form-control project_or_user_filter"
+                            name="assigned_to">
+                            <option value='all' {% if not request.GET.assigned_to %}selected{% endif %}>همه کاربران</option>
+                            {% for user in all_users %}
+                            <option value="{{ user.id }}"
+                                {% if user.id|stringformat:"i" == request.GET.assigned_to %}selected{% endif %}>
+                                {{ user.get_full_name }} ~ {{ user.username }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                 
+                    <div class="col-xl-2 col-lg-2 col-md-4 col-12 my-1">
+                        <select class="form-control project_or_user_filter"
+                            name="order_by">
+                            <option value="">مرتب‌سازی بر اساس</option>
+                            <option value="deadline" {% if request.GET.order_by == 'deadline' %}selected{% endif %}>تاریخ ددلاین</option>
+                            <option value="priority" {% if request.GET.order_by == 'priority' %}selected{% endif %}>اولویت</option>
+                            <option value="created_at" {% if request.GET.order_by == 'created_at' %}selected{% endif %}>تاریخ ایجاد</option>
+                            <option value="updated_at" {% if request.GET.order_by == 'updated_at' %}selected{% endif %}>تاریخ بروزرسانی</option>
+                            <option value="title" {% if request.GET.order_by == 'title' %}selected{% endif %}>عنوان</option>
+                            <option value="status" {% if request.GET.order_by == 'status' %}selected{% endif %}>وضعیت</option>
+                            <option value="pm_status" {% if request.GET.order_by == 'pm_status' %}selected{% endif %}>وضعیت مدیر پروژه</option>
+                            <option value="admin_status" {% if request.GET.order_by == 'admin_status' %}selected{% endif %}>وضعیت مدیر کل</option>
+                            <option value="done_at" {% if request.GET.order_by == 'done_at' %}selected{% endif %}>تاریخ انجام</option>
+                            <option value="id" {% if request.GET.order_by == 'id' %}selected{% endif %}>شناسه</option>
+                        </select>
+                    </div>
+
+                    <div class="col-xl-2 col-lg-2 col-md-4 col-12 my-1">
+                        <select class="form-control project_or_user_filter"
+                            name="order_direction">
+                            <option value="asc" {% if request.GET.order_direction == 'asc' or not request.GET.order_direction %}selected{% endif %}>صعودی (A-Z)</option>
+                            <option value="desc" {% if request.GET.order_direction == 'desc' %}selected{% endif %}>نزولی (Z-A)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include "work/add_task.html" %}
+<div id="tasks-realtime-root">
+<div class="mt-1">
+    {% comment %} <span class="text-dark">
+        <i class="fas fa-filter"></i>
+        فیلترها: </span> {% endcomment %}
+
+    {% if request.GET.is_approved %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='is_approved'>تایید مدیر پروژه
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.approval_pending_admin %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='approval_pending_admin'>در انتظار مدیر کل
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.approval_pending %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='approval_pending'>در انتظار مدیر پروژه
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.my_tasks %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='my_tasks'>کارهای من
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.my_project_tasks %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='my_project_tasks'>در پروژه‌های من
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.task_to_others %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='task_to_others'>واگذاری به دیگران
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.awaiting_approval_me %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='awaiting_approval_me'>در انتظار تایید من
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.added_tasks %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='added_tasks'>ثبت اولیه
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.past_date_tasks %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='past_date_tasks'>عقب افتاده
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.deleted_tasks %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='deleted_tasks'>حذف شده
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.all_tasks %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='all_tasks'>کل کارها (دسترسی مدیریت)
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.all_dates %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='all_dates'>همه تاریخ‌ها
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.yestreday_tasks %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='yestreday_tasks'>دیروز
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.today_tasks %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='today_tasks'>امروز
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.tomorrow_tasks %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='tomorrow_tasks'>فردا
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.none_date %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='none_date'>بدون تاریخ
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.is_rejected %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='is_rejected'>تایید نشده
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.status %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='status'>
+        وضعیت: {% for status_code, status_name in status_choices %}{% if request.GET.status == status_code %}{{ status_name }}{% endif %}{% endfor %}
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.priority %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='priority'>
+        اولویت: {{ request.GET.priority }}
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.label %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='label'>
+        برچسب: {% for label in all_labels %}{% if request.GET.label == label.id|stringformat:"i" %}{{ label.title }}{% endif %}{% endfor %}
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.pm_status %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='pm_status'>
+        وضعیت مدیر پروژه: {% for pm_code, pm_name in pm_status_choices %}{% if request.GET.pm_status == pm_code %}{{ pm_name }}{% endif %}{% endfor %}
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.admin_status %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='admin_status'>
+        وضعیت مدیر کل: {% for admin_code, admin_name in admin_status_choices %}{% if request.GET.admin_status == admin_code %}{{ admin_name }}{% endif %}{% endfor %}
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+    {% if request.GET.order_by %}
+    <a href="#" class='btn btn-light delete-task-filters mb-3' name='order_by' data-also-delete='order_direction'>
+        مرتب‌سازی: 
+        {% if request.GET.order_by == 'deadline' %}تاریخ ددلاین
+        {% elif request.GET.order_by == 'priority' %}اولویت
+        {% elif request.GET.order_by == 'created_at' %}تاریخ ایجاد
+        {% elif request.GET.order_by == 'updated_at' %}تاریخ بروزرسانی
+        {% elif request.GET.order_by == 'title' %}عنوان
+        {% elif request.GET.order_by == 'status' %}وضعیت
+        {% elif request.GET.order_by == 'pm_status' %}وضعیت مدیر پروژه
+        {% elif request.GET.order_by == 'admin_status' %}وضعیت مدیر کل
+        {% elif request.GET.order_by == 'done_at' %}تاریخ انجام
+        {% elif request.GET.order_by == 'id' %}شناسه
+        {% else %}{{ request.GET.order_by }}{% endif %}
+        ({% if request.GET.order_direction == 'desc' %}نزولی{% else %}صعودی{% endif %})
+        <i class="fas fa-window-close"></i>
+    </a>
+    {% endif %}
+
+</div>
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-12">
+                <div class="row">
+                    <div class="col-lg-8 col-12">
+                        <div class="row">
+                            {% for task in tasks %}
+                            {% include "work/update_task.html" %}
+                            {% comment %} {% include "work/history_task.html" %} {% endcomment %}
+                            <div class="col-12">
+                                {% include "work/card.html" %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <br>
+                        {% include "includes/pagination.html" %}
+                        <h6 class="text-muted">
+                            <span id="tasks-found-count">{{ objects_count|default:"0"|intcomma:False }}</span> مورد یافت شد.
+                        </h6>
+                    </div>
+
+                <div class="col-lg-4 col-md-12 col-12">
+                    {% include "work/tasks_filter.html" %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+</div>
+
+{% include "work/partials/tasks_attachment_delete_overlay.html" %}
+{% endblock content %}
+
+{% block javascripts %}
+<script src="{% static 'js/time-picker.js' %}"></script>
+{% include "work/partials/tasks_script_project_meta.html" %}
+{% include "work/partials/tasks_script_tasks_main.html" %}
+{% if not request.user.is_super_admin %}
+{% include "work/partials/tasks_script_jalali_datepicker.html" %}
+{% endif %}
+{% include "work/partials/tasks_script_repeat_type.html" %}
+{% include "work/partials/tasks_script_task_attachments.html" %}
+{% endblock javascripts %}

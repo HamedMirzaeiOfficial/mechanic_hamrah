@@ -1,0 +1,116 @@
+{% load humanize %}
+{% load thumbnail %}
+{% load static %}
+
+
+<div class="col-lg-4 col-md-6 col-12">
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item" role="tabpanel">
+            <a class="nav-link active" id="user-moods-tab" data-toggle="tab" href="#user_moods" role="tab"
+                aria-controls="home" aria-selected="true">حال امروزِت چطوره؟</a>
+        </li>
+    </ul>
+    <div class="tab-content card p-1 mb-3" id="myTabContent" style="border-top-right-radius: 0;">
+        <div class="tab-pane fade show active" id="user-moods" role="tabpanel" aria-labelledby="user-moods-tab">
+            {% comment %} Moods {% endcomment %}
+            <div class="card-block d-flex" style="height:225px">
+                <div class="align-self-center justify-content-center card-active w-100">
+                    {% if now.hour <= 12 %}
+                        {% if not user_start_day_mood %}
+                        <form action="{% url 'main:add-daily-mood' %}" method='POST'>
+                            {% csrf_token %}
+                            <div class="mood_input_box_success d-none">
+                                <center>
+                                    <h5 class='text-info'>حال روز شما ثبت گردید
+                                        <i class="feather icon-check-circle"></i>
+                                    </h5>
+                                </center>
+                            </div>
+                            
+                            <div class="row justify-content-center mood_input_box">
+                                {% include 'main/user_moods_input.html' %}
+                                <div class="col-lg-auto col-12 align-self-center mt-0">
+                                    <p class="m-0 text-info">
+                                        <i class="fas fa-moon"></i>
+                                        با ثبت حال ابتدای روز خود، سکه دریافت کنید.</p>
+                                </div>
+                            </div>
+                        </form>  
+                        {% else %}
+                        <h6 class="text-info font-14 text-right font-15">
+                            <i class="fas fa-sun"></i>
+                            حال ابتدای روز شما با موفقیت ثبت گردید.
+                        </h6>
+
+                        <h6 class="text-muted font-14 text-right">
+                            <i class="fas fa-gift"></i>
+                            در انتهای روز با ثبت مجدد حال خود، از سکه‌های بیشتری بهره‌مند شوید.
+                        </h6>
+                        {% endif %}
+                    {% else %}
+                    {% if not user_end_day_mood %}
+                        <form action="{% url 'main:add-daily-mood' %}" method='POST'>
+                            {% csrf_token %}
+                            <div class="mood_input_box_success d-none">
+                                <center>
+                                    <h5 class='text-info'>حال روز شما ثبت گردید
+                                        <i class="feather icon-check-circle"></i>
+                                    </h5>
+                                </center>
+                            </div>
+                            
+                            <div class="row justify-content-center mood_input_box">
+                                {% include 'main/user_moods_input.html' %}
+                                <div class="col-lg-auto col-12 align-self-center mt-md-0 mt-0">
+                                    <p class="m-0 text-info">
+                                        <i class="fas fa-moon"></i>
+                                        با ثبت حال انتهای روز خود، سکه دریافت کنید.
+                                    </p>
+                                </div>
+                            </div>
+                        </form>                        
+                        {% endif %}
+                    {% endif %}
+
+                    {% if user_start_day_mood and user_end_day_mood %}
+                    <h6 class="text-center text-info font-25">
+                        <i class="fas fa-heartbeat"></i>
+                    </h6>
+                    <h6 class="text-info font-14 text-center font-15 font-sm-12 font-weight-bold">
+                        از اینکه حال امروز خود را ثبت کرده‌اید، سپاس گزاریم.
+                    </h6>
+
+                    <h6 class="text-muted font-14 text-center font-13 font-sm-11">
+                        حال شما برای ما ارزشمند است.
+                    </h6>
+
+                    <hr>
+
+                    <h6 class="text-dark text-center font-13 font-sm-11 m-0">
+                        <i class="feather icon-shield"></i>
+                       اطلاعات این بخش بصورت خصوصی و محرمانه نگه‌داری می‌شوند.
+                    </h6>
+                    {% elif user_end_day_mood %}
+                    <h6 class="text-info font-15 font-weight text-right my-3">
+                        <i class="fas fa-moon"></i>
+                        حال انتهای روز شما با موفقیت ثبت گردید.
+                    </h6>
+
+                    <h6 class="text-muted font-14 text-right my-3">
+                        <i class="fas fa-exclamation-triangle"></i>
+                         حال ابتدای روز شما ثبت نشده‌ است و عمیقا ناراحتیم که نتوانستید سکه‌های کامل این بخش را دریافت کنید.
+                    </h6>
+                    <h6 class="text-danger font-14 text-right my-3">
+                        <i class="fas fa-shipping-fast"></i>
+                        فردا یادت نره {{  request.user.first_name|default:"کاربر" }} جان
+                    </h6>
+                    {% endif %}
+                    
+                </div>
+            </div>
+            {% comment %} /moods {% endcomment %}
+
+        </div>
+
+    </div>
+</div>

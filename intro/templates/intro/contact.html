@@ -1,0 +1,138 @@
+{% extends 'intro/layouts/base.html' %}
+{% load static %}
+
+{% block title %}
+اس دو - SDO | سامانه مدیریتی یکپارچه
+{% endblock title %}
+
+{% block stylesheets %}{% endblock stylesheets %}
+
+{% block content %}
+
+
+
+<main class="main">
+
+    <div class="site-breadcrumb">
+        <div class="container">
+            <h1 class="breadcrumb-title">
+                تماس با ما
+            </h1>
+            <ul class="breadcrumb-menu">
+                <li><a href="/">صفحه اصلی</a></li>
+                
+                <i class="ti-control-backward"></i>
+                <li class="active">
+                    تماس با ما
+                </li>
+            </ul>
+        </div>
+        <div class="hero-shape">
+            <img src="{% static "intro/img/shape/03.svg" %}" alt>
+        </div>
+        <div class="hero-right-circles"></div>
+    </div>
+
+    <div class="contact-area py-120">
+        <div class="container">
+            <div class="contact-wrapper">
+                <div class="row">
+                    <div class="col-lg-8 align-self-center">
+                        {% if messages %}
+                                <div class="col-md-12 mt-3">
+                                {% for message in messages %}
+                                    <div class="alert alert-{{ message.tags }}">
+                                        {{ message }}
+                                    </div>
+                                {% endfor %}
+                                </div>
+                                {% endif %}
+                        <div class="contact-form">
+                            <div class="contact-form-header">
+                                <h2>
+                                    تماس با ما
+                                </h2>
+                                <p>
+                                    اگر درباره هر یک از محصولات اس دو سوال دارید، همین حالا با ما تماس بگیرید
+                                </p>
+                            </div>
+                                <form method="POST" action="." id="contact-form">
+                                {% csrf_token %}
+                                {{ form.errors }}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <input type="text" class="form-control" name="full_name" placeholder="نام شما / کمپانی" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <input type="email" class="form-control" name="email" placeholder="ایمیل شما / کمپانی" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <textarea required name="message" cols="30" rows="5" class="form-control" placeholder="پیام خود را بنویسید. درصورت نیاز به ارتباط سریع، شماره تماس خود را در انتهای پیام اضافه کنید."></textarea>
+                                </div>
+                                <button type="submit" class="theme-btn">ارسال
+                                    پیام <i class="far fa-paper-plane"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="contact-content">
+                            <div class="contact-info">
+                                <div class="contact-info-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="contact-info-content">
+                                    <h5>آدرس</h5>
+                                    <p>
+                                        تهران، شهرزیبا، انتهای احمد کاشانی، خ پردیس، ساختمان پردیس 1، واحد 6
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="contact-info">
+                                <div class="contact-info-icon">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div class="contact-info-content">
+                                    <h5>تلفن</h5>
+                                    <p>60 36 44 40 021</p>
+                                </div>
+                            </div>
+                            <div class="contact-info">
+                                <div class="contact-info-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="contact-info-content">
+                                    <h5>پست الکترونیک</h5>
+                                    <p><a href="" class="__cf_email__">info@sdo.ir</a></p>
+                                </div>
+                            </div>
+                            <div class="contact-info">
+                                <div class="contact-info-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="contact-info-content">
+                                    <h5>ساعت کاری</h5>
+                                    <p>هر روز بغیر از روز های تعطیل از 9 الی 18</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+
+
+{% endblock content %}
+
+{% block javascripts %}
+
+{% endblock javascripts %}

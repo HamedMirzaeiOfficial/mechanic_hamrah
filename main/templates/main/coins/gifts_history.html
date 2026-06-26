@@ -1,0 +1,116 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}تاریخچه هدایای ارسالی{% endblock %}
+
+{% load static %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+	<li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+	<li class="breadcrumb-item"><a>امتیازات</a></li>
+	<li class="breadcrumb-item"><a href="{% url 'accounts:users' %}">تاریخچه هدایای ارسالی</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<!-- [ list name ] end -->
+<div class="main-body">
+	<div class="page-wrapper">
+		<!-- [ Main Content ] start -->
+		<div class="row">
+			
+			<div class="col-sm-12">
+				<div class="card">
+                    <div class="card-header d-flex py-2">
+						<h5 class="mr-auto align-self-center">تاریخچه هدایای ارسالی</h5>
+                        <a class=" ml-auto m-0" href="{% url 'main:coins-history' %}">
+                            <button class="btn btn-primary m-0">
+                                امتیازات دریافتی
+                                <i class="feather icon-star mr-1"></i>
+                            </button>
+                        </a>
+					</div>
+					<div class="card-block pt-2">
+						<div class="table-responsive">
+							<div id="responsive-table-model_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
+								<div class="row">
+									<div class="col-sm-12">
+                                        <div class="table-responsive tableFixHead">
+                                            <table class="table"
+                                            class="display table dt-responsive nowrap dataTable no-footer dtr-inline"
+                                            style="width: 100%;" role="grid"
+                                            aria-describedby="responsive-table-model_info">
+                                                <thead>
+                                                    <tr role="row">
+                                                        <th class="sorting" tabindex="0"
+                                                            aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            امتیاز
+                                                        </th>
+
+                                                        <th class="sorting" tabindex="0"
+                                                            aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            هدیه به همکار
+                                                        </th>
+                                                        
+                                                        <th class="sorting" tabindex="0"
+                                                            aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            تاریخ ثبت
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+                                                    {% for object in objects %}
+                                                    <tr role="row" class="{% cycle 'odd' 'even' %}">
+                                                        <td>
+                                                            {% if object.coins %}
+                                                                {{ object.coins }}
+                                                                سکه
+                                                                <span class="badge px-1 float-right badge-success">
+                                                                    <i class="fas fa-coins font-12 p-1"></i>
+                                                                </span>
+                                                            {% elif object.message == 'heart' %}
+                                                                ممنون ازت
+                                                                <span class="badge px-1 float-right badge-info">
+                                                                    <i class="fas fa-heart font-12 p-1"></i>
+                                                                </span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>{{ object.user|default:"-"}}
+
+                                                            {% if object.description %}
+                                                            <span class="text-info font-16" data-toggle="tooltip"
+                                                            data-placement="bottom" title="" data-original-title="{{ object.description }}">
+                                                                <i class="feather icon-mail mr-1"></i>
+                                                            </span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>{{ object.get_created_at__date }}</td>
+
+                                                    </tr>
+
+                                                    {% endfor %}
+
+                                                </tbody>
+                                            </table>
+                                        </div>
+									</div>
+								</div>
+
+							</div>
+
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- [ Responsive table ] end -->
+		</div>
+		<!-- [Content Page] end -->
+	</div>
+	<!-- [ Main Content ] end -->
+</div>
+{% endblock content %}
+
+

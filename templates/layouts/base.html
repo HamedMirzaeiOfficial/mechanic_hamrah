@@ -1,0 +1,372 @@
+{% load static %}
+{% load thumbnail %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>
+        {% block title %} {% endblock title %}
+    </title>
+    <!-- Meta -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="google-site-verification" content="9DBAt8WomjAgC5c0lXNmqsXQ6nhViSUd6Kfv2_WTgDs" />
+
+    <!-- Matomo -->
+    <script>
+        var _paq = window._paq = window._paq || [];
+        /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+        _paq.push(['trackPageView']);
+        _paq.push(['enableLinkTracking']);
+        (function() {
+        var u="//sdata-matomo.iran.liara.run/";
+        _paq.push(['setTrackerUrl', u+'matomo.php']);
+        _paq.push(['setSiteId', '4']);
+        var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
+        g.async=true; g.src=u+'matomo.js'; s.parentNode.insertBefore(g,s);
+        })();
+    </script> 
+  <!-- End Matomo Code
+
+    {% block meta %}
+    {% endblock meta %}
+    
+    {% block seo %}
+    <meta property="og:title" content="سامانه مدیریتی Sdo" />
+    <meta property="og:description" content="با مدیریت کردن کارهات، به قله‌ها پرواز کن" />
+    {% endblock seo %}
+
+    {% comment %} Base Seo {% endcomment %}
+    {% if site_settings.fav_icon_180 %}
+    <meta property="og:type" content="website"/>
+    <meta property="og:url" content="{{ request.build_absolute_uri }}"/>
+
+    <meta property="og:image" content="{% static 'pwa/images/logo160x160.png' %}">
+    <meta property="twitter:image" content="{% static 'pwa/images/logo160x160.png' %}">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="{{ request.build_absolute_uri }}">
+
+    <!-- Favicon icon -->
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ site_settings.fav_icon_180.url }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ site_settings.fav_icon_32.url }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ site_settings.fav_icon_32.url }}">
+    {% endif %}
+    <!--     Chrome and Firefox OS & opera title bar color  -->
+	<meta name="theme-color" content="#04a9f5">
+	<!--     Windows Phone title bar color  -->
+	<meta name="msapplication-navbutton-color" content="yes">
+	<!--     Sfarai / iOS title bar color  -->
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <!-- fontawesome icon -->
+    <link rel="stylesheet" href="{% static 'fonts/fontawesome/css/fontawesome-all.min.css' %}">
+
+    <!-- flaticon -->
+    <link rel="stylesheet" href="{% static 'fonts/flaticon/uicons-thin-rounded.css' %}">
+    <link rel="stylesheet" href="{% static 'fonts/flaticon/uicons-regular-rounded.css' %}">
+    <link rel="stylesheet" href="{% static 'fonts/flaticon/uicons-solid-rounded.css' %}">
+
+
+
+    <!-- material icon -->
+    {% comment %} <link rel="stylesheet" href="{% static 'css/materialdesignicons.min.css' %}"> {% endcomment %}
+    
+    <!-- animation css -->
+    <link rel="stylesheet" href="{% static 'plugins/animation/css/animate.min.css' %}">
+    
+    <!-- vendor css -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <!-- RTL layouts -->
+    <link rel="stylesheet" href="{% static 'css/layouts/rtl.css' %}">
+    <link rel="stylesheet" href="{% static 'fonts/custom/iranSans/index.css' %}">
+    <link rel="stylesheet" href="{% static 'css/customStyles.css' %}">
+
+    <!-- Notification css -->
+    <link rel="stylesheet" href="{% static 'plugins/notification/notification.min.css' %}">
+
+
+    <!-- data tables -->
+    <link rel="stylesheet" href="{% static 'css/management/datatables.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+
+    <link rel="stylesheet" href="{% static 'css/my_dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/new_styles.css' %}">
+
+    <!-- Specific CSS goes HERE -->
+
+    <!-- select2  for searchabale selectable input -->
+    <link href="{% static 'plugins/select2/select2.min.css' %}" rel="stylesheet" />
+
+    <!-- jalalidatepicker input -->
+    <link rel="stylesheet" href="{% static 'plugins/jalalidatepicker/jalalidatepicker.min.css' %}">
+
+    <style>
+        @media (max-width: 768px) {
+            .custom-top-navbar{
+                display: none;
+                margin-bottom: 0px;
+            }
+        }
+    </style>
+    <!-- bootstrap Tour -->
+    {% comment %} <link rel="stylesheet" href="{% static 'plugins/bootstrap_tour/css/bootstrap-tour.min.css' %}"> {% endcomment %}
+    
+    {% block stylesheets %}{% endblock stylesheets %}
+    {% include "includes/app_unified_buttons.html" %}
+</head>
+
+<body class="{% if request.user.is_authenticated %}has-mobile-bottom-nav{% endif %}" {% if not request.user.is_superuser %} {% endif %}>
+
+    <!-- Desktop loader -->
+    <div class="loader-bg">
+        <div class="loader-track">
+            <div class="loader-fill"></div>
+        </div>
+    </div>
+   
+   
+    <!-- Mobile loader -->
+   <div class="spinner-wrapper">
+        <div class="spinner">
+            <div class="double-bounce1"></div>
+            <div class="double-bounce2"></div>
+        </div>
+    </div>
+
+    <!-- SideBar -->
+    <div class="app-mobile-topbar bg-light px-1 d-block d-lg-none shadow-sm">
+        <div class="row justify-content-between align-items-center flex-nowrap">
+            <div class="col align-self-center pr-4">
+                <div class="d-flex justify-content-start breadcrumb-container-mobile"></div>
+            </div>
+
+            <div class="col-auto align-self-center mobile-topbar-logo pl-4">
+                <a href="/" class="app-mobile-topbar__brand">
+                    {% if site_settings.large_logo_dark %}
+                    <img class="logo app-mobile-topbar__logo" src="{{ site_settings.large_logo_dark.url }}" alt="{{ site_settings.title }}">
+                    {% else %}
+                    <img class="logo app-mobile-topbar__logo" src="{% static 'img/large_logo_dark.png' %}" alt="{{ site_settings.title }}">
+                    {% endif %}
+                </a>
+            </div>
+            
+        </div>
+
+    </div>
+    {% include 'includes/sidebar.html' %}
+    <div class="pcoded-main-container">
+        <div class="pcoded-wrapper">
+            <div class="pcoded-content">
+                <div class="pcoded-inner-content">
+                    <!-- [ list name ] start -->
+                    <div class="page-header">
+                        <div class="page-block custom-top-navbar">
+                            <div class="row align-items-center justify-content-between breadcrumb-container">
+                                <div class="col-lg-auto col-md-12 col-12 mr-auto">
+                                    <div class="page-header-title"></div>
+                                    {% block breadcrumb %}{% endblock breadcrumb %}
+                                </div>
+
+                                <div class="col-lg-4 text-center d-none d-lg-block">
+                                    <span class="date-part"></span>
+                                </div>
+                                <div class="col-lg-4 col-md-1 col-1 align-self-start d-none d-lg-block">
+                                    <div class="dropdown float-right">
+                                        <a dir="rtl" href="#" class="dropdown-toggle d-flex text-dark"
+                                            data-toggle="dropdown">
+                                            <div class="mr-3 d-flex">
+                                                {% if request.user.avatar %}
+                                                    <img src="{{ request.user.avatar.url }}" 
+                                                    class="img-radius rounded-circle shadow-sm align-self-center ml-1" width="20" height="20"
+                                                        loading="lazy" alt="">
+
+                                                {% else %}
+                                                <i class="feather icon-user align-self-center font-15 pl-1"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div class="d-flex">
+                                                <span class="align-self-center pt-0">
+                                                    {{request.user.username}}
+                                                </span>
+                                                <i class="feather icon-chevron-down dropdown-icon align-self-center pr-1"></i>
+                                            </div>
+                                        </a>
+                                        <div class="dropdown-menu mt-2 py-3 px-2 shadow">
+                                            <a target="_blank"
+                                                class="d-flex px-2 font-14 text-dark">
+                                                {{ request.user.get_full_name }}</a>
+                                                {% if request.has_admin_access %}
+                                                <span class="badge text-dark px-2 font-14 font-weight-normal">
+                                                    مدیر
+                                                    <i class="feather icon-award"></i>
+                                                </span>
+                                                {% elif request.user.is_project_manager %}
+                                                <span class="badge text-dark px-2 font-14 font-weight-normal">مدیر پروژه
+                                                    <i class="feather icon-award"></i>
+                                                </span>
+                                                {% endif %}
+                                                <hr class="my-2">
+
+                                            {% if request.user.is_superuser %}
+                                            <a href="{% url 'admin:index' %}" target="_blank"
+                                                class="dropdown-item d-flex px-2 py-2 mb-2 font-14 text-dark">
+                                                <i class="feather text-dark icon-loader align-self-center ml-1"></i>
+                                                پنل ادمین پایه</a>
+                                            {% endif %}
+                                            <a href="{% url 'accounts:profile' %}"
+                                                class="dropdown-item d-flex px-2 py-2 mb-2 font-14 text-dark">
+                                                <i class="feather text-dark icon-user align-self-center ml-1"></i>
+                                                مشخصات فردی</a>
+
+                                            <a href="{% url 'accounts:password-change' %}"
+                                                class="dropdown-item d-flex px-2 py-2 mb-2 font-14 text-dark">
+                                                <i class="feather text-dark icon-lock align-self-center ml-1"></i>
+                                                تغییر کلمه عبور</a>
+
+                                            {% if request.user.username|lower == 'hamed' %}
+                                            <a href="{% url 'accounts:switch-user' %}"
+                                                class="dropdown-item d-flex px-2 py-2 mb-2 font-14 text-dark">
+                                                <i class="feather text-dark icon-repeat align-self-center ml-1"></i>
+                                                ورود به حساب دیگر</a>
+                                            {% endif %}
+
+                                            <a href="{% url 'accounts:logout' %}"
+                                                class="dropdown-item d-flex px-2 py-2 font-14 text-danger">
+                                                <i class="feather text-danger icon-log-out align-self-center ml-1"></i>
+                                                خروج از سایت</a>
+                                        </div>
+                                    </div>
+
+                                    {% comment %} user coins {% endcomment %}
+                                    <div class="d-flex float-right font-16">
+                                        <div>
+                                            <a href="{% url 'main:coins-history' %}">
+                                                <i class="fas fa-coins text-warning align-self-center"></i>
+                                                <span id="user-coins" class="text-warning align-self-center" dir="ltr">{{ request.user.coins|default:'0' }}</span>
+                                            </a>
+                                        </div>
+                                        
+                                        <span class="mx-2 align-self-center"></span>
+                                        
+                                        <div data-toggle="modal" data-target="#coin_gifts_modal" style="cursor:pointer">
+                                            <i class="fas fa-gift text-warning align-self-center">
+                                            </i>
+                                            <span class="text-warning align-self-center" dir="ltr">{{ request.user.teammate_gifts|default:'0' }}</span>
+                                        </div>
+                                    </div>
+                                    {% include 'includes/unreed_comments_notice.html' %}
+
+                                </div>
+
+                            </div>
+                        </div>
+                        <br>
+                        {% include 'main/coins/add_teammate_gift.html' %}
+                        
+                        {% if request.resolver_match.namespace != 'chat' %}
+                            
+
+                            {% if site_settings.admin_message %}
+                            <div class="alert alert-primary font-14" role="alert">
+                                {{ site_settings.admin_message|safe }}
+                            </div>
+                            {% endif %}
+
+                            {% include 'includes/warn_messages.html' %}
+                        {% endif %}
+                        {% block content %}{% endblock content %}
+
+                    </div>
+                </div>
+            </div>
+            <br>
+            <br>
+            {% if request.resolver_match.namespace != 'chat' %}
+                <p class="text-center w-100 site-footer-absolute site-footer-absolute--primary" style="position: absolute;bottom:10px" dir="rtl">
+                    <span class="text-dark">
+                        &copy;
+                    </span>
+                <a href="/" class="text-dark">{{ site_settings.title }}</a> |
+                
+                 ساخته شده توسط <a href="https://sdata.ir">sdata.ir</a>
+                </p>
+                <span class="text-center w-100 text-dark site-footer-absolute site-footer-absolute--version d-lg-none" style="position: absolute;bottom:5px;">
+                    <i class="feather icon-cloud"></i>
+                نسخه {{ last_version }}
+                </span>
+            {% endif %}
+        </div>
+        
+    </div>
+
+    {% include 'main/includes/pwa_update_banner.html' %}
+
+    {% include 'includes/mobile_bottom_menu.html' %}
+
+    {% include 'includes/scripts.html' %}
+
+    <script>
+        // Function to update the coin count
+        function updateCoins() {
+            var coinsElement = document.getElementById('user-coins');
+            var currentCoins = parseInt(coinsElement.textContent);
+            currentCoins += 2; // Increase the coins by 2
+            coinsElement.textContent = currentCoins; // Update the displayed coin count
+        }
+    
+        // Attach event listeners to all mood radio buttons
+        document.querySelectorAll('input[name="mood"]').forEach(function (input) {
+            input.addEventListener('change', updateCoins);
+        });
+    </script>
+
+
+    <script>
+        $(document).ready(setup);
+
+        function setup () {
+            $("form").on("submit", function () {
+                $(this).find(":submit").prop("disabled", true);
+            });
+        }
+    </script>
+    <script>
+        (function () {
+            function syncBreadcrumbForMobile() {
+                var mobileContainer = document.querySelector('.breadcrumb-container-mobile');
+                var desktopBreadcrumb = document.querySelector('.breadcrumb-container .breadcrumb');
+
+                if (!mobileContainer || !desktopBreadcrumb) {
+                    return;
+                }
+
+                if (window.matchMedia('(max-width: 991.98px)').matches) {
+                    mobileContainer.innerHTML = desktopBreadcrumb.outerHTML;
+                } else if (mobileContainer.innerHTML.trim() !== '') {
+                    mobileContainer.innerHTML = '';
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', syncBreadcrumbForMobile);
+            window.addEventListener('resize', syncBreadcrumbForMobile);
+            syncBreadcrumbForMobile();
+        })();
+    </script>
+    {% block javascripts %}
+    {% endblock javascripts %}
+    <!-- Specific Page JS goes HERE  -->
+    
+
+    
+
+</body>
+
+</html>

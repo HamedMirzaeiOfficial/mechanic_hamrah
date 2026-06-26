@@ -1,0 +1,517 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}کاربران{% endblock %}
+
+{% load static %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+	<li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+	<li class="breadcrumb-item"><a>مدیریت کاربران</a></li>
+	<li class="breadcrumb-item"><a href="{% url 'accounts:users' %}">کاربران</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<!-- [ list name ] end -->
+<div class="main-body">
+	<div class="page-wrapper">
+		<!-- [ Main Content ] start -->
+		<div class="row">
+			<!-- [ configuration table ] start -->
+			<div class="col-sm-12">
+				<div class="card">
+					<div class="card-header d-flex">
+						<h5 class="mr-auto align-self-center">کاربران ({{ user_list.count }} نفر)</h5>
+						<a href="{% url 'accounts:add-user' %}"
+							class="float-right btn btn-outline-success ml-auto p-2 align-self-center d-flex mb-0">ایجاد
+							کاربر جدید
+							&nbsp;<i class="feather icon-user-plus font-16 m-0 align-self-center"></i></a>
+					</div>
+					<div class="card-block pt-2">
+						<div>
+							<div id="responsive-table">
+								<div class="row">
+									<div class="col-sm-12">
+										<div class="table-responsive">
+											<table id="users"
+											class="table table-hover ">
+											<thead>
+												<tr role="row">
+													<th class="sorting" tabindex="0"
+														aria-controls="responsive-table-model" rowspan="1" colspan="1">
+														عکس</th>
+														
+													<th class="sorting" tabindex="0"
+														aria-controls="responsive-table-model" rowspan="1" colspan="1">
+														نام کاربری</th>
+													<th class="sorting" tabindex="0"
+														aria-controls="responsive-table-model" rowspan="1" colspan="1">
+														نام نام خانوادگی</th>
+
+														<th class="sorting" tabindex="0"
+														aria-controls="responsive-table-model" rowspan="1" colspan="1">
+														تلفن همراه</th>
+
+													<th class="sorting" tabindex="0"
+														aria-controls="responsive-table-model" rowspan="1" colspan="1">
+														آدرس ایمیل</th>
+
+													<th class="sorting" tabindex="0" width="100px"
+														aria-controls="responsive-table-model" rowspan="1" colspan="1">
+														تاریخ تولد</th>
+
+													<th class="sorting" tabindex="0"
+														aria-controls="responsive-table-model" rowspan="1" colspan="1">
+														سازمان</th>
+
+													<th tabindex="0" data-orderable="false"
+														aria-controls="responsive-table-model" rowspan="1" colspan="1">
+														فعال</th>
+
+													<th tabindex="0" data-orderable="false"
+														aria-controls="responsive-table-model" rowspan="1" colspan="1">
+														احراز هویت</th>
+
+													<th tabindex="0" data-orderable="false"
+														aria-controls="responsive-table-model" rowspan="1" colspan="1">
+														مدیر</th>
+
+													<th tabindex="0" data-orderable="false"
+														aria-controls="responsive-table-model" rowspan="1" colspan="1">
+														مدیر کل</th>
+
+													<th class="sorting" tabindex="0"
+														aria-controls="responsive-table-model" rowspan="1" colspan="1">
+														هزینه ساعت کاری</th>
+												</tr>
+											</thead>
+
+											<tbody>
+												{% for the_user in user_list %}
+												{% include 'accounts/user_modals.html' %}
+												<tr role="row" class="{% cycle 'odd' 'even' %}">
+													<td>
+														{% if the_user.avatar %}
+														<img src="{{ the_user.avatar.url }}" class="rounded-circle shadow-sm" 
+														width="50px" height="50px" loading="lazy"
+														data-toggle="modal" data-target="#user_{{ the_user.pk }}_modal"
+														style="cursor:pointer">
+														{% else %}
+														<img src="{% static 'img/avatar.png' %}" class="rounded-circle shadow-sm d-flex mx-auto" width="50px" height="50px" loading="lazy">
+
+														{% endif %}
+													</td>
+
+													<td><a href="{% url 'accounts:edit-user' the_user.username %}"
+															class="text-blue">{{ the_user.username|truncatechars:15 }}
+															{% if the_user.username == request.the_user.username %}
+															<i class="feather icon-tag"></i>
+															{% endif %}
+														</a></td>
+													<td>{{ the_user.get_full_name|default:"-" }}</td>
+													<td>{{ the_user.phone|default:"-" }}</td>
+													<td>{{ the_user.email|default:"-" }}</td>
+													<td>{{ the_user.birth_date|date:"Y/m/d"|default:"-" }}</td>
+													<td>{{ the_user.org|default:"-"|truncatewords:2 }}</td>
+													<td>
+														{% if the_user.is_active %}
+														<i class="feather icon-check-circle text-success font-17"></i>
+														{% else %}
+														<i class="feather icon-x-circle text-danger font-17"></i>
+														{% endif %}
+													</td>
+													<td>
+														{% if the_user.valid_phone and the_user.valid_email %}
+														<i class="feather icon-check-circle text-success font-17"></i>
+														{% else %}
+														<i class="feather icon-x-circle text-danger font-17"></i>
+														{% endif %}
+													</td>
+													<td>
+														{% if the_user.is_manager %}
+														<i class="feather icon-check-circle text-success font-17"></i>
+														{% else %}
+														<i class="feather icon-x-circle text-danger font-17"></i>
+														{% endif %}
+													</td>
+													<td>
+														{% if the_user.is_main_manager %}
+														<i class="feather icon-check-circle text-success font-17"></i>
+														{% else %}
+														<i class="feather icon-x-circle text-danger font-17"></i>
+														{% endif %}
+													</td>
+													<td>
+														<div class="d-flex align-items-center justify-content-center">
+															<div class="input-group input-group-sm" style="max-width: 180px;">
+																<div class="input-group-prepend">
+																	<span class="input-group-text bg-light border-0">
+																		<i class="feather icon-dollar-sign text-success"></i>
+																	</span>
+																</div>
+																<input type="text" 
+																	   class="form-control form-control-sm priority-cost-input text-center font-weight-bold" 
+																	   value="{{ the_user.priority_cost }}" 
+																	   data-user-id="{{ the_user.id }}"
+																	   data-original-value="{{ the_user.priority_cost }}"
+																	   placeholder="0"
+																	   pattern="[0-9,]*"
+																	   inputmode="numeric"
+																	   style="border-left: 0;">
+																<div class="input-group-append">
+																	<button type="button" 
+																			class="btn btn-sm btn-success save-priority-cost-btn"
+																			data-user-id="{{ the_user.id }}"
+																			title="ذخیره هزینه ساعت کاری"
+																			style="border-top-left-radius: 0; border-bottom-left-radius: 0;">
+																		<i class="feather icon-check"></i>
+																	</button>
+																</div>
+															</div>
+														</div>
+													</td>
+
+													{% comment %} <td class="text-center">
+														<a href="" data-toggle="modal"
+															data-target="#user_{{ the_user.username }}">
+															<i class="feather icon-trash text-muted font-17 mx-2"
+																data-toggle="tooltip" title=""
+																data-original-title="حذف"></i>
+														</a>
+														<a href="{% url 'accounts:edit-user' the_user.username %}"
+															data-toggle="tooltip" title="" data-original-title="ویرایش">
+															<i class="feather icon-edit-2 text-muted font-17 mx-2"></i>
+														</a>
+													</td> {% endcomment %}
+												</tr>
+
+
+												{% comment %} modals {% endcomment %}
+												<div class="modal fade" id="user_{{ the_user.username }}" tabindex="-1"
+													aria-labelledby="exampleModalLabel" aria-hidden="true">
+													<div class="modal-dialog modal-dialog-centered">
+														<div class="modal-content">
+															<div class="modal-header">
+																<h5 class="modal-title" id="exampleModalLabel">آیا از
+																	حذف کاربر مشخص شده مطمئن هستید؟</h5>
+															</div>
+															<div class="modal-body">
+																<span class="text-dark">
+																	{{ the_user.username }} - {{ the_user.get_full_name }}
+																</span>
+															</div>
+															<div class="modal-footer">
+																<a href="{% url 'accounts:delete-user' the_user.username %}"
+																	class="btn btn-danger">بله حذف شود</a>
+
+																<button type="button" class="btn btn-secondary"
+																	data-dismiss="modal">خیر</button>
+															</div>
+														</div>
+													</div>
+												</div>
+												{% endfor %}
+
+											</tbody>
+										</table>
+										</div>
+										
+									</div>
+								</div>
+
+							</div>
+
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- [ Responsive table ] end -->
+		</div>
+		<!-- [Content Page] end -->
+	</div>
+	<!-- [ Main Content ] end -->
+</div>
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+$(document).ready(function() {
+    // Initialize tooltips
+    $('[data-toggle="tooltip"]').tooltip();
+    
+    // Function to format number with commas
+    function formatNumber(num) {
+        if (!num && num !== 0) return '';
+        // Remove all non-digit characters
+        var number = num.toString().replace(/,/g, '');
+        // Add commas
+        return number.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+    
+    // Function to remove commas from number
+    function removeCommas(num) {
+        if (!num) return '';
+        return num.toString().replace(/,/g, '');
+    }
+    
+    // Track changes in input and format with commas
+    $('.priority-cost-input').on('input', function() {
+        var $input = $(this);
+        var rawValue = $input.val();
+        var cursorPosition = this.selectionStart;
+        
+        // Remove all non-digit characters (keep only numbers)
+        var numericValue = rawValue.replace(/[^\d]/g, '');
+        
+        // Adjust cursor position if non-numeric characters were removed
+        if (rawValue !== numericValue) {
+            var valueBeforeCursor = rawValue.substring(0, cursorPosition);
+            var nonNumericBeforeCursor = (valueBeforeCursor.match(/[^\d]/g) || []).length;
+            cursorPosition = Math.max(0, cursorPosition - nonNumericBeforeCursor);
+        }
+        
+        var originalValue = removeCommas($input.data('original-value'));
+        var currentValue = numericValue;
+        
+        // Count commas before cursor in current value
+        var valueBeforeCursor = $input.val().substring(0, cursorPosition);
+        var commasBeforeCursor = (valueBeforeCursor.match(/,/g) || []).length;
+        
+        // Format the number with commas
+        var formattedValue = formatNumber(currentValue);
+        $input.val(formattedValue);
+        
+        // Adjust cursor position after formatting
+        var newValueBeforeCursor = formattedValue.substring(0, cursorPosition);
+        var newCommasBeforeCursor = (newValueBeforeCursor.match(/,/g) || []).length;
+        var cursorOffset = newCommasBeforeCursor - commasBeforeCursor;
+        var newCursorPosition = Math.max(0, Math.min(cursorPosition + cursorOffset, formattedValue.length));
+        
+        // Set cursor position
+        this.setSelectionRange(newCursorPosition, newCursorPosition);
+        
+        // Check if value changed
+        if (currentValue != originalValue && currentValue !== '') {
+            $input.addClass('changed');
+        } else {
+            $input.removeClass('changed');
+        }
+    });
+    
+    // Handle save priority cost button click
+    $('.save-priority-cost-btn').on('click', function() {
+        var userId = $(this).data('user-id');
+        var input = $(this).closest('.input-group').find('.priority-cost-input');
+        var priorityCostRaw = input.val();
+        // Remove commas before sending
+        var priorityCost = removeCommas(priorityCostRaw);
+        var btn = $(this);
+        var originalHtml = btn.html();
+        
+        // Validate input
+        if (priorityCost === '' || priorityCost === null) {
+            toastr.warning('لطفاً مقدار هزینه را وارد کنید', 'هشدار', {
+                timeOut: 3000,
+                positionClass: 'toast-top-left'
+            });
+            input.focus();
+            return;
+        }
+        
+        var priorityCostInt = parseInt(priorityCost);
+        if (isNaN(priorityCostInt) || priorityCostInt < 0) {
+            toastr.error('مقدار هزینه نامعتبر است', 'خطا', {
+                timeOut: 3000,
+                positionClass: 'toast-top-left'
+            });
+            input.focus();
+            return;
+        }
+        
+        // Disable button and show loading
+        btn.prop('disabled', true);
+        input.prop('disabled', true);
+        btn.html('<i class="feather icon-loader spin"></i>');
+        
+        // Send AJAX request
+        $.ajax({
+            url: '{% url "accounts:update-priority-cost" 0 %}'.replace('0', userId),
+            method: 'POST',
+            data: {
+                'priority_cost': priorityCost,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            timeout: 10000, // 10 seconds timeout
+            success: function(response) {
+                try {
+                    // Handle both JSON string and object
+                    if (typeof response === 'string') {
+                        response = JSON.parse(response);
+                    }
+                    
+                    if (response.success) {
+                        // Show success message
+                        toastr.success(response.message, 'موفق', {
+                            timeOut: 3000,
+                            positionClass: 'toast-top-left',
+                            progressBar: true
+                        });
+                        
+                        // Update input value with returned value (formatted with commas)
+                        var formattedValue = formatNumber(response.priority_cost);
+                        input.val(formattedValue);
+                        input.data('original-value', response.priority_cost);
+                        input.removeClass('changed');
+                        
+                        // Add success animation
+                        input.addClass('border-success');
+                        setTimeout(function() {
+                            input.removeClass('border-success');
+                        }, 2000);
+                    } else {
+                        toastr.error(response.message || 'خطا در ذخیره اطلاعات', 'خطا', {
+                            timeOut: 3000,
+                            positionClass: 'toast-top-left',
+                            progressBar: true
+                        });
+                    }
+                } catch (e) {
+                    console.error('Error parsing response:', e);
+                    toastr.error('خطا در پردازش پاسخ سرور', 'خطا', {
+                        timeOut: 3000,
+                        positionClass: 'toast-top-left',
+                        progressBar: true
+                    });
+                } finally {
+                    // Always re-enable button and input
+                    btn.prop('disabled', false);
+                    input.prop('disabled', false);
+                    btn.html(originalHtml);
+                }
+            },
+            error: function(xhr, status, error) {
+                var errorMsg = 'خطا در ارتباط با سرور';
+                
+                if (status === 'timeout') {
+                    errorMsg = 'زمان درخواست به پایان رسید. لطفاً دوباره تلاش کنید.';
+                } else if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                } else if (xhr.status === 403) {
+                    errorMsg = 'شما دسترسی لازم را ندارید';
+                } else if (xhr.status === 404) {
+                    errorMsg = 'آدرس درخواست یافت نشد';
+                } else if (xhr.status === 500) {
+                    errorMsg = 'خطای سرور. لطفاً با مدیر سیستم تماس بگیرید.';
+                }
+                
+                toastr.error(errorMsg, 'خطا', {
+                    timeOut: 3000,
+                    positionClass: 'toast-top-left',
+                    progressBar: true
+                });
+                
+                // Restore original value on error (formatted with commas)
+                var originalValue = input.data('original-value');
+                var formattedOriginalValue = formatNumber(originalValue);
+                input.val(formattedOriginalValue);
+                input.removeClass('changed');
+                
+                // Always re-enable button and input
+                btn.prop('disabled', false);
+                input.prop('disabled', false);
+                btn.html(originalHtml);
+            }
+        });
+    });
+    
+    // Handle Enter key press in input
+    $('.priority-cost-input').on('keypress', function(e) {
+        if (e.which === 13) { // Enter key
+            e.preventDefault();
+            $(this).closest('.input-group').find('.save-priority-cost-btn').click();
+        }
+    });
+    
+    // Format number on blur
+    $('.priority-cost-input').on('blur', function() {
+        var $input = $(this);
+        var value = removeCommas($input.val());
+        if (value && !isNaN(value) && value !== '') {
+            // Format with commas
+            $input.val(formatNumber(value));
+        }
+    });
+    
+    // Format initial values on page load
+    $('.priority-cost-input').each(function() {
+        var $input = $(this);
+        var value = $input.val();
+        if (value) {
+            var formattedValue = formatNumber(value);
+            $input.val(formattedValue);
+            $input.data('original-value', removeCommas(value));
+        }
+    });
+});
+</script>
+<style>
+.priority-cost-input {
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+.priority-cost-input:focus {
+    border-color: #28a745;
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+    transform: scale(1.02);
+}
+.priority-cost-input.changed {
+    border-color: #ffc107;
+    background-color: #fff9e6;
+}
+.save-priority-cost-btn {
+    min-width: 45px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.save-priority-cost-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+.save-priority-cost-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+.save-priority-cost-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+.input-group-text {
+    background-color: #f8f9fa !important;
+    border-right: 0 !important;
+}
+.spin {
+    animation: spin 1s linear infinite;
+}
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+/* Tooltip styling */
+[data-toggle="tooltip"] {
+    cursor: pointer;
+}
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .priority-cost-input {
+        font-size: 12px;
+    }
+    .input-group {
+        max-width: 100% !important;
+    }
+}
+</style>
+{% endblock javascripts %}
+
+

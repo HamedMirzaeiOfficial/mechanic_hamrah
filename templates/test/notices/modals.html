@@ -1,0 +1,139 @@
+<div class="modal fade" id="add_notice" aria-labelledby="add_notice_Label" tabindex="-1" style="display: none;"
+    aria-hidden="true">
+    <div class="modal-dialog task-edit-modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="add_notice_Label">
+                    اطلاع رسانی جدید
+                </h5>
+            </div>
+
+            <form action="/targets/notices/add/" method="POST">
+                <input type="hidden" name="csrfmiddlewaretoken"
+                    value="812kvQw9nXNnsZbR7MNyJeWfjz2v1mIR3tuQVvAWGQjRe95iYFptGRvGWnCjHQtM">
+                <div class="modal-body">
+
+
+
+
+
+                    <div class="form-group">
+                        <label for="title">عنوان اطلاع رسانی*</label>
+                        <input type="text" class="form-control" name="title" value="" id="title"
+                            placeholder="یک عنوان وارد کنید" title="" required="" autofocus="True">
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group col-12 col-lg-12">
+                            <label for="customer_group">گروه مشتریان*</label>
+                            <select class="select2_in_modal select2-hidden-accessible" name="customer_group_num"
+                                id="customer_group" required="" data-select2-id="customer_group" tabindex="-1"
+                                aria-hidden="true">
+                                <option data-select2-id="7"></option>
+
+                                <option value="8">
+                                    قهرمان
+                                </option>
+
+                                <option value="7">
+                                    بسوی قهرمانی
+                                </option>
+
+                                <option value="6">
+                                    وفادار اقتصادی
+                                </option>
+
+                                <option value="5">
+                                    امیدوار کننده
+                                </option>
+
+                                <option value="4">
+                                    از دست ندهید
+                                </option>
+
+                                <option value="3">
+                                    نیازمند توجه اقتصادی
+                                </option>
+
+                                <option value="2">
+                                    نیازمند توجه
+                                </option>
+
+                                <option value="1">
+                                    در معرض خطر
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="form-group col-12 col-lg-12">
+                            <label for="max_score">متن اطلاع رسانی*</label>
+                            <textarea class="form-control" id="text" rows="5" title="" name="text" required=""
+                                placeholder="متنی که میخواهید اطلاع رسانی شود را وارد کنید."></textarea>
+                        </div>
+
+                        <div class="col-md-4 col-12 my-1">
+                            <div class="form-group">
+                                <label class="d-flex justify-content-center">تاریخ ارسال*</label>
+                                <input class="form-control text-center" data-jdp="" name="send_at_date" value=""
+                                    autocomplete="off" title="" required="">
+                            </div>
+                        </div>
+
+                        <div class="col-md-2 col-6 my-1">
+                            <div class="form-group">
+                                <label for="send_at_time_minute">دقیقه ارسال*</label>
+                                <select class="select2_in_modal justify-content-center select2-hidden-accessible"
+                                    name="send_at_time_minute" id="send_at_time_minute" required=""
+                                    data-select2-id="send_at_time_minute" tabindex="-1" aria-hidden="true">
+                                    <option data-select2-id="9"></option>
+                                    <option value="now">همین الان</option>
+
+
+                                </select>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-2 col-6 my-1">
+                            <div class="form-group">
+                                <label for="send_at_time_hour">ساعت ارسال*</label>
+                                <select class="select2_in_modal justify-content-center select2-hidden-accessible"
+                                    name="send_at_time_hour" id="send_at_time_hour" required=""
+                                    data-select2-id="send_at_time_hour" tabindex="-1" aria-hidden="true">
+                                    <option data-select2-id="11"></option>
+                                    <option value="now">همین الان</option>
+
+
+
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group col-md-4 col-12">
+                            <label for="max_score">تلفن همراه مدیر</label>
+                            <input type="text" class="form-control" value="" name="admin_phone"
+                                placeholder="0912*******" dir="ltr">
+                            <p class="pt-1">در صورت تکمیل این بخش، یک پیامک برای مدیر نیز ارسال می‌شود.
+                            </p>
+                        </div>
+
+
+                        <div class="form-group col-12 mb-0 mt-1">
+                            <i class="feather icon-bell"></i>
+                            <span>
+                                پیام اطلاع رسانی از طریق پیامک کوتاه (sms) در زمان مشخص شده برای گروه
+                                مشتریان موردنظر ارسال می‌گردد.
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer w-100 justify-content-start">
+                    <button type="submit" class="btn btn-success">ثبت و ایجاد</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

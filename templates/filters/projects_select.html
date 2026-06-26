@@ -1,0 +1,12 @@
+<div class="form-group">
+    <label for="projects">پروژه‌ها</label>
+    <select class="js-example-basic-single" id="projects" name="users" multiple="multiple">
+        <option></option>
+        {% for project in all_projects %}
+        <option value="{{ project.id }}"
+            {% if project.id|stringformat:"i" in request.GET.project %}selected{% endif %}>
+            {{ project.title }}
+        </option>
+        {% endfor %}
+    </select>
+</div>

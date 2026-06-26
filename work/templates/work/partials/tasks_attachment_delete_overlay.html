@@ -1,0 +1,19 @@
+{# حذف پیوست: دیالوگ سفارشی (به‌جای window.confirm) روی مودال‌های تسک #}
+<div id="workTaskAttachmentDeleteOverlay" class="work-task-attachment-delete-overlay" aria-hidden="true" role="presentation">
+    <div class="work-task-attachment-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="workTaskAttachmentDeleteTitle">
+        <div class="work-task-attachment-delete-dialog__header">
+            <i class="feather icon-trash-2" aria-hidden="true"></i>
+            <span id="workTaskAttachmentDeleteTitle">حذف پیوست</span>
+        </div>
+        <p class="work-task-attachment-delete-dialog__body">
+            این فایل از پیوست‌های تسک حذف شود؟ این عمل قابل بازگشت نیست.
+        </p>
+        <div class="work-task-attachment-delete-dialog__actions">
+            <button type="button" class="modern-btn modern-btn-ghost" id="workTaskAttachmentDeleteCancelBtn">انصراف</button>
+            <button type="button" class="modern-btn modern-btn-danger" id="workTaskAttachmentDeleteConfirmBtn">
+                <i class="feather icon-trash-2 mr-1 ml-1" style="font-size:14px;"></i>
+                حذف پیوست
+            </button>
+        </div>
+    </div>
+</div>

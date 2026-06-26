@@ -1,0 +1,120 @@
+{% load jalali_tags %}
+
+<style>
+    .select2-container .select2-selection--single{
+        height: 43px !important;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__clear{
+        top: auto !important
+    }
+
+    .modal-fullscreen{
+        width: 80vw;
+        max-width: none;
+        height: 100%;
+        margin: 0 auto;
+        justify-content: center;
+        margin-top: 15px;
+    }
+
+    .select2-selection__rendered{
+        line-height: 20.5px !important
+    }
+</style>
+<div class="modal fade" id="change_work_time" aria-labelledby="change_work_time_Label" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form action="." method="POST" autocomplete="off">
+                {% csrf_token %}
+                <!-- form errors -->
+                {% if form.errors %}
+                    <div class="p-3 pb-0">
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <div class="alert alert-danger">
+                                <strong>{{ field.label }}:&nbsp;</strong><span>{{ error|escape }}</strong>
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            <strong>{{ error|escape }}</strong>
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% endif %}
+                
+                <div class="modal-body pt-4">
+                    <div class="row">
+                        {% if request.user.is_superuser %}
+                        <div class="col-lg-12 col-md-12 col-12">
+                            <div class="form-group">
+                                <label for="selected_user_id">کاربر مربوطه</label>
+                                <select class="d-inline-block custom_filter js-example-basic-single select2-hidden-accessible"
+                                    name="selected_user_id" data-select2-id="selected_user_id" tabindex="-1" aria-hidden="true">
+                                    {% for user in all_users %}
+                                        <option value=""></option>
+                                        <option value="{{ user.id }}" {% if user.id|stringformat:"i" == request.GET.selected_user_id %}selected{% endif %}>
+                                            {{ user }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        {% endif %}
+                        <div class="col-lg-12 col-12">
+                            <div class="form-group">
+                                <label >ساعت کار *</label>
+                                <select class="select2 select2_in_modal add_new_task_select2" 
+                                    name="work_time" required>
+                                    <option></option>
+                                    {% for item in all_work_times %}
+                                        <option value="{{ item }}">{{ item }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <h6 class="d-block text-center text-info my-3 font-16">انتخاب تاریخ یا روز</h6>
+                    <div class="row">
+                        <div class="col-lg-6 col-12 ">
+                            <div class="form-group">
+                                <label>از تاریخ</label>
+                                <input class="form-control text-center" data-jdp name="from_date" autocomplete="off"
+                                    placeholder="" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6 col-12 ">
+                            <div class="form-group">
+                                <label>تا تاریخ</label>
+                                <input class="form-control text-center" data-jdp name="to_date" autocomplete="off"
+                                    placeholder="" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="col-lg-12 col-12 ">
+                            <div class="form-group">
+                                <label >انتخاب روز</label>
+                                <select class="select2 select2_in_modal add_new_task_select2" 
+                                    name="day_number" >
+                                    <option></option>
+                                    {% for day_number, day_name in days.items %}
+                                        <option value="{{ day_number|add:1 }}">{{ day_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">ثبت تغییرات <i class="feather icon-save"></i></button>
+                    <button type="button" class="btn btn-secondary ml-auto" data-dismiss="modal">انصراف</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

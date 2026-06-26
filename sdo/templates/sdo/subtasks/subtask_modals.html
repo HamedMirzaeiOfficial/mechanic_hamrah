@@ -1,0 +1,224 @@
+{% load jalali_tags %}
+
+{% comment %} remove subtask modals {% endcomment %}
+{% if request.has_admin_access or subtask.doer == request.user %}
+    {% if not subtask.is_done or request.has_admin_access %}
+    <div class="modal fade" id="remove_subtask_{{ subtask.pk }}" tabindex="-1"
+        aria-labelledby="remove_subtask_{{ subtask.pk }}_label" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="remove_subtask_{{ subtask.pk }}_label">آیا از
+                        حذف زیرمجموعه مطمئن هستید؟</h5>
+                </div>
+                <div class="modal-body">
+                    <span class="text-dark">
+                        {{ subtask.pk }} - {{ subtask.subtask_description }}
+                    </span>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary ml-1" data-dismiss="modal">خیر</button>
+                    <a href="{% url 'sdo:subtask-delete' subtask.pk %}" class="btn btn-danger">بله حذف شود</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endif %}
+
+{% comment %} edit subtask modal {% endcomment %}
+<div class="modal fade" id="edit_subtask_{{ subtask.pk }}" 
+    aria-labelledby="edit_subtask_{{ subtask.pk }}_Label"
+    aria-hidden="true" tabindex="-1">
+    <div class="modal-dialog task-edit-modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="edit_subtask_{{ subtask.pk }}_Label">مشخصات زیرمجموعه
+                    {{ subtask.pk }}#</h5>
+            </div>
+            {% if subtask.is_final %}
+            <p class="px-3 pt-3 pb-1 m-0 text-success font-16">
+                <i class="feather icon-shield"></i>
+                کاربر محترم، زمانیکه کار به اتمام رسید، تیک انجام این زیرمجموعه را بزنید.
+            </p>
+            {% endif %}
+            <form id="subtask-edit-form" action="{% url 'sdo:subtask-update' subtask.pk %}" method="POST" autocomplete="off">
+                {% csrf_token %}
+                
+                <div class="modal-body">    
+                    <div class="row">
+                        <div class="form-group col-12 col-lg-8 col-md-6">
+                            {% if request.has_admin_access or subtask.doer == request.user or request.user == subtask.taskid.get_project_manager %}
+                            <label for="title">عنوان زیرمجموعه*</label>
+                            <input type="text" class="form-control" name="subtask_description"
+                            value="{{ subtask.subtask_description }}" id="title" placeholder="یک عنوان وارد کنید"
+                            title="" required>
+                            {% else %}
+                            <label for="title" class="text-dark font-16">عنوان زیرمجموعه: </label>
+                            <span class="text-muted">
+                                {{ subtask.subtask_description }}
+                              </span>
+                            {% endif %}
+                            
+                        </div>
+                        <div class="form-group col-12 col-lg-4 col-md-6">
+                            {% if request.has_admin_access or subtask.doer == request.user or request.user == subtask.taskid.get_project_manager %}
+                                <label>واگذاری زیرمجموعه*</label>
+                                {% if subtask.manager_approval %}
+                                <select class="select2_in_modal" name="assigned_to"
+                                    id="invited_users_subtask_{{ subtask.pk }}" required>
+                                    <option value="{{ subtask.assigned_to.pk }}"
+                                    selected>
+                                        {{ subtask.assigned_to.get_full_name }} (مدیر پروژه)
+                                    </option>
+                                </select>
+                                {% else %}
+                                    {% if request.path == '/subtasks/' %}
+                                    <select class="select2_in_modal" name="assigned_to"
+                                        id="invited_users_subtask_{{ subtask.pk }}" required>
+                                        
+                                        {% for user in subtask.taskid.todo_list.get_members %}
+                                        <option value="{{ user.pk }}"
+                                        {% if user == subtask.assigned_to %}selected{% endif %}>
+                                            {{ user.get_full_name }} ~ {{ user.get_username }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    {% else %}
+                                    <select class="select2_in_modal" name="assigned_to"
+                                        id="invited_users_subtask_{{ subtask.pk }}" required>
+                                        {% for the_user in all_users %}
+                                        <option value="{{ the_user.id }}"
+                                            {% if subtask.assigned_to.id == the_user.id %}selected{% endif %}>
+                                            {{ the_user.get_full_name }} ~ {{ the_user.get_username }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    {% endif %}
+                                {% endif %}
+                            {% else %}
+                            <label for="title" class="text-dark font-16">واگذاری: </label>
+                                <span class="text-muted">
+                                    {{ subtask.assigned_to }}
+                                </span>
+                            {% endif %}
+                            
+                        </div>
+
+                        <div class="col-12 col-lg-4">
+                            <div class="form-group">
+                                <label for="priority">ارزش کار*</label>
+                                <select class="js-example-basic-single" id="priority-subtask-{{ subtask.pk }}"
+                                    name="priority">
+                                    <option></option>
+                                    {% for i in priority_numbers %}
+                                    <option {% if subtask.priority == i %}selected{% endif %} value={{ i }}>
+                                        {{ i }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group col-12 col-lg-4">
+                            <div class="form-group">
+                                <label class="text-muted d-flex justify-content-center">تاریخ
+                                    ددلاین*</label>
+                                <input class="form-control text-center" data-jdp name="deadline"
+                                    placeholder="{{ subtask.get_jalali_deadline }}"
+                                    value="{{ subtask.deadline|to_jalali:'%Y/%m/%d' }}" 
+                                    required autocomplete="off">
+                                <span class="pt-2 font-12 text-center text-danger">امکان تمدید تاریخ وجود ندارد.</span>
+                            </div>
+                        </div>
+
+                        {% comment %} {% if not subtask.is_final %}
+                            <div class="form-group col-12 col-lg-4">
+                                <div class="form-group">
+                                    <label class="text-muted d-flex justify-content-center">تاریخ
+                                        ددلاین*</label>
+                                    <h6 class="text-center pt-3 text-muted">{{ subtask.get_jalali_deadline }} (غیر قابل تمدید)</h6>
+                                    <input class="form-control text-center" data-jdp name="deadline"
+                                        placeholder="{{ subtask.get_jalali_deadline }}"
+                                        value="{{ subtask.deadline|to_jalali:'%Y/%m/%d' }}" 
+                                        required autocomplete="off" disabled type='hidden'>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="form-group col-12 col-lg-4">
+                                <div class="form-group">
+                                    <label class="text-muted d-flex justify-content-center">تاریخ
+                                        ددلاین*</label>
+                                    <input class="form-control text-center" data-jdp name="deadline"
+                                        placeholder="{{ subtask.get_jalali_deadline }}"
+                                        value="{{ subtask.deadline|to_jalali:'%Y/%m/%d' }}" 
+                                        required autocomplete="off">
+                                </div>
+                            </div>
+                        {% endif %} {% endcomment %}
+
+                        <div class="form-group mb-0 mt-2 col-12 col-lg-12">
+                            <div class="checkbox checkbox-primary checkbox-fill d-inline">
+                                <input type="checkbox" name="is_done" id="is_done-subtask{{ subtask.pk }}"
+                                    {% if subtask.is_done %}checked="" {% endif %}>
+                                <label for="is_done-subtask{{ subtask.pk }}" class="cr">زیرمجموعه انجام شده
+                                    است</label>
+                            </div>
+                        </div>
+
+                        {% if subtask.assigned_to != subtask.doer %}
+                        <div class="col-12 mt-3">
+                            <h6 class="text-muted">
+                                <i class="feather icon-user text-info"></i>
+                                <i class="feather icon-arrow-left text-info"></i>
+                                <i class="feather icon-user text-info"></i>
+                                این زیرمجموعه کار توسط 
+                                <span class="font-italic">
+                                    {{ subtask.doer }}
+                                </span> به 
+                                <span class="font-italic">
+                                    {{ subtask.assigned_to }}
+                                </span>
+                                 واگذار شده است.    
+                            </h6>
+                        </div>
+                        {% endif %}
+
+                        {% if subtask.editing_times %}
+                        <div class="col-12 mt-3">
+                            <h6 class="text-muted">
+                                <i class="feather icon-edit-1 text-info"></i>
+                               تاریخ ددلاین این زیرمجموعه <span class="text-info font-weight-bold">
+                                {{ subtask.editing_times }}
+                               </span> بار تمدید شده است.   
+                            </h6>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                </div>
+                <div class="modal-footer d-block">
+                    {% if request.path == '/subtasks/' %}
+                    <button type="submit" class="btn btn-success" name="next_page_url"
+                        value="subtasks">ثبت</button>
+                    {% else %}
+                    <button type="submit" class="btn btn-success" name="next_page_url"
+                        value="task-details">ثبت</button>
+                    {% endif %}
+
+                    <button type="button" class="btn btn-secondary ml-auto" data-dismiss="modal">انصراف</button>
+                    
+                    {% if not subtask.is_final %}
+                    {% if request.has_admin_access or subtask.doer == request.user %}
+                    {% if not subtask.is_done or request.has_admin_access %}
+                    <button type="button" data-dismiss="modal" data-toggle="modal"
+                    data-target="#remove_subtask_{{ subtask.pk }}" 
+                    class="btn btn-danger ml-auto float-right">حذف زیرمجموعه</button>
+                    {% endif %}
+                    
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

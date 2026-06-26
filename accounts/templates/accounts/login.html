@@ -1,0 +1,58 @@
+{% extends 'accounts/base_login.html' %}
+{% load widget_tweaks %}
+
+{% block title %}{% endblock title %}
+
+{% block form_title %}
+
+<span class="font-15">
+    ورود به حساب کاربری
+</span>
+
+{% endblock form_title %}
+
+
+{% block form_inputs %}
+{% if form.errors %}
+<span class="my-2 text-muted">
+    <span class="text-danger">نام کاربری یا کلمه عبور صحیح نمی‌باشد!</span>
+</span>
+<br>
+<br>
+{% endif %}
+<div class="input-group mb-3" dir="ltr">
+    {% render_field form.username class="form-control text-center" title="" placeholder="نام کاربری" %}
+</div>
+<div class="input-group mb-0" dir="ltr">
+    {% render_field form.password class="form-control text-center" title="" placeholder="کلمه عبور" %}
+</div>
+
+<p class="text-muted text-left mb-3 pt-1">
+    <a class="justify-content-end text-muted font-12 d-flex" href="/password_reset/">
+        بازیابی کلمه عبور
+        <i class="feather icon-eye align-self-center mr-1"></i>
+    </a>
+</p>
+{% endblock form_inputs %}
+
+
+{% block form_button %}وارد شوید{% endblock form_button %}
+
+
+{% block form_footer %}
+
+
+{% comment %} <p class="my-2 text-muted">
+    <a class="text-blue d-flex justify-content-center align-self-center" href="{% url 'accounts:signup' %}">
+        <i class="feather icon-user-plus align-self-center ml-1 font-16"></i>
+        ایجاد حساب کاربری جدید</a>
+</p> {% endcomment %}
+
+<p class="my-2 text-muted">
+    <a class="text-blue d-flex justify-content-center align-self-center" 
+        href="{% url 'accounts:sms-login' %}">
+        <i class="feather icon-smartphone align-self-center ml-1 font-16"></i>
+        ورود با رمز یکبار مصرف
+    </a>
+</p>
+{% endblock form_footer %}

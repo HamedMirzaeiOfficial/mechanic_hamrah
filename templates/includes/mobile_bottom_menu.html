@@ -1,0 +1,28 @@
+{% if request.user.is_authenticated %}
+<nav class="mobile-bottom-menu d-flex d-lg-none shadow-sm" aria-label="منوی اصلی موبایل">
+    <a href="{% url 'main:dashboard' %}" class="menu__item {% if request.path == '/dashboard/' %}active{% endif %}">
+        <i class="fas fa-home" aria-hidden="true"></i>
+        <span class="menu__item-label">خانه</span>
+    </a>
+
+    <a href="{% url 'work:tasks' %}" class="menu__item {% if '/work/tasks' in request.path %}active{% endif %}">
+        <i class="fas fa-tasks" aria-hidden="true"></i>
+        <span class="menu__item-label">تسک‌ها</span>
+    </a>
+
+    <a href="{% url 'board:board-list' %}" class="menu__item {% if request.path == '/board/' or request.path|slice:':7' == '/board/' %}active{% endif %}">
+        <i class="fas fa-columns" aria-hidden="true"></i>
+        <span class="menu__item-label">بردها</span>
+    </a>
+
+    <a href="/chat/" class="menu__item {% if request.path|slice:':6' == '/chat/' %}active{% endif %}">
+        <i class="fas fa-comments" aria-hidden="true"></i>
+        <span class="menu__item-label">گفتگو</span>
+    </a>
+
+    <a href="{% url 'main:mobile-more-tools' %}" class="menu__item {% if '/mobile/more/' in request.path %}active{% endif %}">
+        <i class="fas fa-th-large" aria-hidden="true"></i>
+        <span class="menu__item-label">بیشتر</span>
+    </a>
+</nav>
+{% endif %}

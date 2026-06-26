@@ -1,0 +1,67 @@
+{% if users_data_table %}
+<div class="">
+    {% comment %} <div class="card-header">
+        <h6 class="d-flex justify-content-center font-16 mb-0 text-dark font-weight-bold">روند ارزش کار روزانه
+             (
+                {% if request.GET.user in 'all, ' %}
+                همه کاربرها
+                {% else %}
+                {{ the_filtered_user.get_full_name|default:request.user.get_full_name }}
+                {% endif %}
+
+                - 
+                {{ the_filtered_project.title |default:' همه پروژه‌ها'}}
+             )
+        </h6>
+    </div> {% endcomment %}
+    <div class="card-block table-border-style">
+        <div class="table-responsive tableFixHead" style="height: 300px;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        {% if request.GET.user in 'all, ' %}
+                        <th class="text-right">واگذاری</th>
+                        {% endif %}
+
+                        <th class="text-right">کار</th>
+                        <th>پروژه</th>
+                        <th width="100">ارزش کار</th>
+                        <th width="100">تاریخ ددلاین</th>
+                        <th width="200">ایجاد توسط</th>
+                        <th width="200">وضعیت</th>
+                        <th width="200">وضعیت مدیر پروژه</th>
+                        <th width="200">وضعیت مدیریت کل</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in users_data_table %}
+                        <tr>
+                            {% if request.GET.user in 'all, ' %}
+                                <td class="text-right">{{ item.assigned_to|truncatechars:90 }}</td>
+                            {% endif %}
+                            <td class="text-right">
+                                <a href="{% url "work:tasks" %}?search=id-{{ item.id }}&all_dates=on">
+                                    {{ item.title|truncatechars:90 }}
+                                </a>
+                            </td>
+                            <td class="text-center">{{ item.project.title|truncatechars:30 }}</td>
+                            <td>{{ item.get_priority }}</td>
+                            <td>{{ item.get_deadline }}</td>
+                            <td>
+                                {% if item.created_by != item.assigned_to %}
+                                    {{ item.created_by }}
+                                {% else %}
+                                    خود
+                                {% endif %}
+                            </td>
+                            <td><span class="badge theme-bg text-white font-12 p-1">انجام شده</span></td>
+                            <td><span class="badge theme-bg text-white font-12 p-1">{{ item.get_pm_status }}</span></td>
+                            <td><span class="badge theme-bg text-white font-12 p-1">{{ item.get_admin_status }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}

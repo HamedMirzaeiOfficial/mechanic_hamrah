@@ -1,0 +1,1010 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+{% load jalali_tags %}
+
+{% block title %}تاریخچه حقوق{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+{% include "finance/includes/shared_styles.html" %}
+<style>
+    body {
+        background-color: rgba(92,202,238,0.41);
+    }
+    
+    /* Filter Sidebar Styles */
+    .filter-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1040;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    
+    .filter-sidebar {
+        position: fixed;
+        top: 0;
+        left: -400px;
+        width: 400px;
+        height: 100vh;
+        background: white;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        z-index: 1050;
+        transition: left 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .filter-sidebar.active {
+        left: 0;
+    }
+    
+    .filter-sidebar-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(to left, #ffbd47 0%, #ff7b61 100%);
+        color: #212529;
+    }
+    
+    .filter-sidebar-header h5 {
+        font-weight: 700;
+        margin: 0;
+        color: #212529;
+    }
+    
+    .close-filter-btn {
+        background: rgba(33, 37, 41, 0.08);
+        border: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        color: #212529;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .close-filter-btn:hover {
+        background: rgba(33, 37, 41, 0.14);
+        transform: rotate(90deg);
+    }
+    
+    .filter-sidebar-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.5rem;
+    }
+    
+    .filter-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .filter-label {
+        display: flex;
+        align-items: center;
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 13px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .filter-label i {
+        color: #4565ff;
+        font-size: 14px;
+    }
+    
+    .filter-input,
+    .filter-select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        background: white;
+        color: #2d3748;
+    }
+    
+    .filter-input:focus,
+    .filter-select:focus {
+        outline: none;
+        border-color: #4565ff;
+        box-shadow: 0 0 0 4px rgba(69, 101, 255, 0.12);
+    }
+    
+    .filter-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: left 0.75rem center;
+        background-size: 16px 12px;
+        padding-left: 2.5rem;
+    }
+    
+    .filter-sidebar-footer {
+        padding: 1.5rem;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        gap: 1rem;
+        background: #f8f9fa;
+    }
+    
+    .btn-filter-apply,
+    .btn-filter-reset {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-filter-apply {
+        background: linear-gradient(to left, #ffbd47 0%, #ff7b61 100%);
+        color: #212529;
+    }
+    
+    .btn-filter-apply:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 123, 97, 0.35);
+        color: #212529;
+    }
+    
+    .btn-filter-reset {
+        background: #e2e8f0;
+        color: #4a5568;
+    }
+    
+    .btn-filter-reset:hover {
+        background: #cbd5e0;
+    }
+    
+    /* Table Styles */
+    .table-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        border: none;
+    }
+    
+    .table-container .card-body {
+        padding: 1.5rem;
+    }
+    
+    .table {
+        margin-bottom: 0;
+    }
+    
+    .table thead th {
+        background: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+        font-weight: 600;
+        color: #495057;
+        padding: 1rem;
+        white-space: nowrap;
+    }
+    
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+    }
+    
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .action-btns {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .btn-edit {
+        background: linear-gradient(135deg, #4565ff 0%, #2f4ae6 100%);
+        color: white;
+        border: none;
+        padding: 0.4rem 1rem;
+        border-radius: 8px;
+        font-size: 13px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .btn-edit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(69, 101, 255, 0.35);
+    }
+    
+    .btn-delete {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border: none;
+        padding: 0.4rem 1rem;
+        border-radius: 8px;
+        font-size: 13px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .btn-delete:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+    }
+    
+    .salary-badge {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    
+    .empty-state-icon {
+        font-size: 4rem;
+        color: #cbd5e0;
+        margin-bottom: 1rem;
+    }
+    
+    .empty-state-text {
+        color: #718096;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+    
+    /* Modern Header Section - minimal */
+    .modern-header-section {
+        background: white;
+        padding: 0.75rem 1.25rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    .modern-header-section h4 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+    .btn-filter-toggle,
+    .btn-export-excel,
+    .btn-add-entry {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        position: relative;
+    }
+    
+    .btn-filter-toggle {
+        background: #f7fafc;
+        color: #4a5568;
+        border: 2px solid #e2e8f0;
+    }
+    
+    .btn-filter-toggle:hover {
+        background: #edf2f7;
+        border-color: #cbd5e0;
+        transform: translateY(-2px);
+    }
+
+    .btn-export-excel {
+        background: #f7fafc;
+        color: #4a5568;
+        border: 2px solid #e2e8f0;
+        text-decoration: none;
+    }
+
+    .btn-export-excel:hover {
+        background: #edf2f7;
+        border-color: #cbd5e0;
+        transform: translateY(-2px);
+        color: #4a5568;
+        text-decoration: none;
+    }
+    
+    .filter-badge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: #ef4444;
+        color: white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    
+    .btn-add-entry {
+        background: linear-gradient(to left, #ffbd47 0%, #ff7b61 100%);
+        color: #212529;
+        box-shadow: 0 4px 15px rgba(255, 123, 97, 0.35);
+    }
+    
+    .btn-add-entry:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 123, 97, 0.45);
+        color: #212529;
+    }
+
+    .btn-salary-missing-coverage {
+        background: #fffbeb;
+        color: #b45309;
+        border: 2px solid #fcd34d;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        position: relative;
+    }
+    .btn-salary-missing-coverage:hover {
+        background: #fef3c7;
+        border-color: #f59e0b;
+        color: #92400e;
+    }
+    .btn-salary-missing-coverage.has-warnings {
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+    .salary-missing-badge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: #dc2626;
+        color: white;
+        border-radius: 50%;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    #salaryMissingCoverageModal .modern-modal .modal-content {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+    }
+    #salaryMissingCoverageModal .modern-modal-header {
+        border-top: 4px solid #f59e0b;
+    }
+    #salaryMissingCoverageModal .missing-coverage-intro {
+        background: #fffbeb;
+        border: 1px solid #fcd34d;
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        font-size: 13px;
+        color: #78350f;
+        margin-bottom: 1rem;
+        line-height: 1.65;
+    }
+    #salaryMissingCoverageModal .table-missing-coverage th {
+        white-space: nowrap;
+        font-size: 13px;
+    }
+    #salaryMissingCoverageModal .table-missing-coverage td {
+        font-size: 13px;
+        vertical-align: middle;
+    }
+    
+    .gap-2 {
+        gap: 0.5rem;
+    }
+    
+    @media (max-width: 768px) {
+        .modern-header-section {
+            padding: 0.65rem 1rem;
+        }
+        .modern-header-section .d-flex.justify-content-between > div:first-child { display: none !important; }
+        .modern-header-section .d-flex.justify-content-between { justify-content: flex-end; gap: 0.5rem; }
+        .btn-filter-toggle,
+        .btn-add-entry {
+            padding: 0.5rem 0.85rem;
+            font-size: 12px;
+        }
+    }
+
+</style>
+{% endblock stylesheets %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-home ml-1"></i></a></li>
+    <li class="breadcrumb-item"><a href="{{ request.path }}">تاریخچه حقوق</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+{% block content %}
+{% include "finance/salary_history/form.html" %}
+
+<!-- Filter Overlay -->
+<div class="filter-overlay" id="filterOverlay"></div>
+
+<!-- Filter Sidebar -->
+<div class="filter-sidebar" id="filterSidebar">
+    <div class="filter-sidebar-header">
+        <h5 class="mb-0">
+            <i class="fas fa-filter ml-2"></i>
+            فیلترها
+        </h5>
+        <button class="close-filter-btn" id="closeFilterSidebar">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    
+    <div class="filter-sidebar-body">
+        <form id="filterForm">
+            <!-- User Filter -->
+            <div class="filter-group">
+                <label class="filter-label">
+                    <i class="fas fa-user ml-2"></i>
+                    کاربر
+                </label>
+                <select class="filter-select" name="user" id="filter_user">
+                    <option value="">همه کاربران</option>
+                    {% for user in all_users %}
+                    <option value="{{ user.id }}" {% if selected_user_id == user.id|stringformat:"s" %}selected{% endif %}>
+                        {{ user.get_full_name|default:user.username }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+    
+    <div class="filter-sidebar-footer">
+        <button class="btn-filter-apply" id="applyFilters">
+            <i class="fas fa-check ml-2"></i>
+            اعمال فیلتر
+        </button>
+        <button class="btn-filter-reset" id="resetFilters">
+            <i class="fas fa-redo ml-2"></i>
+            پاک کردن
+        </button>
+    </div>
+</div>
+
+<div class="main-body">
+    <div class="page-wrapper">
+        <!-- Modern Header -->
+        <div class="modern-header-section mb-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div class="d-flex align-items-center flex-wrap">
+                    <h4 class="mb-0 font-weight-bold">
+                        <i class="feather icon-dollar-sign ml-2"></i>
+                        تاریخچه حقوق کاربران
+                    </h4>
+                    <span class="badge badge-info mr-3" style="font-size: 12px; padding: 0.4rem 0.8rem;">
+                        {{ salary_history|length|default:"0"|intcomma:False }} مورد
+                    </span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn-filter-toggle" id="openFilterSidebar">
+                        <i class="fas fa-filter ml-2"></i>
+                        فیلترها
+                        {% if request.GET.user %}
+                        <span class="filter-badge">1</span>
+                        {% endif %}
+                    </button>
+                    <a href="{% url 'finance:salary-history-export' %}" class="btn-export-excel js-export-with-filters" data-base-url="{% url 'finance:salary-history-export' %}" title="خروجی اکسل (براساس فیلتر فعلی)">
+                        <i class="fas fa-file-excel ml-2"></i>
+                        خروجی اکسل
+                    </a>
+                    <button type="button" class="btn-salary-missing-coverage" id="btnSalaryMissingCoverage" data-toggle="modal" data-target="#salaryMissingCoverageModal" title="بازه‌های بدون تاریخچه حقوق (بر اساس تسک‌های تاییدشده)">
+                        <i class="fas fa-exclamation-triangle ml-2"></i>
+                        هشدار پوشش حقوق
+                        <span class="salary-missing-badge d-none" id="salaryMissingCoverageBadge">0</span>
+                    </button>
+                    <button class="btn-add-entry" data-toggle="modal" data-target="#add_salary_history">
+                        <i class="feather icon-plus ml-2"></i>
+                        افزودن تاریخچه جدید
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Table Card -->
+        <div class="card table-container">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>کاربر</th>
+                                <th>حقوق (ریال)</th>
+                                <th>بیمه ماهانه (ریال)</th>
+                                <th>از تاریخ</th>
+                                <th>تا تاریخ</th>
+                                <th>توضیحات</th>
+                                <th>تاریخ ثبت</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for salary in salary_history %}
+                            <tr>
+                                <td>
+                                    <strong>{{ salary.user.get_full_name|default:salary.user.username }}</strong>
+                                </td>
+                                <td>
+                                    <span class="salary-badge">{{ salary.get_salary_formatted }} ریال</span>
+                                </td>
+                                <td>
+                                    <span class="salary-badge">{{ salary.get_monthly_insurance_formatted }} ریال</span>
+                                </td>
+                                <td>{{ salary.date_from|to_jalali:'%Y/%m/%d' }}</td>
+                                <td>
+                                    {% if salary.date_to %}
+                                        {{ salary.date_to|to_jalali:'%Y/%m/%d' }}
+                                    {% else %}
+                                        <span class="badge badge-success">فعلی</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if salary.description %}
+                                        {{ salary.description|truncatewords:10 }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ salary.get_created_at }}</td>
+                                <td>
+                                    <div class="action-btns">
+                                        <button type="button" class="btn-edit" data-toggle="modal" data-target="#edit_salary_history_{{ salary.pk }}">
+                                            <i class="feather icon-edit-2"></i>
+                                            ویرایش
+                                        </button>
+                                        <button type="button" class="btn-delete" data-toggle="modal" data-target="#delete_salary_history_{{ salary.pk }}">
+                                            <i class="feather icon-trash-2"></i>
+                                            حذف
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8">
+                                    <div class="empty-state">
+                                        <div class="empty-state-icon">
+                                            <i class="feather icon-dollar-sign"></i>
+                                        </div>
+                                        <p class="empty-state-text">هیچ تاریخچه‌ای ثبت نشده است</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="mt-4" id="paginationContainer">
+            {% if is_paginated %}
+            <div class="d-flex justify-content-center">
+                <nav>
+                    <ul class="pagination">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.user %}&user={{ request.GET.user }}{% endif %}">قبلی</a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if request.GET.user %}&user={{ request.GET.user }}{% endif %}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.user %}&user={{ request.GET.user }}{% endif %}">بعدی</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="salaryMissingCoverageModal" tabindex="-1" role="dialog" aria-labelledby="salaryMissingCoverageModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modern-modal" role="document">
+        <div class="modal-content">
+            <div class="modern-modal-header">
+                <h5 class="modal-title mb-0" id="salaryMissingCoverageModalTitle">
+                    <i class="fas fa-exclamation-triangle ml-2 text-warning"></i>
+                    هشدار: بازه‌های بدون تاریخچه حقوق
+                </h5>
+                <button type="button" class="close-btn" data-dismiss="modal" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modern-modal-body" id="salaryMissingCoverageModalBody">
+                <div class="text-center py-4 text-muted">
+                    <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    <p class="mt-2 mb-0">در حال بارگذاری...</p>
+                </div>
+            </div>
+            <div class="modern-modal-footer">
+                <button type="button" class="modern-btn modern-btn-cancel" data-dismiss="modal">بستن</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for salary in salary_history %}
+<!-- Edit Modal for {{ salary.pk }} -->
+<div class="modal fade finance-form-modal" id="edit_salary_history_{{ salary.pk }}" tabindex="-1" role="dialog" aria-labelledby="edit_salary_history_title_{{ salary.pk }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered finance-form-modal-dialog finance-form-modal-dialog--wide" role="document">
+        <div class="modal-content">
+            <div class="modal-header finance-form-modal-header">
+                <h5 class="modal-title mb-0" id="edit_salary_history_title_{{ salary.pk }}">
+                    <i class="feather icon-edit-2 ml-1"></i>
+                    ویرایش تاریخچه حقوق
+                </h5>
+                <button type="button" class="close finance-form-modal-close" data-dismiss="modal" aria-label="Close">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <form method="post" action="{% url 'finance:salary-history-update' salary.pk %}">
+                {% csrf_token %}
+                <div class="modal-body finance-form-modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="finance-form-label" for="edit_sh_user_{{ salary.pk }}">کاربر <span class="text-danger">*</span></label>
+                                <select name="user" id="edit_sh_user_{{ salary.pk }}" class="form-control form-control-sm" required>
+                                    {% for user in all_users %}
+                                    <option value="{{ user.id }}" {% if salary.user.id == user.id %}selected{% endif %}>
+                                        {{ user.get_full_name|default:user.username }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="finance-form-label" for="edit_sh_salary_{{ salary.pk }}">حقوق (ریال) <span class="text-danger">*</span></label>
+                                <input type="text" name="salary" id="edit_sh_salary_{{ salary.pk }}" class="form-control form-control-sm salary-input" value="{{ salary.salary|floatformat:0|intcomma:False }}" required data-salary-value="{{ salary.salary }}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="finance-form-label" for="edit_sh_insurance_{{ salary.pk }}">بیمه ماهانه (ریال)</label>
+                                <input type="text" name="monthly_insurance" id="edit_sh_insurance_{{ salary.pk }}" class="form-control form-control-sm salary-input" value="{{ salary.monthly_insurance|floatformat:0|intcomma:False }}" data-salary-value="{{ salary.monthly_insurance|default:'0' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="finance-form-label" for="edit_sh_date_from_{{ salary.pk }}">از تاریخ <span class="text-danger">*</span></label>
+                                <input type="text" name="date_from" id="edit_sh_date_from_{{ salary.pk }}" class="form-control form-control-sm {% if form.date_from.errors %}is-invalid{% endif %}" data-jdp value="{% if form.date_from.value %}{{ form.date_from.value }}{% else %}{{ salary.date_from|to_jalali:'%Y/%m/%d' }}{% endif %}" required autocomplete="off" placeholder="انتخاب تاریخ">
+                                {% if form.date_from.errors %}
+                                    {% for error in form.date_from.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="edit_sh_date_to_{{ salary.pk }}">تا تاریخ</label>
+                                <input type="text" name="date_to" id="edit_sh_date_to_{{ salary.pk }}" class="form-control form-control-sm {% if form.date_to.errors %}is-invalid{% endif %}" data-jdp value="{% if form.date_to.value %}{{ form.date_to.value }}{% elif salary.date_to %}{{ salary.date_to|to_jalali:'%Y/%m/%d' }}{% endif %}" placeholder="خالی = حقوق فعلی" autocomplete="off">
+                                {% if form.date_to.errors %}
+                                    {% for error in form.date_to.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                                <small class="form-text text-muted">خالی بگذارید برای حقوق فعلی.</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="finance-form-label" for="edit_sh_description_{{ salary.pk }}">توضیحات</label>
+                                <textarea name="description" id="edit_sh_description_{{ salary.pk }}" class="form-control form-control-sm" rows="2" placeholder="اختیاری">{{ salary.description|default:'' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer finance-form-modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary finance-form-btn-cancel" data-dismiss="modal"><i class="feather icon-x ml-1"></i>انصراف</button>
+                    <button type="submit" class="btn btn-sm finance-form-btn-submit"><i class="feather icon-check ml-1"></i>ذخیره تغییرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal for {{ salary.pk }} -->
+<div class="modal fade finance-form-modal finance-form-modal--danger" id="delete_salary_history_{{ salary.pk }}" tabindex="-1" role="dialog" aria-labelledby="delete_salary_history_title_{{ salary.pk }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered finance-form-modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header finance-form-modal-header">
+                <h5 class="modal-title mb-0" id="delete_salary_history_title_{{ salary.pk }}">
+                    <i class="feather icon-alert-triangle ml-1"></i>
+                    تایید حذف
+                </h5>
+                <button type="button" class="close finance-form-modal-close" data-dismiss="modal" aria-label="Close">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body finance-form-modal-body finance-delete-modal-body text-center">
+                <div class="finance-delete-icon-wrap">
+                    <i class="feather icon-trash-2"></i>
+                </div>
+                <h6 class="finance-delete-title mb-3">آیا از حذف این تاریخچه مطمئن هستید؟</h6>
+                <p class="finance-delete-detail mb-2">
+                    کاربر: <strong class="text-dark">{{ salary.user.get_full_name|default:salary.user.username }}</strong><br>
+                    حقوق: <strong class="text-dark">{{ salary.get_salary_formatted }} ریال</strong><br>
+                    بیمه ماهانه: <strong class="text-dark">{{ salary.get_monthly_insurance_formatted }} ریال</strong><br>
+                    از تاریخ: <strong class="text-dark">{{ salary.date_from|to_jalali:'%Y/%m/%d' }}</strong>
+                </p>
+                <p class="text-danger small mb-0">این عملیات غیرقابل بازگشت است.</p>
+            </div>
+            <div class="modal-footer finance-form-modal-footer">
+                <button type="button" class="btn btn-sm btn-outline-secondary finance-form-btn-cancel" data-dismiss="modal"><i class="feather icon-x ml-1"></i>انصراف</button>
+                <form method="post" action="{% url 'finance:salary-history-delete' salary.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger finance-form-btn-danger"><i class="feather icon-trash-2 ml-1"></i>بله، حذف شود</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+function salaryMissingCoverageReportUrl() {
+    var base = '{% url "finance:salary-history-missing-coverage" %}';
+    var params = new URLSearchParams(window.location.search);
+    var user = params.get('user');
+    return user ? (base + '?user=' + encodeURIComponent(user)) : base;
+}
+
+function renderSalaryMissingCoverageModal(data) {
+    var $body = $('#salaryMissingCoverageModalBody');
+    if (data.error) {
+        $body.html('<div class="alert alert-danger mb-0">' + data.error + '</div>');
+        return;
+    }
+    var count = data.count || 0;
+    if (count === 0) {
+        $body.html(
+            '<div class="alert alert-success mb-0">' +
+            '<i class="fas fa-check-circle ml-2"></i>' +
+            'بازه‌ای یافت نشد؛ از نظر <strong>رکوردهای تاریخچه حقوق</strong>، تمام روزهای بین اولین/آخرین تسک تاییدشده (و در صورت وجود، از تاریخ عضویت) پوشش داده شده‌اند.' +
+            '</div>'
+        );
+        return;
+    }
+    var uwg = typeof data.users_with_gaps === 'number' ? data.users_with_gaps : '';
+    var intro =
+        '<div class="missing-coverage-intro">' +
+        'هر سطر یک <strong>بازهٔ پیوسته</strong> است که در آن هیچ رکورد تاریخچه حقوقی آن روزها را پوشش نمی‌دهد. ' +
+        'پنجره بررسی از <strong>کمترینِ (تاریخ عضویت، اولین تاریخ تسک)</strong> تا <strong>آخرین تاریخ تسک تاییدشده</strong> است. ' +
+        'یک کاربر می‌تواند چند بازهٔ جدا داشته باشد. برای رفع مشکل، رکورد تاریخچه حقوق با بازهٔ مناسب اضافه یا اصلاح کنید.' +
+        (uwg !== '' ? ' <span class="text-dark font-weight-bold">(' + uwg + ' کاربر)</span>' : '') +
+        '</div>';
+    if (data.truncated) {
+        intro += '<div class="alert alert-warning small mb-2">نمایش ' + (data.returned || 0) + ' بازه از ' + count + ' بازه (محدودیت نمایش).</div>';
+    }
+    var rows = data.ranges || [];
+    var html = intro + '<div class="table-responsive"><table class="table table-sm table-hover table-striped table-missing-coverage mb-0">';
+    html += '<thead class="thead-light"><tr><th>کاربر</th><th>نام کاربری</th><th>از تاریخ (شمسی)</th><th>تا تاریخ (شمسی)</th><th>از (میلادی)</th><th>تا (میلادی)</th></tr></thead><tbody>';
+    for (var i = 0; i < rows.length; i++) {
+        var g = rows[i];
+        html += '<tr><td><strong>' + (g.full_name || '-') + '</strong></td><td>' + (g.username || '-') + '</td>';
+        html += '<td>' + (g.from_jalali || '—') + '</td><td>' + (g.to_jalali || '—') + '</td>';
+        html += '<td dir="ltr">' + (g.from_date || '') + '</td><td dir="ltr">' + (g.to_date || '') + '</td></tr>';
+    }
+    html += '</tbody></table></div>';
+    $body.html(html);
+}
+
+function refreshSalaryMissingCoverageBadge() {
+    $.getJSON(salaryMissingCoverageReportUrl())
+        .done(function(data) {
+            var n = data.count || 0;
+            var $badge = $('#salaryMissingCoverageBadge');
+            var $btn = $('#btnSalaryMissingCoverage');
+            if (n > 0) {
+                $badge.text(n > 999 ? '999+' : String(n)).removeClass('d-none');
+                $btn.addClass('has-warnings');
+            } else {
+                $badge.addClass('d-none');
+                $btn.removeClass('has-warnings');
+            }
+        })
+        .fail(function() {
+            $('#salaryMissingCoverageBadge').addClass('d-none');
+            $('#btnSalaryMissingCoverage').removeClass('has-warnings');
+        });
+}
+
+$(document).ready(function() {
+    refreshSalaryMissingCoverageBadge();
+
+    $('#salaryMissingCoverageModal').on('show.bs.modal', function() {
+        var $body = $('#salaryMissingCoverageModalBody');
+        $body.html(
+            '<div class="text-center py-4 text-muted">' +
+            '<i class="fas fa-spinner fa-spin fa-2x"></i><p class="mt-2 mb-0">در حال بارگذاری...</p></div>'
+        );
+        $.getJSON(salaryMissingCoverageReportUrl())
+            .done(renderSalaryMissingCoverageModal)
+            .fail(function(xhr) {
+                var msg = 'خطا در بارگذاری گزارش';
+                if (xhr.responseJSON && xhr.responseJSON.error) {
+                    msg = xhr.responseJSON.error;
+                }
+                $body.html('<div class="alert alert-danger mb-0">' + msg + '</div>');
+            });
+    });
+
+    // Initialize jalali datepicker for data-jdp inputs
+    if (typeof jalaliDatepicker !== 'undefined') {
+        jalaliDatepicker.startWatch();
+    }
+    
+    // Filter Sidebar Functionality
+    $('#openFilterSidebar').on('click', function() {
+        $('#filterSidebar').addClass('active');
+        $('#filterOverlay').addClass('active');
+    });
+    
+    $('#closeFilterSidebar, #filterOverlay').on('click', function() {
+        $('#filterSidebar').removeClass('active');
+        $('#filterOverlay').removeClass('active');
+    });
+    
+    $('#applyFilters').on('click', function() {
+        const form = $('#filterForm');
+        const formData = form.serialize();
+        const urlParams = new URLSearchParams(formData);
+        window.location.search = urlParams.toString();
+    });
+    
+    $('#resetFilters').on('click', function() {
+        window.location.href = window.location.pathname;
+    });
+
+    $(document).on('click', '.js-export-with-filters', function(e) {
+        e.preventDefault();
+        var baseUrl = $(this).data('base-url');
+        var currentParams = new URLSearchParams(window.location.search);
+        currentParams.delete('page');
+        var query = currentParams.toString();
+        window.location.href = query ? (baseUrl + '?' + query) : baseUrl;
+    });
+    
+    // Salary input with comma separator
+    function formatNumberWithCommas(value) {
+        // Remove all non-digit characters
+        const number = value.replace(/\D/g, '');
+        // Add commas as thousand separators
+        return number.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+    
+    function removeCommas(value) {
+        return value.replace(/,/g, '');
+    }
+    
+    // Handle salary input formatting
+    $(document).on('input', '.salary-input', function() {
+        const $input = $(this);
+        const cursorPosition = this.selectionStart;
+        const oldValue = $input.val();
+        const newValue = formatNumberWithCommas(oldValue);
+        
+        if (oldValue !== newValue) {
+            $input.val(newValue);
+            // Restore cursor position
+            const newCursorPosition = cursorPosition + (newValue.length - oldValue.length);
+            this.setSelectionRange(newCursorPosition, newCursorPosition);
+        }
+    });
+    
+    // Remove commas before form submission
+    $('form').on('submit', function() {
+        const $form = $(this);
+        const action = $form.attr('action') || '';
+        if (action.indexOf('/finance/salary-history') === 0) {
+            const baseAction = action.split('?')[0];
+            const currentQuery = window.location.search || '';
+            $form.attr('action', baseAction + currentQuery);
+        }
+        $form.find('.salary-input').each(function() {
+            const $input = $(this);
+            const valueWithoutCommas = removeCommas($input.val());
+            $input.val(valueWithoutCommas);
+        });
+    });
+    
+    // Initialize salary inputs on modal show
+    $('#add_salary_history').on('shown.bs.modal', function() {
+        const $salaryInput = $(this).find('.salary-input');
+        let currentValue = $salaryInput.val();
+        // If value doesn't have commas, format it
+        if (currentValue && !currentValue.includes(',')) {
+            const numericValue = removeCommas(currentValue);
+            if (numericValue) {
+                $salaryInput.val(formatNumberWithCommas(numericValue));
+            }
+        }
+    });
+    
+    $('[id^="edit_salary_history_"]').on('shown.bs.modal', function() {
+        const $salaryInput = $(this).find('.salary-input');
+        let currentValue = $salaryInput.val();
+        // If value doesn't have commas, format it
+        if (currentValue && !currentValue.includes(',')) {
+            const numericValue = removeCommas(currentValue);
+            if (numericValue) {
+                $salaryInput.val(formatNumberWithCommas(numericValue));
+            }
+        }
+    });
+    
+    // Format existing values on page load
+    $('.salary-input').each(function() {
+        const $input = $(this);
+        let currentValue = $input.val();
+        if (currentValue && !currentValue.includes(',')) {
+            const numericValue = removeCommas(currentValue);
+            if (numericValue) {
+                $input.val(formatNumberWithCommas(numericValue));
+            }
+        }
+    });
+});
+</script>
+{% endblock javascripts %}

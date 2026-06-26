@@ -1,0 +1,15 @@
+<section class="service section">
+        <div class="container p-0">
+                <div class="section-title mb-5">
+                        <h2>مجوزهای اس دو</h2>
+                </div>
+                <section class="license" dir="ltr">
+                        {% for license in licenses %}
+                        <div class="slide">
+                                <img class="customer-image" src="{{ license.image.url }}" loading='lazy'>
+                        </div>
+                        {% endfor %}
+
+                </section>
+        </div>
+</section>

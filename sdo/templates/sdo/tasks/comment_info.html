@@ -1,0 +1,62 @@
+{% load static %}
+
+<div class="dropdown d-inline">
+    <a href="#!" class="" data-toggle="dropdown">
+        <i class="feather icon-alert-circle text-muted font-12"></i>
+    </a>
+    <div class="dropdown-menu mt-2 py-2 px-1" style="max-height:200px;overflow-x:hidden; overflow-y:auto">
+        <span class="d-inline px-2 font-12 text-dark d-flex">
+            <i class="feather icon-eye align-self-center ml-1"></i>
+            بازدیدها ({{ comment.seen_by.count|add:"-1" }})
+        </span>
+        <hr class="my-1">
+        {% if comment.seen_by.count > 1 %}
+        <div class="mx-auto text-center">
+            {% for the_user in comment.seen_by.all %}
+                {% if the_user != request.user %}
+                    {% if the_user.avatar %}
+                    <img class="rounded-circle my-1" style="width:35px; height: 35px;" src="{{ the_user.avatar.url }}"
+                        loading="lazy" data-toggle="tooltip" data-placement="bottom" title=""
+                        data-original-title="{{ the_user.username }}">
+                    {% else %}
+                    <img class="rounded-circle my-1" style="width:35px; height: 35px;" src="{% static 'img/avatar.png' %}"
+                        loading="lazy" data-toggle="tooltip" data-placement="bottom" title=""
+                        data-original-title="{{ the_user.username }}">
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <span class="font-12 justify-content-center d-flex">-</span>
+        {% endif %}
+
+        {% if comment.users_remaining %}
+        <span class="d-inline px-2 font-12 text-dark d-flex mt-3">
+            <i class="feather icon-eye align-self-center ml-1"></i>
+            در انتظار بازدید ({{ comment.users_remaining.count }})
+        </span>
+        <hr class="my-1">
+        {% if comment.users_remaining.count > 0 %}
+        <div class="mx-auto text-center">
+            {% for the_user in comment.users_remaining %}
+                    {% if the_user.user__avatar %}
+                    <img class="rounded-circle my-1" style="width:35px; height: 35px;" src="/media/{{ the_user.user__avatar }}"
+                        loading="lazy" data-toggle="tooltip" data-placement="bottom" title=""
+                        data-original-title="{{ the_user.user__username }}">
+                    {% else %}
+                    <img class="rounded-circle my-1" style="width:35px; height: 35px;" src="{% static 'img/avatar.png' %}"
+                        loading="lazy" data-toggle="tooltip" data-placement="bottom" title=""
+                        data-original-title="{{ the_user.user__username }}">
+                    {% endif %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <span class="font-12 justify-content-center d-flex">-</span>
+        {% endif %}
+
+        {% endif %}
+
+    </div>
+
+    
+</div>

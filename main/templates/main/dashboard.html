@@ -1,0 +1,110 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+{% load dashboard_index %}
+
+{% block title %}اس دو{% endblock %}
+
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+{% endblock stylesheets %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-home ml-1"></i>میز کار</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="row">
+            <div class="col-12">
+                <div class="rounded">  
+                    <div class="row">
+                        {% include 'main/widgets.html' %}
+                    </div>
+
+                    {% include 'main/rules.html' %}
+
+                    {% include 'main/free_times_of_week.html' %}
+
+                    
+                    <div class="row">
+                        {% include 'main/users_statistics.html' %}
+                        {% include 'main/last_coins_history.html' %}
+                        {% include 'main/user_moods.html' %}
+                    </div> 
+                        <div class="row mb-2">
+                        {% if last_projects_invites %}
+                            {% include 'main/last_projects_invitation.html' %}
+                        {% endif %}
+
+                        {% if request.has_admin_access %}
+                        {% include 'main/admin_dashboard.html' %}
+                        {% elif not no_data %}
+                        {% include 'main/daily_statistics.html' %}
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+{% endblock content %}
+
+{% block javascripts %}
+
+<script src="{% static 'js/load_ajax/load_users_of_org.js' %}"></script>
+<script src="{% static 'js/load_ajax/load_projects_of_user.js' %}"></script>
+
+<script src="{% static 'plugins/apexcharts.js' %}"></script>
+
+
+<script>
+    {% if all_tasks_data or done_tasks_data %}
+        {% include 'charts/user_priority_chart.html' %} 
+    {% endif %}
+
+    {% if user_projects_data %}
+        {% comment %} {% include 'charts/user_projects_pie_chart.html' %}  {% endcomment %}
+    {% endif %}
+    
+
+    $("input[name='mood']").change(function(){
+        $('.mood_input_box').hide();
+        $('.mood_input_box_success').hide();
+        $('.mood_input_box_success').removeClass('d-none')
+        $('.mood_input_box_success').fadeIn(2000).delay(500)
+        
+        $.ajax({
+            url: '/mood/add/today/',
+            type: 'POST',
+            data: {
+                'mood': $(this).val(),
+                'csrfmiddlewaretoken': "{{ csrf_token }}"
+            },
+
+            success: function (response){
+                console.log('mood ajax sent successfuly')
+            },
+            error: function(rs, e){
+                console.log('mood ajax failed')
+                console.log(rs.response)
+                console.log(e)
+            }
+        })
+
+    });
+
+    {% include "main/charts/chart_1.html" %}
+    {% include "main/charts/chart_2.html" %}
+</script>
+
+{% endblock javascripts %}

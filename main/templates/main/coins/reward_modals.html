@@ -1,0 +1,42 @@
+{% load static %}
+
+<!-- Reward Modal -->
+<div class="modal fade" id="reward{{ reward.pk}}_modal" tabindex="-1" aria-labelledby="reward{{ reward.pk}}_modalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="reward{{ reward.pk}}_modalLabel">آیا از ثبت درخواست خود مطمئن هستید؟</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <p class="m-0 font-16">
+                {{ request.user.first_name|default:"کاربر" }} عزیز شما در حال ثبت پاداش 
+                <span class="text-info font-weigh-bold font-18">
+                    {{ reward.title }}
+                </span>
+                به ارزش 
+                <span class="text-info font-weigh-bold font-18">
+                    {{ reward.max_coins }}
+                </span>
+                 سکه هستید.
+            </p>
+            
+            <div class="alert alert-info my-2 font-15" role="alert">
+                  پاداش شما تا پنجشنبه هفته جاری تحویل داده می‌شود. پیشاپیش از شکیبایی شما سپاس گزاریم.
+            </div>
+
+            <form action="{% url 'main:rewards-request' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name='reward' value="{{ reward.pk }}">
+
+                <hr>
+                <button type="submit" class="btn btn-success mt-2">ثبت درخواست
+                  <i class="feather icon-shopping-cart ml-0 mr-0"></i>
+                </button>
+            </form>
+        </div>
+      </div>
+    </div>
+  </div>

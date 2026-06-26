@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>اتصال اینترنت برقرار نیست</title>
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta name="theme-color" content="#0c1222">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <link rel="icon" type="image/png" sizes="32x32" href="https://www.sdo.ir/media/site/fav_icons/logo_white_BmOrMUZ.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://www.sdo.ir/media/site/fav_icons/logo_white_mxr3eiI.png">
+
+    
+
+    <style>
+        @font-face {
+            font-family: iranSans;
+            src: url('IRANSansWeb(FaNum).eot');
+            src: url('IRANSansWeb(FaNum).eot?#iefix') format('embedded-opentype'), 
+            url('IRANSansWeb(FaNum).woff2') format('woff2'), 
+            url('IRANSansWeb(FaNum).woff') format('woff'), 
+            url('IRANSansWeb(FaNum).ttf') format('truetype');
+            font-weight: normal;
+            font-display: swap;
+        }
+
+        * {
+            font-family: 'iranSans', Verdana, Geneva, Tahoma, sans-seri ;
+        }
+        :root {
+            --bg-deep: #070a12;
+            --bg-mid: #12182a;
+            --accent: #04a9f5;
+            --accent-soft: rgba(4, 169, 245, 0.35);
+            --text: #f0f4fc;
+            --muted: rgba(240, 244, 252, 0.62);
+            --glass: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --radius: 1.5rem;
+            --shadow: 0 25px 80px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--glass-border);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            min-height: 100%;
+            font-family: iranSans, Verdana, Geneva, Tahoma, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+            background:
+                radial-gradient(ellipse 120% 80% at 50% -20%, rgba(4, 169, 245, 0.18), transparent 55%),
+                radial-gradient(ellipse 90% 60% at 100% 100%, rgba(99, 102, 241, 0.12), transparent 50%),
+                radial-gradient(ellipse 70% 50% at 0% 80%, rgba(4, 169, 245, 0.08), transparent 45%),
+                linear-gradient(165deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #0a0e18 100%);
+        }
+
+        .offline-wrap {
+            width: 100%;
+            max-width: 26rem;
+            text-align: center;
+        }
+
+        .offline-card {
+            position: relative;
+            padding: 2.25rem 1.75rem 1.75rem;
+            border-radius: var(--radius);
+            background: var(--glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .offline-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 40%);
+            pointer-events: none;
+        }
+
+        .offline-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .icon-ring {
+            width: 7.5rem;
+            height: 7.5rem;
+            margin: 0 auto 1.35rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 30% 25%, rgba(4, 169, 245, 0.2), transparent 55%),
+                linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .icon-ring svg {
+            width: 4rem;
+            height: 4rem;
+            display: block;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .pulse-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin-bottom: 1rem;
+            font-size: 0.75rem;
+            letter-spacing: 0.02em;
+            color: var(--muted);
+        }
+
+        .pulse-dot span {
+            width: 0.45rem;
+            height: 0.45rem;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+            animation: blink 1.8s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        h1 {
+            margin: 0 0 0.65rem;
+            font-size: clamp(1.35rem, 4.5vw, 1.6rem);
+            font-weight: 700;
+            line-height: 1.45;
+            letter-spacing: -0.02em;
+        }
+
+        .lead {
+            margin: 0 0 1.6rem;
+            font-size: 0.95rem;
+            line-height: 1.75;
+            color: var(--muted);
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.85rem 1.25rem;
+            border: none;
+            border-radius: 0.9rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent) 0%, #0284c7 100%);
+            box-shadow: 0 10px 28px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 12px 36px rgba(4, 169, 245, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--muted);
+            font-weight: 500;
+            padding: 0.65rem;
+            text-decoration: none;
+        }
+
+        .btn-ghost:hover {
+            color: var(--text);
+        }
+
+        .hint {
+            margin-top: 1.35rem;
+            padding-top: 1.1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.8rem;
+            color: rgba(240, 244, 252, 0.45);
+            line-height: 1.6;
+        }
+
+        .online-banner {
+            display: none;
+            margin-bottom: 1rem;
+            padding: 0.6rem 0.85rem;
+            border-radius: 0.75rem;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            color: #86efac;
+            font-size: 0.85rem;
+        }
+
+        .online-banner.visible {
+            display: block;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="offline-wrap">
+        <div id="online-banner" class="online-banner" role="status">
+            اتصال برقرار شد؛ در حال بارگذاری مجدد…
+        </div>
+
+        <section class="offline-card" aria-labelledby="offline-title">
+            <div class="pulse-dot">
+                <span aria-hidden="true"></span>
+                حالت آفلاین
+            </div>
+
+            <div class="icon-ring" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="g1" x1="8" y1="56" x2="56" y2="8" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#64748b"/>
+                            <stop offset="1" stop-color="#94a3b8"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="6" y="40" width="8" height="16" rx="2" fill="url(#g1)" opacity="0.35"/>
+                    <rect x="18" y="32" width="8" height="24" rx="2" fill="url(#g1)" opacity="0.5"/>
+                    <rect x="30" y="22" width="8" height="34" rx="2" fill="url(#g1)" opacity="0.65"/>
+                    <rect x="42" y="14" width="8" height="42" rx="2" fill="url(#g1)" opacity="0.85"/>
+                    <line x1="10" y1="54" x2="54" y2="10" stroke="#f87171" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="12" y1="52" x2="52" y2="12" stroke="#fca5a5" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
+                </svg>
+            </div>
+
+            <h1 id="offline-title">اتصال اینترنت برقرار نیست</h1>
+            <p class="lead">
+                لطفاً وای‌فای یا دادهٔ همراه را بررسی کنید؛ شاید فقط یک لحظه قطع شده باشد.
+            </p>
+
+            <div class="actions">
+                <button type="button" class="btn btn-primary" id="btn-retry">
+                    تلاش مجدد
+                </button>
+            </div>
+
+            <p class="hint">
+                اگر این صفحه را از حالت نصب‌شدهٔ اپ باز کرده‌اید، بعد از وصل شدن اینترنت، دکمهٔ بالا را بزنید یا یک‌بار برنامه را ببندید و دوباره باز کنید.
+            </p>
+        </section>
+    </div>
+
+    <script>
+        (function () {
+            var banner = document.getElementById('online-banner');
+            var btn = document.getElementById('btn-retry');
+            var STORAGE_KEY = 'pwa_last_url';
+            var onlineDebounce = null;
+            var lastOnlineTs = 0;
+
+            function persistReturnFromQuery() {
+                try {
+                    var params = new URLSearchParams(window.location.search);
+                    var ret = params.get('return') || params.get('next');
+                    if (ret) {
+                        sessionStorage.setItem(STORAGE_KEY, ret);
+                    }
+                } catch (e) {}
+            }
+
+            function isHttpUrl(s) {
+                if (!s || typeof s !== 'string') {
+                    return false;
+                }
+                return /^https?:\/\//i.test(s.trim());
+            }
+
+            /**
+             * بازگشت از کوئری همیشه معتبر است (سرویس‌ورکر همان دامنهٔ سایت را می‌گذارد).
+             * بعد از کپی در Median، origin صفحه ممکن است با سایت اصلی فرق کند؛
+             * اینجا دیگر با location.origin فیلتر نمی‌کنیم.
+             */
+            function getRetryTarget() {
+                var params = new URLSearchParams(window.location.search);
+                var ret = params.get('return') || params.get('next');
+                if (ret && isHttpUrl(ret)) {
+                    try {
+                        return new URL(ret).href;
+                    } catch (e) {}
+                }
+                try {
+                    var stored = sessionStorage.getItem(STORAGE_KEY);
+                    if (stored && isHttpUrl(stored)) {
+                        return new URL(stored).href;
+                    }
+                } catch (e) {}
+                if (document.referrer && /^https?:\/\//i.test(document.referrer)) {
+                    try {
+                        return new URL(document.referrer).href;
+                    } catch (e) {}
+                }
+                var path = window.location.pathname.replace(/\/$/, '');
+                if (path && path !== '/offline' && path !== '') {
+                    return window.location.href;
+                }
+                if (ret) {
+                    try {
+                        return new URL(ret, window.location.href).href;
+                    } catch (e) {}
+                }
+                return window.location.origin + '/';
+            }
+
+            function withRetryBust(url) {
+                try {
+                    var u = new URL(url);
+                    u.searchParams.set('_offline_retry', String(Date.now()));
+                    return u.href;
+                } catch (e) {
+                    var sep = url.indexOf('?') >= 0 ? '&' : '?';
+                    return url + sep + '_offline_retry=' + Date.now();
+                }
+            }
+
+            function navigateTo(url) {
+                var abs = withRetryBust(url);
+                try {
+                    if (window.top && window.top !== window) {
+                        window.top.location.replace(abs);
+                    } else {
+                        window.location.replace(abs);
+                    }
+                } catch (e) {
+                    window.location.href = abs;
+                }
+            }
+
+            function showOnlineHint() {
+                banner.classList.add('visible');
+                banner.textContent = 'به نظر می‌رسد شبکه برقرار شده؛ برای بازگشت به صفحهٔ قبلی، «تلاش مجدد» را بزنید.';
+            }
+
+            function goRetry() {
+                navigateTo(getRetryTarget());
+            }
+
+            persistReturnFromQuery();
+
+            btn.addEventListener('click', goRetry);
+
+            /* در WebViewها رویداد online چند ثانیه یک‌بار تکرار می‌شود؛ ریدایرکت خودکار = پرش.
+               فقط بنر می‌دهیم، بدون تغییر آدرس خودکار. */
+            window.addEventListener('online', function () {
+                var now = Date.now();
+                if (now - lastOnlineTs < 800) {
+                    return;
+                }
+                lastOnlineTs = now;
+                if (onlineDebounce) {
+                    clearTimeout(onlineDebounce);
+                }
+                onlineDebounce = setTimeout(function () {
+                    onlineDebounce = null;
+                    showOnlineHint();
+                }, 400);
+            });
+        })();
+    </script>
+</body>
+</html>

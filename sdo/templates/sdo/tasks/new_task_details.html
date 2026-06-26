@@ -1,0 +1,275 @@
+<style>
+  .select2-selection{
+    margin: 0 !important;
+    height: 39px !important
+  }
+</style>
+{% load jalali_tags %}
+<div class="px-3 card py-3 subtask-card">  
+    <div class="" style="flex-wrap: wrap-reverse; gap: 10px 0px;">
+      
+      <div class="row">
+        <div class="col-lg-3 col-md-12 col-12 align-self-center text-center">
+          <button class="btn btn-dark ml-2 align-self-center justify-content-between subtask-close">
+            <!-- <i class="feather icon-x-circle font-20 text-muted align-self-center mr-0" style="cursor: pointer;"></i> -->
+            بستن
+          </button>
+          {% if subtasks.count < 30 or request.has_admin_access %}
+          <button class="btn btn-primary" id="addRow_button" role="button"
+          aria-pressed="true" onclick="addRow()">افزودن زیرمجموعه جدید</button>
+          {% else %}
+          <button class="btn btn-primary" disabled
+          style='cursor: not-allowed;'>به حداکثر تعداد زیرمجموعه رسیده‌اید</button>
+          {% endif %}
+        </div>
+
+        {% if request.has_admin_access or request.user == object.get_project_manager %}
+        <div class="col-lg-5 col-md-12 col-12 my-2 my-lg-0  text-center">
+          <input
+          type="text" name="title" class="form-control mb-2 mt-0 task_update_input"
+          task_pk={{ object.pk }}
+          placeholder="عنوان کار" value="{{ object.title }}" title="" required=""
+          style="min-height:39px !important; height:55px !important" >
+        </div>
+
+        <div class="col-lg-2 col-md-6 col-6 my-2 my-lg-0  text-center">
+            <select class="todo_select select2 select2_in_modal m-0 task_update_input" 
+            task_pk={{ object.pk }}
+            name="todo_list" id="todo_listـ{{object.pk}}" required
+            style="min-height:39px !important; height:39px !important" >
+            <option>انتخاب کنید</option>
+            {% for project in all_projects %}
+            <option value="{{ project.id }}" project_title="{{ project.title }}"
+                {% if project.id == object.todo_list.pk %}selected{% endif %}>
+                {{ project.title }}
+            </option>
+            {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+
+
+        <div class="col-lg-2 col-md-6 col-6  ml-auto align-self-center my-2 my-lg-0 text-center">
+          <a href="" class="ml-auto font-20 text-dark"
+            data-toggle="modal" data-target="#upload_task">
+                <i class="feather icon-paperclip"
+                data-toggle="tooltip" data-placement="bottom" title=""
+                data-original-title="آپلود فایل" >
+                </i>
+              <span style="font-size:12px;font-weight:bold" class="text-primary font-14">
+                  {{ object.atachment_files.count }}
+              </span>
+          </a>
+        
+          <a class="ml-4 font-20 text-dark ml-0">
+            <i class="feather icon-layers"></i>
+            <span class="text-primary font-14">
+              {{ subtasks.count|default:'0' }} 
+            </span>
+          </a>
+        </div>
+      </div>  
+      
+    </div>
+
+    <table id="myTable" class="table table-responsive" 
+          style="background-color: white; max-height: 40vh !important; overflow: auto;">
+      <thead class="rounded-sm">
+        <tr>
+            <th class="sorting" tabindex="0" aria-controls="responsive-table-model" rowspan="1"
+                colspan="1" data-toggle="tooltip" data-placement="top" 
+                title="" data-original-title="تیک انجام کار" style="width: 2%;">
+                <i class="feather icon-check-circle"></i>
+            </th>
+            <th style="width: 40%;">عنوان زیرمجموعه*</th>
+            <th>واگذاری زیرمجموعه*</th>
+            <th>ارزش کار*</th>
+            <th style="min-width: 110px;">تاریخ ددلاین*</th>
+            <th style="min-width:200px">ایجاد کننده</th>
+            <th>اقدامات</th>
+        </tr>
+      </thead>
+      <tbody class="overflow-auto ">
+
+        {% for subtask in subtasks %}
+        {% if subtask.is_final and request.user != object.get_project_manager and not request.has_admin_access %}
+        <tr role="row" class="{% cycle 'odd' 'even' %} tr_{{ subtask.pk }} "  >
+            <td>
+              <div class="form-group d-inline mb-0">
+                <div class="checkbox checkbox-fill d-inline">
+                  {% if subtask.is_done %}
+                    <input disabled type="checkbox" name="is_done" class="status_checkbox input" subtask_pk="{{ subtask.pk }}"
+                      id="checkbox-infill-{{ subtask.pk }}" checked subtask_id="{{ subtask.pk }}"
+                        subtask_status="{{ subtask.get_status }}" value="0" onchange="this.value = this.checked ? 1 : 0"
+  
+                        {% if object.is_completed %}
+                          disabled
+                            
+                        {% endif %}>
+                    <label for="checkbox-infill-{{ subtask.pk }}" class="cr mb-0"
+                      id="label-subtask-{{ subtask.pk }}" ></label>
+                  {% else %}
+                    <input disabled type="checkbox" name="is_done" class="input status_checkbox" subtask_pk="{{ subtask.pk }}"
+                      id="checkbox-infill-{{ subtask.pk }}" subtask_id="{{ subtask.pk }}" value="0" onchange="this.value = this.checked ? 1 : 0"
+                        subtask_status="{{ subtask.get_status }}">
+                    <label for="checkbox-infill-{{ subtask.pk }}" class="cr mb-0"
+                      id="label-subtask-{{ subtask.pk }}"></label>
+                  {% endif %}
+                </div>
+              </div>
+            </td>
+            <td class="p-0" style="padding: 1px 3px !important; width: 40%;">
+              <span class="m-0 p-0 text-dark text-right">{{ subtask.subtask_description }}</span>
+            </td>
+            <td class="w-25 py-2 " style="padding: 1px 3px !important;">
+              <span class="m-0 p-0 text-dark text-right">{{ subtask.assigned_to.get_full_name }}</span>
+            </td>
+            <td class="p-0" style="width: 15%; padding: 1px 3px !important;">
+              <span class="m-0 p-0 text-dark text-right">{{ subtask.priority }}</span>
+            </td>  
+            <td class="p-0" style="padding: 3px !important;">
+              <span class="m-0 p-0 text-dark text-right">{{ subtask.get_jalali_deadline }}</span>
+            </td>
+            <td>
+              {% if subtask.assigned_to != subtask.doer %}
+              {{ subtask.doer }}
+              {% else %}
+               - - 
+              {% endif %}
+            </td>
+            <td>
+              --
+            </td>
+        </tr>
+        {% elif subtask.assigned_to == request.user or request.user == object.get_project_manager or request.has_admin_access %}
+        <tr role="row" class="{% cycle 'odd' 'even' %} tr_{{ subtask.pk }} "  >
+          <form action="{% url 'sdo:subtask-update' subtask.pk %}" method="POST" autocomplete="off" id="subtask-form">
+            {% csrf_token %}
+            <input type="hidden" id="subtask_pk" name="subtask.pk" value="{{ subtask.pk }}">
+            <td>
+              <div class="form-group d-inline mb-0">
+                <div class="checkbox checkbox-fill d-inline">
+                  {% if subtask.is_done %}
+                    <input type="checkbox" name="is_done" class="status_checkbox input" subtask_pk="{{ subtask.pk }}"
+                      id="checkbox-infill-{{ subtask.pk }}" checked subtask_id="{{ subtask.pk }}"
+                        subtask_status="{{ subtask.get_status }}" value="0" onchange="this.value = this.checked ? 1 : 0"
+  
+                        {% if object.is_completed %}
+                          disabled
+                            
+                        {% endif %}>
+                    <label for="checkbox-infill-{{ subtask.pk }}" class="cr mb-0"
+                      id="label-subtask-{{ subtask.pk }}" ></label>
+                  {% else %}
+                    <input type="checkbox" name="is_done" class="input status_checkbox" subtask_pk="{{ subtask.pk }}"
+                      id="checkbox-infill-{{ subtask.pk }}" subtask_id="{{ subtask.pk }}" value="0" onchange="this.value = this.checked ? 1 : 0"
+                        subtask_status="{{ subtask.get_status }}">
+                    <label for="checkbox-infill-{{ subtask.pk }}" class="cr mb-0"
+                      id="label-subtask-{{ subtask.pk }}"></label>
+                  {% endif %}
+  
+                </div>
+              </div>
+            </td>
+            <td class="p-0" style="padding: 1px 3px !important; width: 40%; min-width: 200px;">
+              {% if request.has_admin_access or subtask.doer == request.user or request.user == object.get_project_manager %}
+              <textarea name="subtask_description" id="title"  rows="2" 
+                class="w-100 font-14 p-1 my-1 form-control subtask_description input" placeholder="یک عنوان وارد کنید" required 
+                value='{{ subtask.subtask_description }}' subtask_pk="{{ subtask.pk }}" >{{ subtask.subtask_description }}</textarea>
+              {% else %}
+              <span class="text-dark">
+                {{ subtask.subtask_description }}
+              </span>
+              {% endif %}
+            </td>
+            <td class="w-25 py-2 " style="padding: 1px 3px !important; min-width: 140px;">
+              {% if subtask.manager_approval %}
+                <select class="select2_in_modal visible form-control input" name="assigned_to" subtask_pk="{{ subtask.pk }}"
+                  id="invited_users_subtask_{{ subtask.pk }}" required style="height: 54px;">
+                    <option value="{{ subtask.assigned_to.pk }}"
+                      selected>
+                      {{ subtask.assigned_to.get_full_name }}
+                    </option>
+                </select>
+              {% else %}
+              {% if request.has_admin_access or subtask.doer == request.user or request.user == object.get_project_manager %}
+                <select class="select2_in_modal visible input form-control mr-0" name="assigned_to" subtask_pk="{{ subtask.pk }}"
+                  id="invited_users_subtask_{{ subtask.pk }}" required style="height: 54px;">
+                  {% for user in object.todo_list.get_members %}
+                      <option value="{{ user.pk }}"
+                      {% if user == subtask.assigned_to %}selected{% endif %}>
+                        {{ user.get_full_name }}
+                      </option>
+                  {% endfor %}
+              </select>
+              {% else %}
+              <span class="text-dark">{{ subtask.assigned_to.get_full_name }}</span>
+              {% endif %}
+              {% endif %}
+            </td>
+            
+            {% if request.has_admin_access or subtask.doer == request.user or request.user == object.get_project_manager or subtask.assigned_to == request.user %}
+            <td class="p-0" style="width: 15%; padding: 1px 3px !important; min-width: 65px;">
+              <select class="input select2_in_modal w-100 visible form-control mr-0 h-100 " 
+              id="subtask-{{ subtask.pk }}-priority" subtask_pk="{{ subtask.pk }}"
+                  name="priority" style="height: 55px !important;" >
+                  {% for i in priority_numbers %}
+                  <option {% if subtask.priority == i %}
+                        selected
+                        {% endif %}
+                    value={{ i }}>
+                      {{ i }}
+                  </option>
+                  {% endfor %}
+              </select>      
+            </td>  
+            <td class="p-0" style="padding: 3px !important;">
+              <input class="form-control p-1 py-3 text-center input" 
+              data-jdp name="deadline" subtask_pk="{{ subtask.pk }}"
+              value="{{ subtask.get_jalali_deadline }}"
+              required autocomplete="off" id="deadline">
+            </td>
+            {% else %}
+
+            <td class="p-0" style="width: 15%; padding: 1px 3px !important; min-width: 65px;">
+              <span>{{subtask.priority}}</span>  
+            </td>  
+            <td class="p-0" style="padding: 3px !important;">
+              <span>{{ subtask.get_jalali_deadline }}</span>  
+            </td>
+            {% endif %}
+
+            <td>
+              {% if subtask.assigned_to != subtask.doer %}
+              {{ subtask.doer }}
+              {% else %}
+               - - 
+              {% endif %}
+            </td>
+
+            <td>
+              <i class="feather icon-trash-2 align-self-center pb-1 delete_btn" subtask_pk="{{ subtask.pk }}" style="cursor: pointer; color: red; font-size: large;"></i>
+            </td>
+          </form>
+        </tr>
+        {% endif %}
+
+        
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if not subtasks %}
+    <div>
+      <p class="py-2 text-center text-muted font-14">
+      </p>
+    </div>
+    {% endif %}
+    <div class="">
+        <textarea name="" id="" rows="10" class="w-100 p-1 px-3 form-control new_task_detail_description" placeholder="در این قسمت می‌توانید توضیحات مربوط به کار را بنویسید. (اختیاری)">{{ object.description }}</textarea>
+    </div>
+  </div>
+
+
+{% comment %} modals {% endcomment %}
+{% include 'sdo/tasks/task_modals.html' %}

@@ -1,0 +1,116 @@
+{% load static %}
+{% load thumbnail %}
+
+<nav class="pcoded-navbar navbar-collapsed closed" id="sidebar">
+    <div class="navbar-wrapper mobile_scrollbar">
+        {% comment %} put snow class below div to snowing {% endcomment %}
+        <div class="d-none d-lg-block">  
+            <div class="navbar-brand header-logo p-0 align-self-center">
+                <a class="b-brand">
+                    <div>
+                        <img id="sidebar_logo" class="logo" src="{{ site_settings.small_logo_dark.url }}" loading="lazy"
+                        alt="{{ site_settings.title }}" style="width:45px;">
+                    </div>
+                    <!-- <span class="b-title">داشبورد</span> -->
+                </a>
+                {% comment %} <a class="mobile-menu" id="mobile-collapse" href="javascript:"><span></span></a>
+                {% endcomment %}
+                
+            </div>
+        </div>
+        <div class="navbar-content scroll-div">
+            <a href="#" id="close-mobile-collapse" class="d-flex w-100 mb-3 justify-content-center d-lg-none">
+                <span class="feather icon-x align-self-center font-25 w-100 text-center text-muted"></span>
+            </a>
+
+            <a dir="rtl" href="#" class="dropdown-toggle d-flex d-lg-none text-dark justify-content-center mt-4 mb-3" 
+            data-toggle="dropdown" id="sidebar-profile-btn">
+                <div class="">
+                    {% if request.user.organization.image %}
+
+                    {% thumbnail request.user.organization.image "100x100" as im %}
+                    <img src="{{ im.url }}" class="img-radius shadow-sm" width="35" loading="lazy" alt="">
+                    {% endthumbnail %}
+
+                    {% else %}
+                    <i class="feather icon-user font-18  text-light"></i>
+                    {% endif %}
+                </div>
+                <div class="px-2 align-self-center">
+                    <h6 class="m-0 text-light">
+                        خوش آمدید,
+                        {{request.user.username}}
+                        <i class="feather icon-chevron-down dropdown-icon"></i>
+                    </h6>
+                </div>
+            </a>
+
+            <div class="dropdown-menu mt-2 py-3 px-2 shadow d-lg-none">
+                <a  target="_blank"
+                    class="dropdown-item d-flex px-2 font-14 text-dark">
+                    {{ request.user.get_full_name }}</a>
+
+                    <hr class="my-2">
+
+                {% if request.user.is_superuser %}
+                <a href="{% url 'admin:index' %}" target="_blank"
+                    class="dropdown-item d-flex px-2 py-2 mb-2 font-14 text-dark">
+                    <i class="feather icon-loader align-self-center ml-1"></i>
+                     پنل ادمین پایه</a>
+                {% endif %}
+                <a href="{% url 'accounts:profile' %}"
+                    class="dropdown-item d-flex px-2 py-2 mb-2 font-14 text-dark">
+                    <i class="feather icon-user align-self-center ml-1"></i>
+                    مشخصات فردی</a>
+
+                <a href="{% url 'accounts:password-change' %}"
+                    class="dropdown-item d-flex px-2 py-2 mb-2 font-14 text-dark">
+                    <i class="feather icon-lock align-self-center ml-1"></i>
+                    تغییر کلمه عبور</a>
+
+                <a href="{% url 'accounts:logout' %}"
+                    class="dropdown-item d-flex px-2 py-2 font-14 text-danger">
+                    <i class="feather icon-log-out align-self-center ml-1"></i>
+                    خروج از سایت</a>
+            </div>
+
+            <center class="d-lg-none">
+                <h6 class="my-3 text-center d-block d-lg-none">
+                    {% if request.has_admin_access %}
+                    <span class="badge px-2 font-14 font-weight-normal text-light">
+                        <i class="feather icon-award"></i>
+                        مدیر
+                    </span>
+                    {% elif request.user.is_project_manager %}
+                    <span class="badge px-2 font-14 font-weight-normal text-light">
+                        <i class="feather icon-award"></i>
+                        مدیر پروژه
+                    </span>
+                    {% endif %}
+                </h6>
+                <span class="date-part"></span>
+                <br>
+                <br>
+                {% comment %} user coins {% endcomment %}
+                <div class="d-flex justify-content-between font-16 px-5">
+                    <div>
+                        <a href="{% url 'main:coins-history' %}">
+                            <i class="fas fa-coins text-info align-self-center"></i>
+                            <span class="text-info align-self-center" dir="ltr">{{ request.user.coins|default:'0' }}</span>
+                        </a>
+                    </div>
+                                        
+                    <div data-toggle="modal" data-target="#coin_gifts_modal" style="cursor:pointer">
+                        <i class="fas fa-gift text-info align-self-center">
+                        </i>
+                        <span class="text-info align-self-center" dir="ltr">{{ request.user.teammate_gifts|default:'0' }}</span>
+                    </div>
+                </div>
+            </center>
+
+            <hr class="d-lg-none">
+
+            {% include 'includes/sidebar_core_nav.html' %}
+        </div>
+    </div>
+</nav>

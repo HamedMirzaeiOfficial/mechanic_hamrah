@@ -1,0 +1,213 @@
+<style>
+    .pm-ac {
+        border-radius: 16px;
+    }
+
+    .pm-ac .card-header {
+        padding: 12px 14px;
+    }
+
+    .pm-ac .card-body {
+        padding: 12px 14px 12px;
+    }
+
+    .pm-ac-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .pm-ac-subtitle {
+        color: var(--dash-muted);
+        font-size: 0.82rem;
+    }
+
+    .pm-ac-chip {
+        background: linear-gradient(180deg, #f2f7ff 0%, #e9f1ff 100%);
+        color: #1e40af;
+        border: 1px solid #c7dbff;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+
+    .pm-ac-link {
+        text-decoration: none !important;
+        color: inherit;
+        display: block;
+        height: 100%;
+    }
+
+    .pm-ac-item {
+        border: 1px solid #dde6f2;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+        padding: 11px;
+        min-height: 98px;
+        transition: all 180ms ease;
+        height: 100%;
+    }
+
+    .pm-ac-link:hover .pm-ac-item {
+        border-color: #bfd5ff;
+        box-shadow: 0 12px 26px rgba(37, 99, 235, 0.12);
+        transform: translateY(-2px);
+    }
+
+    .pm-ac-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .pm-ac-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #eef4ff;
+        color: #2563eb;
+        font-size: 14px;
+    }
+
+    .pm-ac-label {
+        color: var(--dash-muted);
+        font-size: 0.8rem;
+        line-height: 1.35;
+        margin: 0;
+    }
+
+    .pm-ac-value {
+        font-size: 1.6rem;
+        line-height: 1;
+        font-weight: 800;
+        margin: 0;
+        letter-spacing: -0.02em;
+    }
+
+    .pm-ac-item--approval { border-color: #d6e4ff; background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%); }
+    .pm-ac-item--approval .pm-ac-icon { background: #dbeafe; color: #1d4ed8; }
+    .pm-ac-item--overdue { border-color: #ffe4bb; background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%); }
+    .pm-ac-item--overdue .pm-ac-icon { background: #fef3c7; color: #b45309; }
+    .pm-ac-item--finance { border-color: #cfefff; background: linear-gradient(180deg, #ffffff 0%, #ecfeff 100%); }
+    .pm-ac-item--finance .pm-ac-icon { background: #ccfbf1; color: #0f766e; }
+    .pm-ac-item--risk { border-color: #ffd8df; background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%); }
+    .pm-ac-item--risk .pm-ac-icon { background: #ffe4e6; color: #be123c; }
+
+    .pm-ac-strip {
+        margin-top: 2px;
+        border: 1px solid #dde6f2;
+        border-radius: 12px;
+        background: #fcfdff;
+        padding: 8px 10px;
+    }
+
+    .pm-ac-meta-label {
+        color: var(--dash-muted);
+        font-size: 0.75rem;
+        margin-bottom: 2px;
+    }
+
+    .pm-ac-meta-value {
+        font-weight: 700;
+        font-size: 0.92rem;
+    }
+
+    .pm-ac-cta {
+        height: 100%;
+        min-height: 54px;
+        border-radius: 10px;
+        font-weight: 700;
+        border-color: #bfdbfe;
+    }
+
+    @media (max-width: 576px) {
+        .pm-ac .card-header,
+        .pm-ac .card-body {
+            padding: 12px;
+        }
+
+        .pm-ac-item {
+            min-height: 92px;
+        }
+
+        .pm-ac-value {
+            font-size: 1.4rem;
+        }
+    }
+</style>
+
+<div class="col-12">
+    <div class="card mb-3 pm-ac">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="pm-ac-title">نیازمند به اقدام شما</h5>
+            </div>
+            <span class="pm-ac-chip">مدیر پروژه</span>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-xl-3 col-md-6 col-12 mb-3">
+                    <a class="pm-ac-link" href="{% url 'work:tasks' %}?awaiting_approval_me=on">
+                        <div class="pm-ac-item pm-ac-item--approval">
+                            <div class="pm-ac-top">
+                                <span class="pm-ac-label">تسک در انتظار تایید من</span>
+                                <span class="pm-ac-icon"><i class="feather icon-check-circle"></i></span>
+                            </div>
+                            <h3 class="pm-ac-value {% if pm_awaiting_approval_tasks_count %}text-danger{% else %}text-success{% endif %}">
+                                {{ pm_awaiting_approval_tasks_count|default:"0" }}
+                            </h3>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-xl-3 col-md-6 col-12 mb-3">
+                    <a class="pm-ac-link" href="{% url 'work:tasks' %}?my_project_tasks=1&past_date_tasks=1&all_dates=1">
+                        <div class="pm-ac-item pm-ac-item--overdue">
+                            <div class="pm-ac-top">
+                                <span class="pm-ac-label">تسک عقب‌افتاده پروژه‌های من</span>
+                                <span class="pm-ac-icon"><i class="feather icon-alert-triangle"></i></span>
+                            </div>
+                            <h3 class="pm-ac-value {% if pm_overdue_project_tasks_count %}text-danger{% else %}text-success{% endif %}">
+                                {{ pm_overdue_project_tasks_count|default:"0" }}
+                            </h3>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-xl-3 col-md-6 col-12 mb-3">
+                    <a class="pm-ac-link" href="{% url 'finance:financial-entries' %}?pm_status&pm_status_waiting_for_me=1&without_date_filter=1">
+                        <div class="pm-ac-item pm-ac-item--finance">
+                            <div class="pm-ac-top">
+                                <span class="pm-ac-label">ورودی مالی در انتظار تایید من</span>
+                                <span class="pm-ac-icon"><i class="feather icon-credit-card"></i></span>
+                            </div>
+                            <h3 class="pm-ac-value {% if pm_pending_finance_approval_count %}text-danger{% else %}text-success{% endif %}">
+                                {{ pm_pending_finance_approval_count|default:"0" }}
+                            </h3>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-xl-3 col-md-6 col-12 mb-3">
+                    <a class="pm-ac-link" {% if request.user.has_access_to_sensitive_data %}href="{% url 'finance:financial-dashboard' %}"{% endif %}>
+                        <div class="pm-ac-item pm-ac-item--risk">
+                            <div class="pm-ac-top">
+                                <span class="pm-ac-label">پروژه در وضعیت ضرر</span>
+                                <span class="pm-ac-icon"><i class="feather icon-trending-down"></i></span>
+                            </div>
+                            <h3 class="pm-ac-value {% if pm_negative_projects_count %}text-danger{% else %}text-success{% endif %}">
+                                {{ pm_negative_projects_count|default:"0" }}
+                            </h3>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

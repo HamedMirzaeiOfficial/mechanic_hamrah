@@ -1,0 +1,122 @@
+<!-- Add Financial Entry Modal -->
+<div class="modal fade finance-form-modal" id="add_financial_entry" tabindex="-1" role="dialog" aria-labelledby="add_financial_entry_title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered finance-form-modal-dialog finance-form-modal-dialog--entries" role="document">
+        <div class="modal-content">
+            <div class="modal-header finance-form-modal-header">
+                <h5 class="modal-title mb-0" id="add_financial_entry_title">افزودن دیتای مالی</h5>
+                <button type="button" class="close finance-form-modal-close" data-dismiss="modal" aria-label="بستن"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form method="post" action="{% url 'finance:financial-entry-add' %}" id="addFinancialEntryForm">
+                {% csrf_token %}
+                <div class="modal-body finance-form-modal-body">
+                    {% if form.errors %}
+                        <div class="mb-2">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <div class="alert alert-danger py-2 px-3 finance-form-alert">{{ field.label }}: {{ error }}</div>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <div class="alert alert-danger py-2 px-3 finance-form-alert">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row mb-3">
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label" for="add_fe_title">عنوان <span class="text-danger">*</span></label>
+                            <input type="text" class="modern-input {% if form.title.errors %}is-invalid{% endif %}" name="title" id="add_fe_title" value="{{ form.title.value|default:'' }}" required placeholder="عنوان دیتای مالی">
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label" for="add_fe_project">پروژه <span class="text-danger">*</span></label>
+                            <select class="modern-input normal {% if form.project.errors %}is-invalid{% endif %}" name="project" id="add_fe_project" required>
+                                <option value="">انتخاب پروژه</option>
+                                {% for project in all_projects %}
+                                <option value="{{ project.id }}" {% if form.project.value|stringformat:"s" == project.id|stringformat:"s" %}selected{% endif %}>{{ project.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label" for="add_entry_type">نوع ورودی <span class="text-danger">*</span></label>
+                            <select class="modern-input normal" name="entry_type" id="add_entry_type" required>
+                                <option value="income" {% if form.entry_type.value == 'income' %}selected{% endif %}>درآمد</option>
+                                <option value="expense" {% if form.entry_type.value == 'expense' %}selected{% endif %}>هزینه</option>
+                                <option value="transfer" {% if form.entry_type.value == 'transfer' %}selected{% endif %}>انتقال</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label" for="add_fe_official_type">نوع <span class="text-danger">*</span></label>
+                            <select class="modern-input normal" name="official_type" id="add_fe_official_type" required>
+                                <option value="official" {% if form.official_type.value == 'official' or not form.official_type.value %}selected{% endif %}>رسمی</option>
+                                <option value="unofficial" {% if form.official_type.value == 'unofficial' %}selected{% endif %}>غیر رسمی</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label" for="amount_input">مبلغ (ریال) <span class="text-danger">*</span></label>
+                            <input type="text" class="modern-input" name="amount" id="amount_input" value="{{ form.amount.value|default:'' }}" required placeholder="مثال: 1,000,000">
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label" for="add_fe_date">تاریخ <span class="text-danger">*</span></label>
+                            <input type="text" class="modern-input text-center" name="date" id="add_fe_date" value="{{ form.date.value|default:'' }}" data-jdp required autocomplete="off" placeholder="انتخاب تاریخ">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label" for="add_fe_invoice_number">شماره فاکتور</label>
+                            <input type="text" class="modern-input" name="invoice_number" id="add_fe_invoice_number" value="{{ form.invoice_number.value|default:'' }}" placeholder="اختیاری">
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label" for="add_fe_labels">تگ‌ها <span class="text-danger">*</span></label>
+                            <select class="modern-input normal" name="labels" id="add_fe_labels" multiple required>
+                                {% for tag in all_tags %}
+                                <option value="{{ tag.id }}" {% if form.labels.value and tag.id in form.labels.value %}selected{% endif %}>{{ tag.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label" for="add_fe_account">از حساب</label>
+                            <select class="modern-input normal" name="account" id="add_fe_account">
+                                <option value="">— بدون اتصال به حساب —</option>
+                                {% for acc in all_accounts %}
+                                <option value="{{ acc.id }}" {% if form.account.value|stringformat:"s" == acc.id|stringformat:"s" %}selected{% endif %}>{{ acc.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3" id="add_to_account_row" style="display:none;">
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label" for="add_fe_to_account">به حساب</label>
+                            <select class="modern-input normal" name="to_account" id="add_fe_to_account">
+                                <option value="">— بدون اتصال به حساب —</option>
+                                {% for acc in all_accounts %}
+                                <option value="{{ acc.id }}" {% if form.to_account.value|stringformat:"s" == acc.id|stringformat:"s" %}selected{% endif %}>{{ acc.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-12 col-12">
+                            <label class="modern-label" for="add_fe_description">توضیحات</label>
+                            <textarea class="modern-input modern-textarea" name="description" id="add_fe_description" rows="2" placeholder="توضیحات اختیاری">{{ form.description.value|default:'' }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        {% include "finance/financial_entries/financial_entry_attachments_uploader_panel.html" with mode="create" panel_id="financeAttachmentsPanel_add_entry" %}
+                    </div>
+
+                </div>
+                <div class="modal-footer finance-form-modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary finance-form-btn-cancel" data-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-sm finance-form-btn-submit">ثبت دیتای مالی</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

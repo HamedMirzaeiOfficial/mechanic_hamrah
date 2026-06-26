@@ -1,0 +1,137 @@
+{% load jalali_tags %}
+
+{% comment %} add subtask modal {% endcomment %}
+<div class="modal fade" id="add_subtask" aria-labelledby="add_subtask_Label"
+    aria-hidden="true" tabindex="-1">
+    <div class="modal-dialog task-edit-modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="add_subtask_Label">
+                    افزودن زیرمجموعه جدید
+                </h5>
+            </div>
+            {% if object.subtask.count < 31 or request.path == '/subtasks/' %}
+            <form action="{% url 'sdo:subtask-add' %}" method="POST" autocomplete="off">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="title">عنوان زیرمجموعه*</label>
+                        <input type="text" class="form-control" name="subtask_description"
+                            value="{{ request.POST.subtask_description }}" id="title" placeholder="یک عنوان وارد کنید"
+                            title="" required autofocus="True">
+                    </div>
+
+                    <div class="row">
+                        {% if request.path == '/subtasks/' %}
+                        <div class="form-group col-12 col-lg-4">
+                            <label for="user_tasks">کار*</label>
+                            <select class="select2_in_modal" name="taskid"
+                                id="user_tasks" required>
+                                <option></option>
+                                {% for item in user_tasks %}
+                                <option value="{{ item.taskid }}"
+                                    {% if request.POST.taskid == item.task_id|stringformat:"i" %}
+                                    selected
+                                    {% endif %}>
+                                    {{ item.taskid__title }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% else %}
+                        <input type="hidden" name="taskid" value="{{ object.pk }}">
+                        {% endif %}
+                        <div class="form-group col-12 col-lg-4">
+                            <label>واگذاری زیرمجموعه*</label>
+                            {% if request.path == '/subtasks/' %}
+                                <select class="select2_in_modal" name="assigned_to"
+                                    id="subtask_assigned" required>
+                                    <option value="{{ request.user.pk }}" >                                       
+                                        {{ request.user.get_full_name }}
+                                    </option>
+                                </select>
+                            {% else %}
+                            <select class="select2_in_modal" name="assigned_to"
+                                id="subtask_assigned" required>
+                                {% for the_user in all_users %}
+                                <option value="{{ the_user.id }}"
+                                    {% if request.POST.assigned_to %}
+                                        {% if request.POST.assigned_to == the_user.id %}
+                                        selected
+                                        {% endif %}
+                                    {% else %}
+                                        {% if request.user == the_user %}
+                                        selected
+                                        {% endif %}
+                                    {% endif %}>
+                                    {{ the_user.get_full_name }} ~ {{ the_user.get_username }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            {% endif %}
+                            
+                        </div>
+
+                        <div class="col-12 col-lg-4">
+                            <div class="form-group">
+                                <label for="priority">ارزش کار*</label>
+                                <select class="js-example-basic-single" id="subtask-priority"
+                                    name="priority">
+                                    <option></option>
+                                    {% for i in priority_numbers %}
+                                    <option {% if request.POST.assigned_to %}
+                                                {% if request.POST.priority == i %}
+                                                selected
+                                                {% endif %}
+                                            {% else %}
+                                                {% if i == 1 %}
+                                                selected
+                                                {% endif %}
+                                            {% endif %}
+                                            value={{ i }}>
+                                        {{ i }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group col-12 col-lg-4">
+                            <div class="form-group">
+                                <label class="text-muted d-flex justify-content-center">تاریخ
+                                    ددلاین*</label>
+                                <input class="form-control text-center" data-jdp name="deadline"
+                                    value="{{ request.POST.deadline|default:today|to_jalali:'%Y/%m/%d' }}" required autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-0 mt-2 col-12 col-lg-4 align-self-center">
+                            <div class="checkbox checkbox-primary checkbox-fill d-inline">
+                                <input type="checkbox" name="is_done" id="subtask_is_done"
+                                    {% if request.POST.is_done %}checked="" {% endif %}>
+                                <label for="subtask_is_done" class="cr">زیرمجموعه انجام شده
+                                    است</label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    {% if request.path == '/subtasks/' %}
+                    <button type="submit" class="btn btn-success" name="next_page_url"
+                        value="subtasks">ثبت</button>
+                    {% else %}
+                    <button type="submit" class="btn btn-success" name="next_page_url"
+                        value="task-details">ثبت</button>
+                    {% endif %}
+                    <button type="button" class="btn btn-secondary ml-auto" data-dismiss="modal">انصراف</button>
+                </div>
+            </form>
+            {% else %}
+            <p class="px-3 py-4 m-0">
+                کاربر محترم امکان ثبت بیش از 31 زیرمجموعه برای هر کار ممکن نمی‌باشد!
+            </p>
+            {% endif %}
+        </div>
+    </div>
+</div>

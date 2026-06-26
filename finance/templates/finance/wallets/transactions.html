@@ -1,0 +1,79 @@
+{% load static %}
+{% load humanize %}
+{% load crispy_forms_tags %}
+<div class="card">
+
+    <div class="card-header">
+        <h5>لیست تراکنش‌ها</h5>
+    </div>
+
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>عنوان</th>
+                    <th>مبلغ</th>
+                    <th>مرکز هزینه</th>
+                    <th>پروژه</th>
+                    <th>توضیحات</th>
+                    <th>نظر ادمین</th>
+                    <th>تاریخ تراکنش</th>
+                    <th>وضعیت</th>
+                    <th>فاکتور</th>
+                    <th>اقدامات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in object.transactions.all %}                
+                    <tr>
+                        <td>{{ transaction.title }}</td>
+                        <td>
+                            <span class="badge font-13 px-2 py-2
+                            {% if transaction.type == 'deposit' %}badge-success {% else %}badge-danger{% endif %}">
+                                {{ transaction.amount|intcomma:False }} تومان
+                            </span>
+                        </td>
+                        <td>{{ transaction.cost_center }}</td>
+                        <td>{{ transaction.project }}</td>
+                        <td>{{ transaction.description|truncatewords:5|default:'-' }}</td>
+                        <td>{{ transaction.admin_comment|truncatewords:5|default:'-' }}</td>
+                        <td>{{ transaction.date }}</td>
+                        <td>
+                            <span class="badge font-13 px-2 py-2
+                                    badge-{{ transaction.get_status_color }}">
+                                {{ transaction.get_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if transaction.factor %}
+                            <a href="{{ transaction.factor.url }}">نمایش</a>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            <a href="" data-toggle="modal"
+                                data-target="#transaction_delete_{{ transaction.id }}">
+                                <i class="feather icon-trash text-muted font-17 mx-2"
+                                    data-toggle="tooltip" title=""
+                                    data-original-title="حذف"></i>
+                            </a>
+                            <a href="" data-toggle="modal"
+                                data-target="#transaction_edit_{{ transaction.id }}">
+                                <i class="feather icon-edit-2 text-muted font-17 mx-2"
+                                    data-toggle="tooltip" title=""
+                                    data-original-title="ویرایش"></i>
+                            </a>
+                        </td>
+
+
+                {% include 'finance/wallets/transaction_edit_modal.html' %}
+                {% include 'finance/wallets/transaction_delete_modal.html' %}
+                
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+

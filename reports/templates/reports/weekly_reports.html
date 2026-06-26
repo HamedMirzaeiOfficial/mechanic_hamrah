@@ -1,0 +1,145 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}گزارش عملکرد کاربران{% endblock %}
+
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+<style>
+
+</style>
+{% endblock stylesheets %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-home ml-1"></i>میز کار</a></li>
+    <li class="breadcrumb-item"><a href="{{ request.path }}">گزارش عملکرد کاربران</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="row">
+           
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5>گزارش هفتگی پروژه‌ها</h5>
+                        <span class="float-right">{{ start_date }} الی {{ today }}</span>
+                    </div>
+
+                    <div class="card-body py-0 px-2">
+                        <div class="card-block table-border-style">
+                            <div class="table-responsive tableFixHead" style="height: 70vh;">
+                                <table class="table custom_report_table">
+                                    <thead>
+                                        <tr>
+                                            <th width="200" class="text-right">پروژه</th>
+                                            <th class="">ساعات کاری</th>
+                                            <th>هدف / هزینه (تومان)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in weekly_projects_table %}
+                                        <tr class="">
+                                            <td class="text-right">
+                                                <a class="text-info" href="{% url 'sdo:projects-detail' item.taskid__todo_list %}">
+                                                    {{ item.taskid__todo_list__title|truncatechars:30 }}
+                                                </a>
+                                            </td>
+                                            <td class="text-center">
+                                                {{ item.total_priority_count|default:'0'|floatformat|intcomma:False }}
+                                            </td>
+                                            <td>
+                                                <span class="badge 
+                                                {% if item.total_priority_cost > item.cost_target %}
+                                                badge-danger
+                                                {% elif item.total_priority_cost == item.cost_target %}
+                                                badge-info
+                                                {% else %}
+                                                badge-success
+                                                {% endif %}
+                                                 font-14 py-2 px-3 text-white font-weight-bold">
+                                                    {{ item.cost_target|default:'0'|floatformat|intcomma:False }}&nbsp;/&nbsp;
+                                                    {{ item.total_priority_cost|default:'0'|floatformat|intcomma:False }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5>گزارش هفتگی کاربران</h5>
+                        <span class="float-right">{{ start_date }} الی {{ today }}</span>
+                    </div>
+
+                    <div class="card-body py-0 px-2">
+                        <div class="card-block table-border-style">
+                            <div class="table-responsive tableFixHead" style="height: 70vh;">
+                                <table class="table custom_report_table">
+                                    <thead>
+                                        <tr>
+                                            <th width="200" class="text-right">
+                                                نام نام خانوادگی
+                                            </th>
+                                            <th>هدف / ساعات کاری</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in weekly_users_table %}
+                                        <tr class="">
+                                            <td class="text-right">
+                                                <a class="text-muted" >
+                                                    {{ item.first_name }} {{ item.last_name}}
+                                                </a>
+                                            </td>
+                                           
+                                            <td>
+                                                <span class="badge
+                                                {% if item.total_priority < item.half_week_priority_target %}
+                                                badge-danger
+                                                {% elif item.total_priority >= item.week_priority_target %}
+                                                badge-success
+                                                {% elif item.total_priority < item.week_priority_target %}
+                                                badge-info
+                                                {% endif %}
+                                                 font-14 py-2 px-3 text-white font-weight-bold">
+                                                    {{ item.week_priority_target|default:'0'|floatformat|intcomma:False }}&nbsp;/&nbsp;
+                                                    {{ item.total_priority|default:'0'|floatformat|intcomma:False }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</div>
+
+{% endblock content %}
+
+{% block javascripts %}
+
+{% endblock javascripts %}

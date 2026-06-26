@@ -1,0 +1,33 @@
+{% load static %}
+<div class="header col-9 p-0" style="border-top-right-radius:110px">
+    <!--Content before waves-->
+    <div class="inner-header d-flex justify-content-center mr-4">	
+        <div class="word align-self-center font-25">
+            <span class="">با مدیریت کردن کارهات، به قله‌ها پرواز کن</span>
+            {% comment %} <img class="mx-1" src="{% static 'img/money-bag.gif' %}" alt="" width="100"> {% endcomment %}
+            <img class="mx-1" src="{% static 'img/rocket.gif' %}" alt="" width="100" loading='lazy'>
+            <img class="mx-2" src="{% static 'img/notebook.gif' %}" alt="" width="100" loading='lazy'>
+            <img class="mx-2" src="{% static 'img/idea.gif' %}" alt="" width="100" loading='lazy'>
+        </div>
+    </div>
+    
+    <!--Waves Container-->
+    <div>
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+            viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+            <defs>
+            <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+            </defs>
+            <g class="parallax">
+            <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(255,255,255,0.7" />
+            <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(255,255,255,0.5)" />
+            <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(255,255,255,0.3)" />
+            <use xlink:href="#gentle-wave" x="48" y="7" fill="#fff" />
+            </g>
+        </svg>
+    </div>
+    <!--Waves end-->
+</div>
+
+
+

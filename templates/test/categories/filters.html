@@ -1,0 +1,97 @@
+
+
+<div class="card-block py-0">
+
+
+    <div class="collapse" id="ProSearch" style="">
+        <h5 class="text-center pt-4">
+            <i class="feather icon-search"></i>
+            جست‌وجو:
+        </h5>
+        <div class="card-body px-2">
+            <form method="GET" action=".">
+                <input type="hidden" name="filtering" value="True">
+                <div class="row">
+                    <div class=" col-md-6 col-12">
+                        <div class="form-group">
+                            <label for="search">نام دسته بندی</label>
+                            <input type="text" class="form-control mb-md-2 mb-3" id="search" name="search" value=""
+                        placeholder="جستجو بر اساس نام دسته">
+                        </div>
+                    </div>
+
+                  
+                    <div class="col-md-6 col-12">
+                        <div class="form-group">
+                            <label for="paginate_by">نمایش در هر صفحه</label>
+                            <select class="js-example-basic-single select2-hidden-accessible"
+                                id="paginate_by" name="paginate_by" data-select2-id="paginate_by"
+                                tabindex="-1" aria-hidden="true">
+                                <option data-select2-id="5"></option>
+                                <option value="10" data-select2-id="17">10</option>
+                                <option value="20" data-select2-id="18">20</option>
+                                <option value="50" data-select2-id="19">50</option>
+                                <option value="100" data-select2-id="20">100</option>
+                                <option value="200" data-select2-id="21">200</option>
+                                <option value="500" data-select2-id="22">500</option>
+                            </select>
+                        </div>
+                    </div>
+
+                 
+                    <div class="col-md-12">
+                        <button type="submit" class="btn btn-success d-flex">جست‌وجو کنید</button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+   
+
+
+    <div class="collapse" id="ProOrder">
+        <h5 class="text-center pt-4">
+            <i class="feather icon-filter"></i>
+            مرتب‌سازی:
+        </h5>
+        <div class="card-body px-2 pt-3 justify-content-center">
+            <div class="row justify-content-center">
+                <div class="col-lg-3 col-md-6 col-12">
+                    <div class="form-group">
+                        <label for="order_by">ویژگی موردنظر</label>
+                        <select class="js-example-basic-single select2-hidden-accessible" id="order_by"
+                            name="order_by" data-select2-id="order_by" tabindex="-1" aria-hidden="true">
+                            <option data-select2-id="11"></option>
+
+                            <option value="0" data-select2-id="0">
+                                نام دسته بندی</option>
+
+                           
+
+
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 col-12">
+                    <div class="form-group">
+                        <label for="ordering">نوع مرتب‌سازی</label>
+                        <select class="js-example-basic-single select2-hidden-accessible" id="ordering"
+                            name="ordering" data-select2-id="ordering" tabindex="-1" aria-hidden="true">
+                            <option data-select2-id="13"></option>
+                            <option value="asc" data-select2-id="723">صعودی</option>
+                            <option value="desc" data-select2-id="724">نزولی</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary d-flex mx-auto">مرتب کنید</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>

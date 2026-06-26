@@ -1,0 +1,166 @@
+
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% block title %}ارسال پیام {% endblock %}
+
+{% block stylesheets %}
+<style>
+  /* --------------------------------- Layout -------------------------------- */
+  .container-fluid { padding-top: 2rem; }
+
+  /* ------------------------------- Cards --------------------------------- */
+  .card {
+    border-radius: 1.2rem;
+    box-shadow:0 4px 16px rgba(0,0,0,.08);
+  }
+  .card-body { padding: 2rem; }
+  .card-title { font-size:1.5rem; color:#3b82f6; }
+
+  /* ------------------------------- Forms -------------------------------- */
+  .form-control {
+    border:1px solid rgba(148,163,184,.22);
+    color:#e2e8f0;
+  }
+  .form-control:focus { outline:none; box-shadow:0 0 0 .2rem rgba(59,130,246,.25); }
+
+  /* ------------------------------- Buttons ----------------------------- */
+  .btn-primary,.btn-success{
+    font-weight:900;
+    border-radius: 2rem;
+    transition:transform .2s,background-color .2s;
+  }
+  .btn-primary:hover,.btn-success:hover{ transform:translateY(-3px); }
+
+  /* ------------------------------- Tables -------------------------------- */
+  .table-dark{ background:#1e293b; }
+  .table-dark tbody tr:hover{ background:#2c3e50!important; }
+  .table td{ vertical-align:middle; }
+  .table thead{ opacity:.7; }
+
+  /* ------------------------------- Badges ------------------------------- */
+  .badge-started{ background:#22c55e; color:#fff; }
+  .badge-not-start{ background:#ef4444; color:#fff; }
+
+  /* ------------------------------- Breadcrumb -------------------------- */
+  .breadcrumb{ background:transparent; }
+  .breadcrumb .active{ color:#3b82f6; }
+
+  /* ------------------------------- Misc --------------------------------- */
+  .fw-semibold{ font-weight:600; }
+</style>
+{% endblock stylesheets %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb mb-4">
+  <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-home ml-1"></i></a></li>
+  <li class="breadcrumb-item" aria-current="page">اطلاع‌رسانی در بله</li>
+</ul>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row g-4">
+    <!-- فرم‌های ارسال -->
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title mb-4">مدیریت پیام‌ها</h5>
+
+
+          <!-- ارسال همگانی -->
+          <form method="post" action="{% url 'bale_chat:send_broadcast' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="fw-semibold">پیام همگانی</label>
+              <textarea class="form-control" name="message" rows="3"
+                        placeholder="متن پیام را وارد کنید..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">
+              ارسال به همه
+            </button>
+          </form>
+
+          <hr class="my-4" style="border-color:rgba(148,163,184,.25);" />
+
+          <!-- ارسال به کاربر خاص -->
+          <form method="post" action="{% url 'bale_chat:send_to_user' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="fw-semibold">ارسال به کاربر خاص</label>
+              <select class="form-control" name="selected_user_id">
+                <option value="">یک کاربر انتخاب کنید</option>
+                {% for u in org_users %}
+                <option value="{{ u.id }}"
+                        {% if selected_user and selected_user.id == u.id %}selected{% endif %}>
+                  {{ u.get_full_name }} – {{ u.phone|default:"-" }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <textarea class="form-control" name="message" rows="3"
+                        placeholder="متن پیام را وارد کنید..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-success btn-lg">
+              ارسال
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- لیست کاربران -->
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-body d-flex flex-column p-4">
+          <h5 class="card-title mb-4">لیست کاربران سازمان</h5>
+
+          <h6 class="mt-3">لیست کاربران متصل به ربات({{ started_users|length }})</h6>
+          <div class="table-responsive flex-grow-1 mb-3">
+            <table class="table table-sm table-dark table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>کاربر</th>
+                  <th>Phone</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for u in started_users %}
+                <tr>
+                  <td>{{ u.get_full_name }}</td>
+                  <td>{{ u.phone|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="2" class="text-center text-muted">کاربران متصل شده به ربات</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <h6 class="mt-3">کاربران متصل نشده به ربات ({{ not_started_users|length }})</h6>
+          <div class="table-responsive flex-grow-1">
+            <table class="table table-sm table-dark table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>کاربر</th>
+                  <th>Phone</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for u in not_started_users %}
+                <tr>
+                  <td>{{ u.get_full_name }}</td>
+                  <td>{{ u.phone|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="2" class="text-center text-muted">هیچ کاربر متصل نشده ای وجود ندارد.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

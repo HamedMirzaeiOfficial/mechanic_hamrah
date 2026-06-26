@@ -1,0 +1,127 @@
+<div class="modal fade" id="notice_5_details" aria-labelledby="notice_5_details_Label" tabindex="-1"
+    style="display: none;" aria-hidden="true">
+    <div class="modal-dialog task-edit-modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="feather icon-bell"></i>
+                    عنوان
+                </h5>
+            </div>
+
+            <div class="modal-body">
+                <p class="py-2 mb-0 font-16 text-dark">
+                    پیام اطلاع رسانی:
+                </p>
+                <p>در اینجا متن پیام قرار دارد</p>
+
+                
+                <p></p>
+            </div>
+
+
+            <div class="modal-footer d-block">
+
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">بستن</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="modal fade" id="cancel_5" tabindex="-1" aria-labelledby="cancel_5_label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancel_5_label">آیا از
+                    لغو ارسال اطلاع رسانی "عنوان" مطمئن هستید؟</h5>
+            </div>
+
+            <div class="body">
+                <p class="p-3 mb-0 my-2">
+                    در صورت لغو ارسال، این اطلاع رسانی از لیست اطلاع رسانی‌ها نیز حذف خواهد شد.
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary ml-1" data-dismiss="modal">خیر</button>
+                <form action="/targets/notices/5/delete/" method="POST">
+                    <input type="hidden" name="csrfmiddlewaretoken"
+                        value="812kvQw9nXNnsZbR7MNyJeWfjz2v1mIR3tuQVvAWGQjRe95iYFptGRvGWnCjHQtM">
+                    <button type="submit" class="btn btn-danger">بله لغو شود</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="notice-5" class="card px-1 custom-card-transition" data-toggle="modal" data-target="#notice_5_details"
+    style="cursor:pointer">
+    <div class="card-block task-card border-bottom py-3">
+        <div class="row align-items-center justify-content-center">
+            <div class="col-md-10 col-12 w-100 mr-auto">
+                <h6 class="text-dark align-self-center m-0 font-16 font-weight-bold" style="line-height:1.5">
+                   عنوان اطلاع رسانی
+                </h6>
+            </div>
+
+
+            <i class="feather icon-check-square ml-3 font-22 text-success" data-toggle="tooltip" data-placement="right"
+                title="" data-original-title="انجام شده"></i>
+
+
+
+
+
+
+
+        </div>
+    </div>
+    <div class="card-block d-flex task-card-body py-2 text-muted justify-content-center">
+        <div class="row w-100 task-card-body-custom-w py-1">
+            <div class="col-md-4 col-6">
+                <div class="d-flex">
+                    <span class="justify-content-center mr-1 align-self-center task_item_body">
+                        <i class="feather icon-users align-self-center pl-1"></i>گروه
+                       عنوان اطلاع رسانی
+                        (تعداد نفر)
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-md-2 col-6" data-toggle="tooltip" data-placement="bottom" title=""
+                data-original-title="وضعیت">
+                <span class="d-flex justify-content-center task_item_body">
+                    <i class="feather icon-radio align-self-center pl-1"></i>
+                    انجام شده
+                </span>
+            </div>
+
+            <div class="col-md-2 col-6" data-toggle="tooltip" data-placement="bottom" title=""
+                data-original-title="ایجاد توسط">
+                <span class="d-flex justify-content-center task_item_body">
+                    <i class="feather icon-feather align-self-center pl-1"></i>
+                    تست
+                </span>
+            </div>
+
+            <div class="col-md-2 col-6 ml-auto">
+                <span class="d-flex justify-content-center task_item_body" data-toggle="tooltip" data-placement="bottom"
+                    title="" data-original-title="تاریخ ایجاد">
+                    <i class="feather icon-edit-2 align-self-center pl-1 pb-1"></i>
+                    14:43 - 1401/08/09
+                </span>
+            </div>
+
+            <div class="col-md-2 col-6 ml-auto">
+                <span class="d-flex justify-content-center task_item_body" data-toggle="tooltip" data-placement="bottom"
+                    title="" data-original-title="زمان ارسال">
+                    <i class="feather icon-calendar align-self-center pl-1 pb-1"></i>
+                    14:43 - 1401/08/09
+                </span>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,26 @@
+<div class="chat-create-modal" id="chatGroupModal">
+    <div class="chat-create-modal-card">
+        <div class="card-header">
+            <i class="fas fa-users" style="margin-left:8px;"></i> ساخت گروه
+        </div>
+        <form id="chatGroupCreateFormModal" action="." method="post" style="margin:0;">
+            {% csrf_token %}
+            <div class="p-3">
+                <label style="color:#e2e8f0; font-weight:900;">نام گروه</label>
+                {{ form_1.name }}
+                <div style="height:10px;"></div>
+                <label style="color:#e2e8f0; font-weight:900;">اعضا (از سازمان)</label>
+                {{ form_1.selected_usernames }}
+            </div>
+            <div class="chat-create-modal-actions">
+                <button type="button" class="chat-create-choice-btn" id="chatGroupModalClose">
+                    <i class="fas fa-times" style="margin-left:8px;"></i> بستن
+                </button>
+                <button type="button" class="chat-create-choice-btn primary" id="chatGroupModalSubmit">
+                    <i class="fas fa-paper-plane" style="margin-left:8px;"></i> ساخت
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+

@@ -1,0 +1,44 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}ورود به حساب دیگر{% endblock %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-home ml-1"></i>میز کار</a></li>
+    <li class="breadcrumb-item active">ورود به حساب دیگر</li>
+</ul>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="row">
+            <div class="col-lg-6 col-md-8 col-12 mx-auto">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">ورود به حساب دیگر</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="next_url" value="/dashboard/">
+                            <div class="form-group">
+                                <label class="mb-2">کاربر مقصد</label>
+                                <select name="target_user" class="form-control" required>
+                                    <option value="">انتخاب کاربر...</option>
+                                    {% for the_user in switch_users %}
+                                    <option value="{{ the_user.id }}">
+                                        {{ the_user.username }}{% if the_user.get_full_name %} - {{ the_user.get_full_name }}{% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">ورود به حساب انتخاب‌شده</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

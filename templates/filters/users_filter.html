@@ -1,0 +1,111 @@
+<div class="collapse" id="ProFilter" style="">
+    <h5 class="text-center pt-4">
+        <i class="feather icon-filter"></i>
+        فیلتر:</h5>
+    <div class="card-body px-2">
+        <form method='GET' action=".">
+        <input type="hidden" name="filtering" value="True">
+        <div class="row py-3 shadow rounded">
+
+            <div class="col-lg-3 col-md-6 col-12">
+                <div class="form-group">
+                    <label for="orgs">سازمان‌ها</label>
+                    <select class="js-example-basic-single" id="orgs" name="orgs">
+                        <option></option>
+                        {% for org in all_orgs %}
+                        <option value="{{ org.id }}"
+                            {% if org.id|stringformat:"i" in filtered_orgs %}selected{% endif %}>
+                            {{ org.title }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-12 col-12">
+                {% include 'filters/users_select.html' %}
+            </div>
+
+            <div class="col-lg-2 col-md-4 col-12">
+                <div class="form-group">
+                    <label for="task_status">وضعیت کارها</label>
+                    <select class="js-example-basic-single" id="task_status" name="task_status">
+                        <option></option>
+                        <option value="completed"
+                            {% if request.GET.task_status == 'completed' %}selected{% endif %}>انجام شده</option>
+                        <option value="incompleted"
+                            {% if request.GET.task_status == 'incompleted' %}selected{% endif %}>انجام نشده(مهلت
+                            دار)</option>
+                        <option value="expired" {% if request.GET.task_status == 'expired' %}selected{% endif %}>
+                            معوق</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-lg-2 col-md-4 col-12">
+                <div class="form-group">
+                    <label for="subtask_status">وضعیت زیرمجموعه‌ها</label>
+                    <select class="js-example-basic-single" id="subtask_status" name="subtask_status">
+                        <option></option>
+                        <option value="completed"
+                        {% if request.GET.subtask_status == 'completed' %}selected{% endif %}>انجام شده</option>
+                        <option value="incompleted"
+                        {% if request.GET.subtask_status == 'incompleted' %}selected{% endif %}>انجام نشده(مهلت دار)</option>
+                        <option value="expired"
+                        {% if request.GET.subtask_status == 'expired' %}selected{% endif %}>معوق</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-lg-2 col-md-4 col-12">
+                <div class="form-group">
+                    <label for="paginate_by">نمایش در هر صفحه</label>
+                    <select class="js-example-basic-single" id="paginate_by" name="paginate_by">
+                        <option></option>
+                        <option {% if request.GET.paginate_by == "10" %}selected{% endif %} value=10>10</option>
+                        <option {% if request.GET.paginate_by == "20" %}selected{% endif %} value=20>20</option>
+                        <option {% if request.GET.paginate_by == "50" %}selected{% endif %} value=50>50</option>
+                        <option {% if request.GET.paginate_by == "100" %}selected{% endif %} value=100>100</option>
+                        <option {% if request.GET.paginate_by == "200" %}selected{% endif %} value=200>200</option>
+                        <option {% if request.GET.paginate_by == "500" %}selected{% endif %} value=500>500</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-lg-6 col-12 my-3">
+                <div class="row">
+                    <div class="col-12 mb-1 mb-md-0">
+                        <span class="font-14 text-dark font-weight-bold d-flex justify-content-center">
+                                    تاریخ انجام زیرمجموعه کارها
+                        </span>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-12">
+                        <div class="form-group">
+                            <label class="text-muted d-flex justify-content-center">از</label>
+                            <input class="form-control text-center" data-jdp name="subtask_completed_date_from"
+                                value="{{ request.GET.subtask_completed_date_from }}" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 col-md-6 col-12">
+                        <div class="form-group">
+                            <label class="text-muted d-flex justify-content-center">تا</label>
+                            <input class="form-control text-center" data-jdp name="subtask_completed_date_to"
+                                value="{{ request.GET.subtask_completed_date_to }}" autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <button type="submit" class="btn btn-dark d-flex mx-auto">
+                    فیلتر کنید
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+</form>

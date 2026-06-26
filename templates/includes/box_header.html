@@ -1,0 +1,48 @@
+{% load humanize %}
+
+
+{% comment %} Desktop Header version {% endcomment %}
+<div class="card-header d-flex py-3">
+    <h5 class="mr-auto align-self-center">
+        
+        {% if request.path == '/reports/tasks/' %}
+            گزارش کارها
+        {% elif request.path == '/reports/subtasks/' %}
+            گزارش زیرمجموعه‌ها
+        {% elif request.path == '/reports/projects/' %}
+            کارنامه پروژه‌ها
+        {% elif request.path == '/reports/users/' %}
+            کارنامه کاربران
+        {% elif request.path == '/tasks/' %}
+        کارها
+        {% else %}
+            گزارشات
+        {% endif %}
+    
+    </h5>
+    <div class="ml-auto d-inline float-right">
+        {% if request.GET.filtering %}
+        <a id="export_download" href="{{ request.path }}">
+            <button class="btn btn-danger download_btn collapsed mb-0 d-inline-block circle_btn"
+                data-toggle="tooltip" data-placement="right" title=""
+                data-original-title="حذف فیلتر">
+                <i class="feather icon-x m-0"></i>
+            </button>
+        </a>
+        {% endif %}
+
+        {% if request.path == '/reports/tasks/' %}
+            {% include 'filters/task_reports_header_filter.html' %}
+        
+        {% elif request.path == '/reports/subtasks/' %}
+            {% include 'filters/subtask_reports_header_filter.html' %}
+        
+        {% elif request.path == '/reports/projects/' %}
+            {% include 'filters/projects_header_filter.html' %}
+            
+        {% elif request.path == '/reports/users/' %}
+            {% include 'filters/users_header_filter.html' %}
+        {% endif %}
+        
+    </div>
+</div>

@@ -1,0 +1,109 @@
+{% load widget_tweaks %}
+<!-- Start of edit model -->
+<div class="modal fade" id="item_edit_{{ object.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">ویرایش {{ object_name_fa }}</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <form method="post" action="{% url 'crm:update-lead' object.pk %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>نام مشتری</label>
+                                <input type="text" name="customer_name" class="form-control" value="{{ object.customer_name|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>نام شرکت</label>
+                                <input type="text" name="company_name" class="form-control" value="{{ object.company_name|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>شماره تماس</label>
+                                <input type="text" name="phone" class="form-control" value="{{ object.phone|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>ایمیل</label>
+                                <input type="email" name="email" class="form-control" value="{{ object.email|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>لاین‌ها</label>
+                                <select name="lines" class="form-control" multiple>
+                                    {% for line in all_lines %}
+                                    <option value="{{ line.id }}" {% if line in object.lines.all %}selected{% endif %}>{{ line.title }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>نحوه آشنایی</label>
+                                <input type="text" name="introduction" class="form-control" value="{{ object.introduction|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>محصولات</label>
+                                <select name="products" class="form-control" multiple>
+                                    {% for product in products %}
+                                    <option value="{{ product.id }}" {% if product in object.products.all %}selected{% endif %}>{{ product.title }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>واگذاری به</label>
+                                <select name="assigned_to" class="form-control">
+                                    <option value="">انتخاب کنید</option>
+                                    {% for user in users %}
+                                    <option value="{{ user.id }}" {% if user == object.assigned_to %}selected{% endif %}>{{ user.get_full_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>وضعیت</label>
+                                <select name="status" class="form-control">
+                                    {% for status in STATUS_CHOICES %}
+                                        <option value="{{ status.0 }}" {% if status.0 == object.status %}selected{% endif %}>{{ status.1 }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>تاریخ درخواست</label>
+                                <input type="text" name="request_date" id="request_date" class="form-control" data-jdp autocomplete="off" dir="ltr" value="{{ object.get_request_date|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label>توضیحات</label>
+                                <textarea name="description" class="form-control" rows="3">{{ object.description|default:'' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-primary">ثبت تغییرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- End of edit modal --> 

@@ -1,0 +1,12 @@
+<div class="form-group">
+    <label for="the_users">کاربران</label>
+    <select class="js-example-basic-single" id="the_users" name="users" multiple="multiple">
+        <option></option>
+        {% for the_user in all_users %}
+        <option value="{{ the_user.id }}"
+            {% if the_user.id|stringformat:"i" in filtered_users %}selected{% endif %}>
+            {{ the_user.get_full_name }}
+        </option>
+        {% endfor %}
+    </select>
+</div>

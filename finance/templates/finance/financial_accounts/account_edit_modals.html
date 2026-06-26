@@ -1,0 +1,90 @@
+{% for account in accounts %}
+<div class="modal fade account-modal" id="edit_financial_account_{{ account.pk }}" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modern-modal" role="document">
+        <div class="modal-content">
+            <div class="modern-modal-header">
+                <h5 class="modal-title mb-0">
+                    <i class="fas fa-edit ml-2 text-primary"></i>
+                    ویرایش حساب
+                </h5>
+                <button type="button" class="close-btn" data-dismiss="modal" aria-label="بستن"><i class="fas fa-times"></i></button>
+            </div>
+            <form method="post" action="{% url 'finance:financial-account-update' account.pk %}" id="editAccountForm_{{ account.pk }}">
+                {% csrf_token %}
+                <div class="modern-modal-body">
+                    {% if form.errors and form.instance.pk == account.pk %}
+                        <div class="mb-3">{% for field in form %}{% for error in field.errors %}<div class="alert alert-danger"><strong>{{ field.label }}:&nbsp;</strong>{{ error|escape }}</div>{% endfor %}{% endfor %}</div>
+                    {% endif %}
+                    <div class="row">
+                        <div class="col-md-6 col-12">
+                            <div class="modern-form-group">
+                                <label class="modern-label" for="edit_title_{{ account.pk }}"><span class="label-icon"><i class="fas fa-tag"></i></span><span class="label-text">عنوان حساب <span class="text-danger">*</span></span></label>
+                                <div class="modern-input-wrapper">
+                                    <input type="text" class="modern-input" name="title" id="edit_title_{{ account.pk }}" value="{% if form.instance.pk == account.pk and form.title.value %}{{ form.title.value }}{% else %}{{ account.title }}{% endif %}" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-12">
+                            <div class="modern-form-group">
+                                <label class="modern-label" for="edit_account_type_{{ account.pk }}"><span class="label-icon"><i class="fas fa-university"></i></span><span class="label-text">نوع حساب <span class="text-danger">*</span></span></label>
+                                <div class="modern-input-wrapper">
+                                    <select class="modern-input modern-select normal" name="account_type" id="edit_account_type_{{ account.pk }}" required>
+                                        <option value="company_bank" {% if form.instance.pk == account.pk and form.account_type.value == 'company_bank' or account.account_type == 'company_bank' %}selected{% endif %}>حساب بانکی شرکت</option>
+                                        <option value="petty_cash" {% if form.instance.pk == account.pk and form.account_type.value == 'petty_cash' or account.account_type == 'petty_cash' %}selected{% endif %}>تنخواه گردان</option>
+                                    </select>
+                                    <i class="select-arrow fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 col-12">
+                            <div class="modern-form-group">
+                                <label class="modern-label" for="edit_account_number_{{ account.pk }}"><span class="label-icon"><i class="fas fa-hashtag"></i></span><span class="label-text">شماره حساب</span></label>
+                                <div class="modern-input-wrapper">
+                                    <input type="text" class="modern-input" name="account_number" id="edit_account_number_{{ account.pk }}" value="{% if form.instance.pk == account.pk and form.account_number.value != None %}{{ form.account_number.value }}{% else %}{{ account.account_number|default:'' }}{% endif %}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-12">
+                            <div class="modern-form-group">
+                                <label class="modern-label" for="edit_holder_user_{{ account.pk }}"><span class="label-icon"><i class="fas fa-user"></i></span><span class="label-text">تنخواه‌گردان / صاحب حساب</span></label>
+                                <div class="modern-input-wrapper">
+                                    <select class="modern-input modern-select normal" name="holder_user" id="edit_holder_user_{{ account.pk }}">
+                                        <option value="">— بدون اتصال به کاربر —</option>
+                                        {% for u in form.holder_user.field.queryset %}
+                                            <option value="{{ u.id }}" {% if form.instance.pk == account.pk and form.holder_user.value|stringformat:"s" == u.id|stringformat:"s" or account.holder_user_id == u.id and form.instance.pk != account.pk %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <i class="select-arrow fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="modern-form-group">
+                                <label class="modern-label" for="edit_description_{{ account.pk }}"><span class="label-icon"><i class="fas fa-align-right"></i></span><span class="label-text">توضیحات</span></label>
+                                <div class="modern-input-wrapper">
+                                    <textarea class="modern-input modern-textarea" name="description" id="edit_description_{{ account.pk }}" rows="2">{% if form.instance.pk == account.pk and form.description.value != None %}{{ form.description.value }}{% else %}{{ account.description|default:'' }}{% endif %}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modern-form-group mb-0">
+                        <input type="hidden" name="is_active" value="0">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" name="is_active" id="edit_is_active_{{ account.pk }}" value="1" {% if form.instance.pk == account.pk %}{% if form.is_active.value != False %}checked{% endif %}{% elif account.is_active %}checked{% endif %}>
+                            <label class="custom-control-label" for="edit_is_active_{{ account.pk }}">حساب فعال است</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modern-modal-footer">
+                    <button type="button" class="modern-btn modern-btn-cancel" data-dismiss="modal"><i class="fas fa-times"></i> انصراف</button>
+                    <button type="submit" class="modern-btn modern-btn-submit"><i class="fas fa-check"></i> ذخیره تغییرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}

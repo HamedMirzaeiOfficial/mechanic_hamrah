@@ -1,0 +1,299 @@
+{% load humanize %}
+<style>
+    .mm-ac {
+        border-radius: 16px;
+    }
+
+    .mm-ac .card-header {
+        padding: 12px 14px;
+    }
+
+    .mm-ac .card-body {
+        padding: 12px 14px 12px;
+    }
+
+    .mm-ac-title {
+        font-size: 1.02rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .mm-ac-chip {
+        background: linear-gradient(180deg, #f2f7ff 0%, #e9f1ff 100%);
+        color: #1e40af;
+        border: 1px solid #c7dbff;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+
+    .mm-ac-link {
+        text-decoration: none !important;
+        color: inherit;
+        display: block;
+        height: 100%;
+    }
+
+    .mm-ac-item {
+        border: 1px solid #dde6f2;
+        border-radius: 14px;
+        padding: 11px;
+        min-height: 98px;
+        transition: all 180ms ease;
+        height: 100%;
+    }
+
+    .mm-ac-link:hover .mm-ac-item {
+        box-shadow: 0 10px 20px rgba(30, 64, 175, 0.12);
+        transform: translateY(-2px);
+    }
+
+    .mm-ac-item--pending { border-color: #d6e4ff; background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%); }
+    .mm-ac-item--overdue { border-color: #ffe4bb; background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%); }
+    .mm-ac-item--users { border-color: #cdf4e3; background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%); }
+    .mm-ac-item--risk { border-color: #ffd8df; background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%); }
+
+    .mm-ac-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .mm-ac-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+
+    .mm-ac-item--pending .mm-ac-icon { background: #dbeafe; color: #1d4ed8; }
+    .mm-ac-item--overdue .mm-ac-icon { background: #fef3c7; color: #b45309; }
+    .mm-ac-item--users .mm-ac-icon { background: #d1fae5; color: #047857; }
+    .mm-ac-item--risk .mm-ac-icon { background: #ffe4e6; color: #be123c; }
+
+    .mm-ac-label {
+        color: var(--dash-muted);
+        font-size: 0.8rem;
+        line-height: 1.35;
+        margin: 0;
+    }
+
+    .mm-ac-value {
+        font-size: 1.55rem;
+        line-height: 1;
+        font-weight: 800;
+        margin: 0;
+    }
+    .mm-ac-unit {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--dash-muted);
+        margin-right: 4px;
+    }
+
+    .mm-ac-strip {
+        margin-top: 4px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        padding: 0;
+    }
+
+    .mm-ac-meta-label {
+        color: var(--dash-muted);
+        font-size: 0.74rem;
+        margin-bottom: 2px;
+    }
+
+    .mm-ac-meta-value {
+        font-weight: 700;
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+    .mm-ac-meta-sub {
+        margin-top: 4px;
+        font-size: 0.72rem;
+        color: var(--dash-muted);
+    }
+
+    .mm-ac-mini-link {
+        text-decoration: none !important;
+        color: inherit;
+        display: block;
+    }
+
+    .mm-ac-mini-item {
+        border: 1px solid #dde6f2;
+        border-radius: 12px;
+        background: #ffffff;
+        padding: 9px;
+        transition: all 160ms ease;
+        min-height: 78px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .mm-ac-mini-link:hover .mm-ac-mini-item {
+        border-color: #bfd5ff;
+        box-shadow: 0 8px 16px rgba(30, 64, 175, 0.1);
+        transform: translateY(-1px);
+    }
+</style>
+
+<div class="col-12">
+    <div class="card mb-3 mm-ac">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mm-ac-title">آمار / نیازمندی های اقدام مدیر کل</h5>
+            <span class="mm-ac-chip">مدیریت کل</span>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-xl col-md-6 col-12 mb-3">
+                    <a class="mm-ac-link" href="{% url 'work:tasks' %}?approval_pending_admin=on">
+                        <div class="mm-ac-item mm-ac-item--pending">
+                            <div class="mm-ac-top">
+                                <span class="mm-ac-label">تسک در انتظار تایید مدیریت کل</span>
+                                <span class="mm-ac-icon"><i class="feather icon-check-circle"></i></span>
+                            </div>
+                            <h3 class="mm-ac-value {% if main_admin_pending_tasks_count %}text-danger{% else %}text-success{% endif %}">
+                                {{ main_admin_pending_tasks_count|default:"0" }}
+                            </h3>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-xl col-md-6 col-12 mb-3">
+                    <a class="mm-ac-link" href="{% url 'work:tasks' %}?approval_pending=1&awaiting_approval_me=1">
+                        <div class="mm-ac-item mm-ac-item--pending">
+                            <div class="mm-ac-top">
+                                <span class="mm-ac-label">تسک‌های در انتظار مدیر پروژه (شما)</span>
+                                <span class="mm-ac-icon"><i class="feather icon-user-check"></i></span>
+                            </div>
+                            <h3 class="mm-ac-value {% if main_pm_pending_my_tasks_count %}text-danger{% else %}text-success{% endif %}">
+                                {{ main_pm_pending_my_tasks_count|default:"0" }}
+                            </h3>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-xl col-md-6 col-12 mb-3">
+                    <a class="mm-ac-link" href="{% url 'work:tasks' %}?past_date_tasks=1&all_dates=1">
+                        <div class="mm-ac-item mm-ac-item--overdue">
+                            <div class="mm-ac-top">
+                                <span class="mm-ac-label">کل تسک‌های معوق سازمان</span>
+                                <span class="mm-ac-icon"><i class="feather icon-alert-triangle"></i></span>
+                            </div>
+                            <h3 class="mm-ac-value {% if main_overdue_tasks_count %}text-danger{% else %}text-success{% endif %}">
+                                {{ main_overdue_tasks_count|default:"0" }}
+                            </h3>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-xl col-md-6 col-12 mb-3">
+                    <a class="mm-ac-link" href="{% url 'finance:financial-entries' %}?entry_type=income">
+                        <div class="mm-ac-item mm-ac-item--users">
+                            <div class="mm-ac-top">
+                                <span class="mm-ac-label">ورودی مالی این ماه</span>
+                                <span class="mm-ac-icon">+</span>
+                            </div>
+                            <h3 class="mm-ac-value {% if main_month_income_amount %}text-primary{% else %}text-success{% endif %}">
+                                {{ main_month_income_amount|intcomma:False|default:"0" }}
+                                <span class="mm-ac-unit">ریال</span>
+                            </h3>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-xl col-md-6 col-12 mb-3">
+                    <a class="mm-ac-link" href="{% url 'finance:financial-dashboard' %}">
+                        <div class="mm-ac-item mm-ac-item--risk">
+                            <div class="mm-ac-top">
+                                <span class="mm-ac-label">کل هزینه مالی این ماه</span>
+                                <span class="mm-ac-icon"><i class="feather icon-trending-down"></i></span>
+                            </div>
+                            <h3 class="mm-ac-value {% if main_month_total_cost_amount %}text-danger{% else %}text-success{% endif %}">
+                                {{ main_month_total_cost_amount|intcomma:False|default:"0" }}
+                                <span class="mm-ac-unit">ریال</span>
+                            </h3>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="mm-ac-strip">
+                <div class="row align-items-center">
+                    <div class="col-xl-2 col-lg-2 col-md-4 col-6 mb-2 mb-md-0">
+                        <a class="mm-ac-mini-link" href="{% url 'work:tasks' %}?added_tasks=1&all_dates=1">
+                            <div class="mm-ac-mini-item">
+                                <div class="mm-ac-meta-label">ثبت اولیه مانده</div>
+                                <div class="mm-ac-meta-value {% if main_added_tasks_count %}text-warning{% else %}text-success{% endif %}">
+                                    {{ main_added_tasks_count|default:"0" }}
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-xl-2 col-lg-2 col-md-4 col-6 mb-2 mb-md-0">
+                        <a class="mm-ac-mini-link" href="{% url 'work:tasks' %}?is_rejected=1&all_dates=1">
+                            <div class="mm-ac-mini-item">
+                                <div class="mm-ac-meta-label">تسک رد شده</div>
+                                <div class="mm-ac-meta-value {% if main_rejected_tasks_count %}text-danger{% else %}text-success{% endif %}">
+                                    {{ main_rejected_tasks_count|default:"0" }}
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-xl-2 col-lg-2 col-md-4 col-6 mb-2 mb-md-0">
+                        <a class="mm-ac-mini-link" href="{% url 'finance:financial-entries' %}?pm_status=approved&admin_status=open">
+                            <div class="mm-ac-mini-item">
+                                <div class="mm-ac-meta-label">مالی منتظر تایید مدیر کل</div>
+                                <div class="mm-ac-meta-value {% if main_admin_finance_pending_count %}text-warning{% else %}text-success{% endif %}">
+                                    {{ main_admin_finance_pending_count|default:"0" }}
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-xl-2 col-lg-2 col-md-4 col-6 mb-2 mb-md-0">
+                        <a class="mm-ac-mini-link" href="{% url 'finance:financial-entries' %}?pm_status=open">
+                            <div class="mm-ac-mini-item">
+                                <div class="mm-ac-meta-label">مالی منتظر تایید مدیر پروژه</div>
+                                <div class="mm-ac-meta-value {% if main_pm_finance_pending_count %}text-info{% else %}text-success{% endif %}">
+                                    {{ main_pm_finance_pending_count|default:"0" }}
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-xl-2 col-lg-2 col-md-4 col-6 mb-2 mb-md-0">
+                        <a class="mm-ac-mini-link" href="{% url 'work:tasks' %}?done_today=1">
+                            <div class="mm-ac-mini-item">
+                                <div class="mm-ac-meta-label">میانگین ساعت تسک امروز</div>
+                                <div class="mm-ac-meta-value {% if main_avg_task_hours %}text-primary{% else %}text-success{% endif %}">
+                                    {{ main_avg_task_hours|default:"0" }} ساعت
+                                </div>
+                                <div class="mm-ac-meta-sub">کل ساعت امروز: {{ main_today_total_task_hours|default:"0" }} ساعت</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-xl-2 col-lg-2 col-md-4 col-6 mb-2 mb-md-0">
+                        <a class="mm-ac-mini-link" href="{% url 'work:tasks' %}?done_today=1">
+                            <div class="mm-ac-mini-item">
+                                <div class="mm-ac-meta-label">کل هزینه تسک‌های امروز</div>
+                                <div class="mm-ac-meta-value {% if main_today_tasks_cost_amount %}text-danger{% else %}text-success{% endif %}">
+                                    {{ main_today_tasks_cost_amount|intcomma:False|default:"0" }} ریال
+                                </div>
+                                <div class="mm-ac-meta-sub">تسک‌های تیک‌خورده</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

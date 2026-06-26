@@ -1,0 +1,102 @@
+{% load dashboard_index %}
+Highcharts.chart('user_priority_chart', {
+    {% include 'charts/base_chart.html' %}
+    colors: ["#48b5c4", "green", "#a6d75b", "#c9e52f", "#d0ee11", "#d0f400"],
+
+    chart: {
+        height: 220,
+        type: 'spline',
+    },
+
+    title: {
+        text: "‌"
+    },
+
+    subtitle: {
+        text: ""
+    },
+
+    yAxis: {
+        title: {
+            text: 'ساعت'
+        }
+    },
+
+    xAxis: {
+        categories: [
+            {% for deadline, total_priority in all_tasks_data.items %}
+                "{{ deadline|convert_to_jalali }}",
+            {% endfor %}
+        ],
+        reversed: true,
+        labels: {
+            style: {
+                direction: "rtl",
+            },
+            align: 'top',
+        },
+    },
+
+    tooltip: {
+        pointFormat: ' <b>{point.y}</b>',
+    },
+
+    series: [
+        {
+            name: "ارزش کار(همه)",
+            data: [
+                {% for deadline, total_priority in all_tasks_data.items %}
+                    {{ total_priority }},
+                {% endfor %}
+            ]
+        },
+        {
+            name: "ارزش کار(انجام شده)",
+            data: [
+                {% for deadline, total_priority in done_tasks_data.items %}
+                    {{ total_priority }},
+                {% endfor %}
+            ]
+        }
+    ], 
+    
+    exporting: {
+        enabled: true,
+        buttons: {
+            contextButton: {
+                menuItems: [
+                    'viewFullscreen',
+                    'printChart',
+                    'separator',
+                    'downloadPNG',
+                    'downloadJPEG',
+                    'downloadPDF',
+                    'downloadSVG',
+                    'separator',
+                    'downloadXLS',
+                    'downloadCSV'
+                ]
+            }
+        }
+    },
+
+    lang: {
+        viewFullscreen: "نمایش تمام‌صفحه",
+        printChart: "چاپ نمودار",
+        downloadPNG: "PNG دانلود تصویر",
+        downloadJPEG: "JPEG دانلود تصویر",
+        downloadPDF: "PDF دانلود فایل",
+        downloadSVG: "SVG دانلود تصویر",
+        downloadCSV: "CSV دانلود فایل",
+        downloadXLS: "Excel دانلود فایل",
+        contextButtonTitle: "منوی نمودار",
+        exitFullscreen: "خروج از حالت تمام‌صفحه",
+        loading: "در حال بارگذاری...",
+        noData: "داده‌ای برای نمایش وجود ندارد",
+        numericSymbols: null,  // جلوگیری از نمایش k،M و ...
+        resetZoom: "بازنشانی بزرگ‌نمایی",
+        resetZoomTitle: "بازنشانی سطح بزرگ‌نمایی به 1:1"
+    },
+
+
+});

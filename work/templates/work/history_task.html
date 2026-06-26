@@ -1,0 +1,62 @@
+{% load jalali_tags %}
+
+<style>
+    .modal-fullscreen{
+        width: 80vw;
+        max-width: none;
+        height: 100%;
+        margin: 0 auto;
+        justify-content: center;
+        margin-top: 15px;
+    }
+
+    .select2-selection__rendered{
+        line-height: 20.5px !important
+    }
+</style>
+{% comment %} history task modal {% endcomment %}
+<div class="modal fade" id="history_task_{{ task.pk }}" aria-labelledby="history_task_{{task.pk}}_Label"
+    aria-hidden="true" >
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <div class="card">
+                <div class="card-body">
+                    <div class="card-header">
+                        <h5>
+                            تاریخچه تغییرات کار {{ task.title }}
+                        </h5>
+                    </div>
+                    <div class="table-responsive tableFixHead" style="height: 220px;">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="text-right">HAS_CHANGED</th>
+                                    <th width="200">time</th>
+                                    <th width="100">action</th>
+                                    <th width="200">CHANGED</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                
+                                {% for history in task.history.all %}
+                                <tr class="">
+                                    <td class="text-right">{{ history.m2m_changed }}</td>
+                                    <td>{{ history.history_date|to_jalali:'%Y/%m/%d - %H:%M'  }}</td>
+                                    <td>{{ history.history_type }}</td>
+                                    <td>{{ history.history_user }}</td>
+                                </tr>
+                                {% endfor %}
+                                
+                                
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">حله</button>
+            </div>
+        </div>
+    </div>
+</div>

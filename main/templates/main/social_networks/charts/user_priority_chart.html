@@ -1,0 +1,78 @@
+{% load dashboard_index %}
+Highcharts.chart('user_priority_chart', {
+    {% include 'charts/base_chart.html' %}
+    colors: ["#48b5c4", "#22a7f0", "#1984c5", "#76c68f", "#a6d75b", "#c9e52f", "#d0ee11", "#d0f400"],
+    
+    chart: {
+        height: 300,
+        type: 'spline',
+        
+    },
+
+    title: {
+        text: "‌"
+    },
+
+    subtitle: {
+        text: ""
+    },
+
+    title: {        
+        text: "نمودار سری زمانی بازدید / لایک / کامنت پست ها",
+        y: 20,
+    },
+
+    {% comment %} title: {        
+        text: "روند ارزش کار روزانه",
+        y: 20,
+    },
+
+    subtitle: {
+        {% if request.has_admin_access or request.user.is_project_manager %}
+        text: '{{ the_filtered_user.get_full_name|default:'همه کاربران' }} - {{ the_filtered_project.title |default:' همه پروژه‌ها' }}'
+        {% else%}
+        text: '{{ the_filtered_project.title |default:' همه پروژه‌ها' }}'
+        {% endif %}
+    }, {% endcomment %}
+
+    yAxis: {
+        title: {
+            text: 'بازدید'
+        }
+    },
+
+    xAxis: {
+        categories: [
+            "1401/01/10",
+            "1401/01/11",
+            "1401/01/12",
+            "1401/01/13",
+            "1401/01/14",
+            "1401/01/15",
+            "1402/01/16"
+        ],
+        reversed: false,
+
+        labels: {
+            style: {
+                direction: "rtl",
+            },
+            align: 'top',
+
+        },
+    },
+
+    tooltip: {
+        pointFormat: ' <b>{point.y}</b>',
+    },
+
+    series: [
+            {
+                name: "ارزش کار",
+                data: [
+                    10, 20, 300, 250, 400, 100, 500
+                ]
+            },
+    ],
+
+});

@@ -1,0 +1,17 @@
+{% extends 'main/dashboards/base_dashboard.html' %}
+
+{% block after_widgets %}
+<div class="row mb-2">
+    {% include 'main/admin_action_center.html' %}
+</div>
+{% endblock after_widgets %}
+
+{% block role_statistics %}
+<div class="row mb-2">
+    {% if last_projects_invites %}
+        {% include 'main/last_projects_invitation.html' %}
+    {% endif %}
+
+    {% include 'main/admin_dashboard.html' %}
+</div>
+{% endblock role_statistics %}

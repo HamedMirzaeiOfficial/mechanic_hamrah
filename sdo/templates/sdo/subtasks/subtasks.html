@@ -1,0 +1,156 @@
+{% load static %}
+
+<div class="col-lg-6 col-md-12 col-12">
+    <div class="card mb-3">
+        <div class="p-3 card-option d-flex">
+            <h5 class="d-inline minimize-card align-self-center m-0">
+                <i class="feather icon-clipboard"></i>
+                زیرمجموعه‌ها
+            </h5>
+
+            {% comment %} add subtask button {% endcomment %}
+            <a href="#!" data-toggle="modal" data-target="#add_subtask"
+                class="btn rouned btn-light px-3 py-2 rouned m-0 ml-auto border">
+                <i class="feather icon-plus align-slef-center font-20 m-0"></i>
+            </a>
+
+            {% comment %} <a href="#!" class="card-option float-right font-16 text-dark">
+                <div class="minimize-card d-inline">
+                    <i class="feather icon-minus the-icon-minimize"></i>
+                </div>
+            </a>
+
+            <a href="{% url 'work:tasks-detail' object.pk %}" class="float-right d-inline font-16 text-dark ml-3">
+                <i class="feather icon-refresh-cw"></i>
+            </a> {% endcomment %}
+
+        </div>
+        <div class="card-block pt-0 subtasks-parent-box" style="max-height:465px; min-height:465px;
+         overflow:auto; overflow-x:hidden">
+            <div class="row">
+            {% if object.subtask.count > 0 %}
+            {% for subtask in object.get_sorted_subtasks %}
+            {% if not subtask.manager_approval or subtask.manager_approval and object.todo_list.created_by == request.user %}
+            <div class="col-lg-12 col-md-12 col-11 mx-auto">
+                <div id="subtask-{{ subtask.pk }}" class="card border border-blue px-1
+                        {% if forloop.last %}mb-0
+                        {% else %}
+                        mb-3
+                        {% endif %}
+
+                        {% if subtask.get_status == "completed" %}
+                        bg-success white-text
+                        {% elif subtask.get_status == "expired" %}
+                        bg-danger white-text
+                        {% elif subtask.get_status == "today" %}
+                        bg-warning
+                        {% endif %}">
+                    <div class="card-block task-card border-bottom py-3">
+                        <div class="row align-items-center justify-content-center">
+                            <div class="col-lg-10 col-md-12 col-10">
+                                <a href="#!" data-toggle="modal" data-target="#edit_subtask_{{ subtask.pk }}">
+                                    <h6 class="text-dark align-self-center mb-3 mb-md-0 font-15 font-weight-bold"
+                                        style="line-height:1.5">
+                                        {{ subtask.subtask_description }}
+                                        {% if subtask.manager_approval %}
+                                        <i class="feather icon-award"></i>
+                                        {% endif %}
+                                    </h6>
+                                </a>
+                            </div>
+                            <div class="col-lg-2 col-md-6 col-2 ml-auto justify-content-end d-flex">
+                                <div class="form-group d-inline mb-0">
+                                    <div class="checkbox checkbox-fill d-inline">
+                                        {% if subtask.is_done %}
+                                            <input type="checkbox" name="subtask-{{ subtask.pk }}" class="status_checkbox"
+                                                id="checkbox-infill-{{ subtask.pk }}" checked subtask_id={{ subtask.pk }}>
+                                            <label for="checkbox-infill-{{ subtask.pk }}" class="cr mb-0"
+                                                id="label-subtask-{{ subtask.pk }}"></label>
+                                        {% else %}
+                                            <input type="checkbox" name="subtask-{{ subtask.pk }}" class="status_checkbox"
+                                                id="checkbox-infill-{{ subtask.pk }}" subtask_id={{ subtask.pk }}>
+                                            <label for="checkbox-infill-{{ subtask.pk }}" class="cr mb-0"
+                                                id="label-subtask-{{ subtask.pk }}"></label>
+                                        {% endif %}
+
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-block d-flex py-2 px-0 justify-content-center">
+                        <div class="row w-100 task-card-body-custom-w">
+                            <div class="col-lg-6 col-md-6 col-6 align-self-center">
+                                <div class="d-flex">
+                                    {% if subtask.assigned_to != subtask.doer %}
+                                        {% if subtask.doer.avatar %}
+                                        <img class="rounded-circle" style="width:35px; height: 35px;"
+                                            src="{{ subtask.doer.avatar.url }}" loading="lazy" data-toggle="tooltip"
+                                            data-placement="bottom" title="" data-original-title="{{ subtask.doer.get_full_name }}">
+                                        {% else %}
+                                        <img class="rounded-circle" style="width:35px; height: 35px;"
+                                            src="{% static 'img/avatar.png' %}" loading="lazy" data-toggle="tooltip"
+                                            data-placement="bottom" title="" data-original-title="{{ subtask.doer.get_full_name }}">
+                                        {% endif %}
+                                    <i class="feather icon-arrow-left mx-2 align-self-center"></i>
+                                    {% endif %}
+
+                                    {% if subtask.assigned_to.avatar %}
+                                    <img class="rounded-circle" style="width:35px; height: 35px;"
+                                        src="{{ subtask.assigned_to.avatar.url }}" loading="lazy" data-toggle="tooltip"
+                                        data-placement="bottom" title="" data-original-title="واگذاری زیرمجموعه">
+                                    {% else %}
+                                    <img class="rounded-circle" style="width:35px; height: 35px;"
+                                        src="{% static 'img/avatar.png' %}" loading="lazy" data-toggle="tooltip"
+                                        data-placement="bottom" title="" data-original-title="واگذاری زیرمجموعه">
+                                    {% endif %}
+
+                                    {% comment %} on desktop {% endcomment %}
+                                    <span class="d-none d-md-flex justify-content-center pr-1 align-self-center">
+                                        {{ subtask.assigned_to.get_full_name }}
+                                    </span>
+                                    
+                                    {% comment %} on mobile {% endcomment %}
+                                    <span class="d-flex d-md-none justify-content-center pr-1 align-self-center">
+                                        {{ subtask.assigned_to.first_name }}
+                                    </span>
+                                </div>
+                            </div>
+
+
+                            <div class="col-lg-4 col-md-4 col-3 align-self-center">
+                                <span class="d-flex justify-content-center" data-toggle="tooltip"
+                                    data-placement="bottom" title="" data-original-title="مهلت انجام زیرمجموعه">
+                                    <i class="feather icon-calendar align-self-center pl-1"></i>
+                                    {{ subtask.get_jalali_deadline }}
+                                </span>
+                            </div>
+
+                            <div class="col-lg-1 col-md-1 col-3 align-self-center" data-toggle="tooltip"
+                                data-placement="bottom" title="" data-original-title="ارزش کار">
+                                <span class="d-flex justify-content-center">
+                                    <i class="feather icon-zap align-self-center pl-1"></i>
+                                    {{ subtask.get_priority|default:"0" }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% comment %} modals {% endcomment %}
+            {% include 'sdo/subtasks/subtask_modals.html' %}
+            {% endfor %}
+
+            {% else %}
+            <div class="col-12 d-flex justify-content-center" style="min-height:450px">
+                <h5 class="align-self-center text-muted justify-content-center">این کار زیرمجموعه‌ای ندارد</h5>
+                <i class="feather icon-clipboard align-self-center mb-3 mr-1 font-25"></i>
+            </div>
+            {% endif %}
+        </div>
+        </div>
+    </div>
+</div>

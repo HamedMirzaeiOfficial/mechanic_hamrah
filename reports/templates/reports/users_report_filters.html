@@ -1,0 +1,106 @@
+{% comment %} dashboard filters modal {% endcomment %}
+<div class="modal fade" id="dashboard_filter_modal" aria-labelledby="dashboard_filter_modal_Label"
+    aria-hidden="true" tabindex="-1">
+    <div class="modal-dialog task-edit-modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title ml-2" id="dashboard_filter_modal_Label">
+                    <i class="feather icon-sliders"></i>
+                    فیلترها
+                </h5>
+                {% if request.GET.keys %}
+                <a href="{% url 'main:dashboard' %}" 
+                class="badge badge-warning font-weight-normal font-12 mr-auto mt-1 py-1">
+                    حذف فیلترها
+                    <i class="feather icon-x"></i>
+                </a>
+                {% endif %}
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                  </button>
+                
+            </div>
+            <form action="." method="GET">
+                {% comment %} Form Errors {% endcomment %}
+                {% if form.errors %}
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <div class="alert alert-danger">
+                            <strong>{{ field.label }}:&nbsp;</strong><span>{{ error|escape }}</strong>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        <strong>{{ error|escape }}</strong>
+                    </div>
+                {% endfor %}
+                {% endif %}
+                {% comment %} /Form Errors {% endcomment %}
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-lg-4 col-md-4 col-12">
+                            <div class="form-group">
+                                <label for="the_users" class="form-label">کاربر</label>
+                                <select class="js-example-basic-single-no-clear" id="the_users" name="user">
+                                        <option value="all">همه</option>
+                                        {% for the_user in all_users %}
+                                        <option value="{{ the_user.pk }}"
+                                        {% if the_user.pk == the_filtered_user.pk and request.GET.user != 'all' %}selected{% endif %}>
+                                        {{ the_user.get_full_name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                    
+                        <div class="col-lg-4 col-md-4 col-12">
+                            <div class="form-group">
+                                <label for="projects" class="form-label">پروژه</label>
+                                <select class="js-example-basic-single" id="projects" name="project">
+                                    <option value="all">همه</option>
+                                    {% for project in all_projects %}
+                                    <option value={{ project.pk }} {% if project.pk|stringformat:"i" == request.GET.project %}selected{% endif %}>
+                                        {{ project.title }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-12">
+                            <div class="form-group">
+                                <label class="d-flex justify-content-center">از تاریخ</label>
+                                <input class="form-control text-center" data-jdp name="deadline_from"
+                                    value="{{ request.GET.deadline_from }}" autocomplete="off">
+                            </div>
+                        </div>
+        
+                        <div class="col-lg-4 col-md-4 col-12">
+                            <div class="form-group">
+                                <label class="d-flex justify-content-center">تا تاریخ</label>
+                                <input class="form-control text-center" data-jdp name="deadline_to"
+                                    value="{{ request.GET.deadline_to }}" autocomplete="off">
+                            </div>
+                        </div>
+
+                        {% comment %} <div class="col-12">
+                            <h6 class="m-0 text-muted">
+                                <i class="feather icon-alert-circle"></i>
+                                جهت استفاده از فیلتر تاریخ، بازه زمانی خود را بصورت یک ماه یا کمتر انتخاب نمایید.
+                            </h6>
+                        </div> {% endcomment %}
+
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">فیلتر کنید</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% comment %} {% endcomment %}

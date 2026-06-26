@@ -1,0 +1,40 @@
+{
+    "platform": "django",
+    "app": "sdo",
+    "mirror": true,
+    "platformConfig": {
+        "pythonVersion": "3.9"
+    },
+
+    "disks": [
+        {
+            "name": "media",
+            "mountTo": "media"
+        },
+
+        {
+            "name": "temp",
+            "mountTo": "/tmp"
+        }
+    ],
+
+    "cron": [
+        "* * * * * cd $ROOT && python3 manage.py code_expiration_checker >> /dev/null 2>&1",
+        "* * * * * cd $ROOT && python3 manage.py unreed_comments_checker >> /dev/null 2>&1",
+        "0 2 * * * cd $ROOT && python3 manage.py update_teammate_gifts >> /dev/null 2>&1",
+        "*/10 * * * * cd $ROOT && python3 manage.py update_balance_histories >> /dev/null 2>&1",
+        "*/10 * * * * cd $ROOT && python3 manage.py update_liara_services >> /dev/null 2>&1",
+        "0 8 * * * cd $ROOT && python3 manage.py birth_date_reminder >> /dev/null 2>&1",
+        "0 6 * * * cd $ROOT && python3 manage.py generate_word_clouds >> /dev/null 2>&1",
+        "0 3 * * * cd $ROOT && python3 manage.py check_expired_tasks >> /dev/null 2>&1",
+        "0 22 * * * cd $ROOT && python3 manage.py open_tasks_alert >> /dev/null 2>&1",
+        "0 19 * * * cd $ROOT && python3 manage.py calculate_user_availability >> /dev/null 2>&1", 
+        "0 18 * * * cd $ROOT && python3 manage.py send_weekly_report >> /dev/null 2>$1",
+        "0 * * * * cd $ROOT && python3 manage.py generate_daily_reports >> /dev/null 2>&1",
+        "0 19 * * * cd $ROOT && python3 manage.py check_unpaid_rewards >> /dev/null 2>&1",
+        "8 0 * * * cd $ROOT && python3 manage.py create_work_days >> /dev/null 2>&1", 
+        "0 20 * * * cd $ROOT && python3 manage.py pm_approval_tasks_alert >> /dev/null 2>&1",
+        
+        "* * * * * cd $ROOT && python3 manage.py retry_bale_requests >> /dev/null 2>&1"
+      ]
+}

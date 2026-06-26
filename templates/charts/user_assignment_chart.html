@@ -1,0 +1,104 @@
+
+Highcharts.chart('user_assignments_pie_chart', {
+    {% include 'charts/base_chart.html' %}
+
+    colors: ["#7b2cbf", "#e0aaff"],
+
+    chart: {
+        plotBackgroundColor: null,
+        plotBorderWidth: null,
+        plotShadow: false,
+        type: 'pie',
+        height: 292,
+    },
+    lang: {
+        thousandsSep: ','
+    },
+
+    title: {
+        text: "‌"
+    },
+
+    subtitle: {
+        text: ""
+    },
+
+    {% comment %} title: {
+        text: "روند ارزش کار پروژه ها",
+    },
+    
+    subtitle: {
+            {% if request.has_admin_access or request.user.is_project_manager %}
+            text: '{{ the_filtered_user.get_full_name|default:'همه' }}'
+            {% else %}
+            text: ''
+            {% endif %}
+    }, {% endcomment %}
+
+    tooltip: {
+        pointFormat: '<b>{point.y}</b> <span>:ارزش کار</span>',
+        useHTML:true,
+        style: {
+            direction: "ltr",
+        },
+    },
+    accessibility: {
+        point: {
+            valueSuffix: '%'
+        }
+    },
+    
+    plotOptions: {
+        pie: {
+            allowPointSelect: true,
+            cursor: 'pointer',
+            dataLabels: {
+                enabled: true,
+                format: '<b>{point.percentage:.1f} %',
+            },
+            showInLegend: true
+        }
+    },
+
+    legend: {
+        layout: 'vertical',
+        align: 'right',
+        verticalAlign: 'middle',
+        maxHeight: 260,
+    },
+
+    series: [{
+        name: 'تعداد',
+        colorByPoint: true,
+        data: [
+        {
+            name: 'توسط خود',
+            y: {{ user_assignments.self_created|default:"0" }},
+            sliced: true,
+            selected: true
+        },
+
+        {
+            name: 'توسط دیگران',
+            y: {{ user_assignments.other_created|default:"0" }},
+        },
+        
+        ]
+    }],
+
+    responsive: {
+        rules: [{
+            condition: {
+               minWidth: 700,
+            },
+            chartOptions: {
+                legend: {
+                    enabled: true,
+                    layout: 'horizontal',
+                    align: 'center',
+                    verticalAlign: 'bottom'
+                }
+            }
+        }]
+    },
+});

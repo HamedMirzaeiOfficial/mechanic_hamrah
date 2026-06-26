@@ -1,0 +1,96 @@
+{% load humanize %}
+{% load thumbnail %}
+{% load static %}
+
+
+<div class="col-lg-4 col-md-6 col-12">
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item" role="tabpanel">
+            <a class="nav-link active" id="last-coins-tab" data-toggle="tab" href="#last_coins" role="tab"
+                aria-controls="home" aria-selected="true">آخرین سکه‌ها</a>
+        </li>
+    </ul>
+    <div class="tab-content card p-1 mb-3" id="myTabContent" style="border-top-right-radius: 0;">
+        <div class="tab-pane fade show active" id="last_coins" role="tabpanel" aria-labelledby="last-coins-tab">
+            {% comment %} Last coins {% endcomment %}
+            <div class="card-block d-flex" style="height:225px">
+                <div class="align-self-center justify-content-center card-active w-100">
+                    {% for item in last_coins_history %}
+                    <div class="d-flex
+                    {% if not forloop.last %}mb-3{% endif %}">
+                        <div class="mr-auto align-self-center">
+                            <span class="
+                            {% if item.type == 1 %}
+                                {% if item.coins %}
+                                text-success
+                                {% else %}
+                                text-info
+                                {% endif %}
+                            {% elif item.subject == 'reward' %}
+                                text-dark
+                            {% else %}text-danger{% endif %}">
+                            {% if item.subject == 'gift' %}
+                                هدیه از {{ item.from_user.first_name }}
+                            {% else %}
+                                {{ item.get_subject }}
+                            {% endif %}
+                            </span>
+                            
+                                {% if item.description %}
+                            <span class="text-info font-16" data-toggle="tooltip"
+                            data-placement="bottom" title="" data-original-title="{{ item.description }}">
+                                <i class="feather icon-mail mr-1"></i>
+                            </span>
+                            {% endif %}
+                        </div>
+                        <div class="ml-auto align-self-center">
+                            <span class="text-muted">
+                                {% if item.coins %}
+                                {{ item.coins }} سکه
+                                    {% if item.type == 1 %}
+                                    <span class="badge px-1 mr-1 float-right badge-success">
+                                        <i class="feather icon-arrow-up font-12"></i>
+                                        <i class="fas fa-coins font-12"></i>
+
+                                    </span>
+                                    {% elif item.type == 0 and item.subject != 'reward' %}
+                                    <span class="badge px-1 mr-1 float-right badge-danger">
+                                        <i class="feather icon-arrow-down font-12"></i>
+                                        <i class="fas fa-coins font-12"></i>
+                                    </span>
+                                    {% else %}
+                                    <span class="badge px-1 mr-1 float-right badge-info">
+                                        <i class="feather icon-arrow-down font-12"></i>
+                                        <i class="fas fa-coins font-12"></i>
+                                    </span>
+                                    {% endif %}
+                                {% elif item.subject == 'reward' %}
+                                پاداش رایگان
+                                <span class="badge px-1 mr-1 float-right badge-info">
+                                    <i class="fas fa-gift font-12"></i>
+                                </span>
+                                {% else %}
+                                ممنون ازت
+                                <span class="badge px-1 mr-1 float-right badge-info">
+                                    <i class="fas fa-heart font-12"></i>
+                                </span>
+                                {% endif %}
+                                
+                            </span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <h6 class="text-center">
+                            این لیست به مقدار زیادی خالیست :)
+                        </h6>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% comment %} /active users {% endcomment %}
+
+        </div>
+
+    </div>
+</div>

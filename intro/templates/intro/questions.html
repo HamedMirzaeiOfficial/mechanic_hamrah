@@ -1,0 +1,108 @@
+{% extends 'intro/layouts/base.html' %}
+{% load static %}
+
+{% block title %}
+اس دو - SDO | سامانه مدیریتی یکپارچه
+{% endblock title %}
+
+{% block stylesheets %}{% endblock stylesheets %}
+
+{% block content %}
+
+
+
+<main class="main">
+
+    <div class="site-breadcrumb">
+        <div class="container">
+            <h2 class="breadcrumb-title">سوالات متداول</h2>
+            <ul class="breadcrumb-menu">
+                <li><a href="/">صفحه اصلی</a></li>
+                <i class="ti-control-backward"></i>
+                <li class="active">سوالات متداول</li>
+            </ul>
+        </div>
+        <div class="hero-shape">
+            <img src="{% static "intro/img/shape/03.svg" %}" alt>
+        </div>
+        <div class="hero-right-circles"></div>
+    </div>
+
+    <div class="faq-area py-120">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="faq-img">
+                        <img src="{% static "intro/img/faq/01.png" %}" alt>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="faq-right">
+                        <div class="site-heading mb-3">
+                            <span class="site-title-tagline">سوالات متداول</span>
+                            <h2 class="site-title my-3">
+                                برخی از سوالات متداول کاربران اس دو
+                            </h2>
+                        </div>
+                        <p class="about-text">
+                            اگر پاسخ سوال خود را در این بخش پیدا نکردید با ما تماس بگیرید : 02140443660
+                        </p>
+                        <div class="mt-3">
+                            <div class="accordion" id="accordionExample">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOne">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                            <span><i class="far fa-question"></i></span> 
+                                            اس دو چه محصولاتی دارد؟
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                           محصولات اس دو، پلتفرم های مبتنی بر هوش مصنوعی می‌باشد که به مدیریت کسب و کار شما کمک می‌کند. 
+                                           به عنوان مثال نرم افزار مدیریت تسک هوشمند یکی از محصولات اس دو می‌باشد
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingTwo">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                            <span><i class="far fa-question"></i></span> 
+                                            چگونه می‌توانیم از محصولات اس دو استفاده کنیم؟
+                                        </button>
+                                    </h2>
+                                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            برای مشاوره و نصب نرم افزار و همچنین استفاده از پلتفرم هوشمند اس دو، همین حالا با شماره 02140443660 تماس بگیرید.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                            <span><i class="far fa-question"></i></span> 
+                                            قیمت محصولات اس دو چقدر است؟
+                                        </button>
+                                    </h2>
+                                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                           استفاده از محصولات اس دو، به صورت اشتراکی و به صورت سالانه یا ماهانه می‌باشد. برای اطلاع از قیمت ها با ما تماس بگیرید : 02140443660
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+
+
+{% endblock content %}
+
+{% block javascripts %}
+
+{% endblock javascripts %}

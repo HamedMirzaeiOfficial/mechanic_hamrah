@@ -1,0 +1,71 @@
+version: '3.7'
+services:
+  sdo_db:
+    container_name: sdo_db
+    image: postgres
+    restart: always
+    environment:
+      - "POSTGRES_HOST_AUTH_METHOD=trust"
+      - "PGDATA=/var/lib/postgresql/data/"
+      - "DB_VENDOR=postgres"
+    expose:
+      - "5432"    
+
+    volumes:
+      - type:     'bind'
+        source:   './dbdata'
+        target:   '/var/lib/postgresql/data'
+    networks:
+      - sdo_network
+  
+  nginx:
+    container_name: nginx
+    build: './nginx'
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - sdo_static_volume:/code/static
+      - sdo_media_volume:/code/media
+    networks:
+      - nginx_network
+
+    depends_on:
+      - sdo_db
+
+  sdo_app:
+    container_name: sdo_app
+    restart: always
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/code
+      - sdo_static_volume:/code/static
+      - sdo_media_volume:/code/media
+    expose:
+      - "8000"
+    networks:
+      - nginx_network
+      - sdo_network
+    depends_on:
+      - sdo_db
+    links:
+      - sdo_db:sdo_db
+
+networks:
+  nginx_network:
+    driver: bridge
+    external: true
+
+  sdo_network:
+    driver: bridge
+    external: true
+
+volumes:
+  sdo_static_volume: 
+    external: true
+  sdo_media_volume: 
+    external: true 
+  sdo_postgres_volume:
+    external: true 

@@ -1,0 +1,181 @@
+{% extends "layouts/base.html" %}
+{% load humanize static %}
+
+{% block title %}گزارش تسک‌های لیبل{% endblock %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+    <li class="breadcrumb-item"><a href="{% url 'reports:label-list-report' %}">گزارش لیبل‌ها</a></li>
+    <li class="breadcrumb-item text-white">گزارش تسک‌های لیبل {{ label.title }}</li>
+</ul>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-header d-flex py-2">
+                        <div class="row w-100 mx-auto" style="line-height:3.5">
+                            <div class="col-lg-auto col-12 mr-auto align-self-center p-0">
+                                <h5>گزارش تسک‌های انجام‌شده برای لیبل: {{ label.title }}</h5>
+                            </div>
+                            <div class="col-lg-auto col-12 align-self-center p-0">
+                                <a href="?export=excel" class="btn btn-success btn-sm">
+                                    <i class="fas fa-file-excel"></i> خروجی اکسل
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- داده‌های JSON به صورت امن -->
+                    {{ task_data|json_script:"task-data" }}
+
+                    <!-- نمودار -->
+                    <div id="taskChart" style="height: 400px;"></div>
+
+                    <div class="card-block pt-2">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">عنوان تسک</th>
+                                        <th class="text-center">تاریخ انجام</th>
+                                        <th class="text-center">کاربر اختصاص‌یافته</th>
+                                        <th class="text-center">از طرف کاربر</th>
+                                        <th class="text-center">ارزش کار</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for task in tasks %}
+                                    <tr>
+                                        <td class="text-center">{{ task.title }}</td>
+                                        <td class="text-center">{{ task.get_done_at }}</td>
+                                        <td class="text-center">{{ task.assigned_to }}</td>
+                                        <td class="text-center">{{ task.created_by }}</td>
+                                        <td class="text-center">{{ task.priority }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">هیچ تسکی یافت نشد.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {% include 'includes/pagination.html' %}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="task-data" type="application/json">{{ task_data_json|safe }}</script>
+
+<script src="{% static 'js/charts/highcharts.js' %}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const jsonScript = document.getElementById('task-data').textContent;
+        const chartData = JSON.parse(jsonScript);
+    
+        const dates = chartData.map(data => data.date);
+        const counts = chartData.map(data => data.count);
+        const totalPriorities = chartData.map(data => data.total_priority);
+        const positiveCoins = chartData.map(data => data.positive_coins_sum);
+        const negativeCoins = chartData.map(data => data.negative_coins_sum);
+    
+        Highcharts.chart('taskChart', {
+            chart: { type: 'column' },
+            title: { text: 'گزارش روزانه تسک‌ها و سکه‌ها' },
+            xAxis: {
+                categories: dates,
+                title: { text: 'تاریخ' }
+            },
+            yAxis: [{
+                min: 0,
+                title: { text: 'تعداد تسک‌ها' }
+            }, {
+                title: { text: 'مجموع ارزش کار (اولویت)' },
+                opposite: true
+            }, {
+                title: { text: 'سکه‌ها' },
+                opposite: true,
+                linkedTo: 1,
+                // اگر بخواهید، محور سوم جدا میشه
+            }],
+            tooltip: {
+                shared: true,
+                useHTML: true,
+                headerFormat: '<b>{point.key}</b><br/>',
+                pointFormat: '</span> {series.name}: <b>{point.y}</b><br/>'
+            },
+            series: [{
+                name: 'تعداد تسک‌ها',
+                data: counts,
+                yAxis: 0
+            }, {
+                name: 'مجموع ارزش کار',
+                data: totalPriorities,
+                yAxis: 1
+            }, {
+                name: 'سکه‌های مثبت',
+                data: positiveCoins,
+                yAxis: 1,
+                color: '#28a745' // رنگ سبز
+            }, {
+                name: 'سکه‌های منفی',
+                data: negativeCoins,
+                yAxis: 1,
+                color: '#dc3545' // رنگ قرمز
+            }], 
+            
+            exporting: {
+                enabled: true,
+                buttons: {
+                    contextButton: {
+                        menuItems: [
+                            'viewFullscreen',
+                            'printChart',
+                            'separator',
+                            'downloadPNG',
+                            'downloadJPEG',
+                            'downloadPDF',
+                            'downloadSVG',
+                            'separator',
+                            'downloadXLS',
+                            'downloadCSV'
+                        ]
+                    }
+                }
+            },
+
+            lang: {
+                viewFullscreen: "نمایش تمام‌صفحه",
+                printChart: "چاپ نمودار",
+                downloadPNG: "PNG دانلود تصویر",
+                downloadJPEG: "JPEG دانلود تصویر",
+                downloadPDF: "PDF دانلود فایل",
+                downloadSVG: "SVG دانلود تصویر",
+                downloadCSV: "CSV دانلود فایل",
+                downloadXLS: "Excel دانلود فایل",
+                contextButtonTitle: "منوی نمودار",
+                exitFullscreen: "خروج از حالت تمام‌صفحه",
+                loading: "در حال بارگذاری...",
+                noData: "داده‌ای برای نمایش وجود ندارد",
+                numericSymbols: null,  // جلوگیری از نمایش k،M و ...
+                resetZoom: "بازنشانی بزرگ‌نمایی",
+                resetZoomTitle: "بازنشانی سطح بزرگ‌نمایی به 1:1"
+            }
+
+        });
+    });
+</script>
+    
+
+{% endblock content %}

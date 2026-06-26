@@ -1,0 +1,150 @@
+Highcharts.chart('moods_chart', {
+    credits: { enabled: false },
+    tooltip: { 
+        useHTML: true, 
+        shared: true, 
+        crosshairs: true, 
+        style: { 
+            fontSize: '12px', 
+            fontFamily: 'Vazir', 
+            direction: 'rtl', 
+        }, 
+        outside: true, 
+        opacity: 1, 
+        backgroundColor: "#fff", 
+        borderRadius: 5,
+        formatter: function() {
+            var tooltip = '<div style="text-align:right">' +
+                         'تاریخ: ' + this.point.name + '<br><br>';
+            
+            if (isSingleUserFilter) {
+                tooltip += 'حال: ' + this.y.toFixed(1) + ' (' + getMoodText(Math.round(this.y)) + ')';
+            } else {
+                tooltip += 'میانگین حال: ' + this.y.toFixed(1) + ' (' + getMoodText(Math.round(this.y)) + ')';
+                if (this.point.participants > 0) {
+                    tooltip += '<br><br>تعداد مشارکت‌کنندگان: ' + this.point.participants + ' نفر';
+                }
+            }
+            
+            tooltip += '</div>';
+            return tooltip;
+        }
+    },
+    colors: ["#48b5c4"],
+    
+    chart: {
+        height: 400,
+        type: 'areaspline',
+    },
+
+    title: {
+        text: {% if is_single_user_filter %}"نمودار حال روزانه"{% else %}"نمودار میانگین حال روزانه کارمندان"{% endif %},
+        style: {
+            fontSize: '14px',
+            fontWeight: 'bold'
+        }
+    },
+
+   
+    plotOptions: {
+        areaspline: {
+            color: '#98e9f8',
+            fillColor: {
+                linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
+                stops: [
+                    [0, '#98e9f8'],
+                    [1, '#98e9f854']
+                ]
+            },
+            dataLabels: {
+                enabled: true,
+                formatter: function() {
+                    if (isSingleUserFilter || this.point.participants === 0) {
+                        // Don't show participant count when filtering for single user or when participants is 0
+                        return '<div style="text-align:center">' + this.y.toFixed(1) + '<br>' + 
+                               '<small>' + getMoodText(Math.round(this.y)) + '</small></div>';
+                    } else {
+                        return '<div style="text-align:center">' + 
+                               this.point.participants + ' نفر' + '<br>' +
+                               this.y.toFixed(1) + '<br>' +
+                               '<small>' + getMoodText(Math.round(this.y)) + '</small></div>';
+                    }
+                }
+            },
+        }
+    },
+
+    yAxis: {
+        title: {
+            text: {% if is_single_user_filter %}'حال'{% else %}'میانگین حال'{% endif %}
+        },
+        max: 5,
+        min: 1
+    },
+
+    xAxis: {
+        categories: [
+            {% for item in mood_data %}
+            "{{ item.date }}",
+            {% endfor %}
+        ],
+        reversed: true,
+        labels: {
+            style: {
+                direction: "rtl",
+            },
+            align: 'center',
+        },
+    },
+
+
+    series: [{
+        name: {% if is_single_user_filter %}"حال"{% else %}"میانگین حال"{% endif %},
+        data: [
+            {% for item in mood_data %}
+            {
+                name: "{{ item.date }}",
+                y: {{ item.avg_mood }},
+                participants: {% if is_single_user_filter %}0{% else %}{{ item.participants }}{% endif %}
+            },
+            {% endfor %}
+        ]
+    }],
+    exporting: {
+        enabled: true,
+        buttons: {
+            contextButton: {
+                menuItems: [
+                    'viewFullscreen',
+                    'printChart',
+                    'separator',
+                    'downloadPNG',
+                    'downloadJPEG',
+                    'downloadPDF',
+                    'downloadSVG',
+                    'separator',
+                    'downloadXLS',
+                    'downloadCSV'
+                ]
+            }
+        }
+    },
+
+    lang: {
+        viewFullscreen: "نمایش تمام‌صفحه",
+        printChart: "چاپ نمودار",
+        downloadPNG: "PNG دانلود تصویر",
+        downloadJPEG: "JPEG دانلود تصویر",
+        downloadPDF: "PDF دانلود فایل",
+        downloadSVG: "SVG دانلود تصویر",
+        downloadCSV: "CSV دانلود فایل",
+        downloadXLS: "Excel دانلود فایل",
+        contextButtonTitle: "منوی نمودار",
+        exitFullscreen: "خروج از حالت تمام‌صفحه",
+        loading: "در حال بارگذاری...",
+        noData: "داده‌ای برای نمایش وجود ندارد",
+        numericSymbols: null,  // جلوگیری از نمایش k،M و ...
+        resetZoom: "بازنشانی بزرگ‌نمایی",
+        resetZoomTitle: "بازنشانی سطح بزرگ‌نمایی به 1:1"
+    }
+});

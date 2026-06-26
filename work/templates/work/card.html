@@ -1,0 +1,244 @@
+{% load jalali_tags %}
+<div id="task-{{ task.pk }}" class="card px-2 py-1 my-1 shadow-sm
+    {% if task.status == 'past_date' %}
+        border border-danger
+    {% elif task.status == 'done' %}
+        border border-success
+    {% endif %}
+    {% if task.is_done %} 
+        bg-light-2
+    {% endif %}
+    {% if task.project.id in negative_projects %}
+        border-danger border-2
+        style="background-color: #fff5f5;"
+    {% endif %}"
+   >
+  <div class="card-block d-flex task-card-body py-1 px-0 text-muted justify-content-center">
+    <div class="row w-100">
+        {% if task.pm_status == 'open' and task.status == 'done' and request.user == task.project.created_by %}
+            <div class="col-8">
+                <input type="text" class="form-control" task_id="{{ task.pk }}" value="{{ task.admin_description|default:'' }}" placeholder="توضیحات عدم تایید یا تایید تسک را اینجا وارد کنید ...">
+            </div>
+            <div class="col-4">
+                <button class="btn btn-success m-0 approve-task" task_id="{{ task.pk }}"> 
+                    تایید
+                    <i class="fas fa-check"></i> 
+                </button>
+                <button class="btn btn-danger m-0 reject-task" task_id="{{ task.pk }}">عدم تایید
+                    <i class="fas fa-minus-circle"></i>
+                </button>
+            </div>
+            <hr class="w-100 mt-2">
+        {% endif %}
+
+        {% if request.user.is_main_manager and task.admin_status == 'open' and task.pm_status == 'approved' %}
+            <div class="col-8">
+                <input type="text" class="form-control" task_id="{{ task.pk }}" value="{{ task.admin_description|default:'' }}" placeholder="توضیحات عدم تایید یا تایید تسک را اینجا وارد کنید ...">
+            </div>
+            <div class="col-4">
+                <button class="btn btn-success m-0 approve-task-admin" task_id="{{ task.pk }}"> 
+                    تایید
+                    <i class="fas fa-check"></i> 
+                </button>
+                <button class="btn btn-danger m-0 reject-task-admin" task_id="{{ task.pk }}">عدم تایید
+                    <i class="fas fa-minus-circle"></i>
+                </button>
+            </div>
+            <hr class="w-100 mt-2">
+        {% endif %}
+
+        <div class="col-md-auto col-2 align-self-center pl-0 mr-0 pr-1 pl-md-2">
+            <div class="form-group d-inline">
+                <div class="checkbox checkbox-success checkbox-fill d-inline m-0">
+                    <input type="checkbox" task_id="{{ task.pk }}" 
+                        {% if task.is_done and not request.user.is_super_admin %}disabled{% endif %}
+                        class="done_checkbox" name='status'
+                        id="checkbox-s-infill-{{ task.pk }}" 
+                        {% if task.status == 'done' %}checked{% endif %}>
+                    <label for="checkbox-s-infill-{{ task.pk }}" class="cr mb-1"></label>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8 col-10 mr-0 pr-0">
+            <h6 class="m-0 font-15" style='line-height:1.4' data-toggle="modal" data-target="#update_task_{{ task.pk }}">
+                {{ task.title }}
+            </h6>
+        </div>
+
+        <div class="col-md-auto col-12 mt-md-0 my-2 my-lg-0 text-left ml-auto">
+            {% comment %} date input {% endcomment %}
+            <input  {% if task.is_done and not request.user.is_super_admin %}disbaled{% else %} data-jdp {% endif %}
+            task_id="{{task.pk}}" name="deadline" autocomplete="off"
+            class="task_deadline_input text-left {% if task.status == 'past_date' %}text-danger {% else %}text-muted {% endif %}"
+            
+            type="text" 
+            value="{% if request.GET.done_today and task.done_at %}{{ task.done_at|to_jalali:'%Y/%m/%d' }}{% else %}‌{{ task.get_deadline_shamsi_date|default:'بدون تاریخ' }}{% endif %}"  
+            style='border: None; background:transparent; width:130px'>
+
+            {% comment %} time input {% endcomment %}
+            {% comment %} {% if task.deadline_time %}
+            <input  {% if task.is_done and not request.user.is_super_admin %}disbaled{% else %} {% endif %}
+            task_id="{{task.pk}}" name="deadline_time" autocomplete="off"
+            class="task_deadline_input text-left {% if task.status == 'past_date' %}text-danger {% else %}text-muted {% endif %}"
+            
+            type="text" 
+            value="‌{{ task.deadline_time|default:'زمان نامعتبر' }}"  
+            style='border: None; background:transparent; width:50px'>
+            {% endif %} {% endcomment %}
+
+
+        </div>
+        
+        <div class="col-md-12 col-12 text-right mr-0 pr-1 mb-1 mt-lg-1 mt-0 mb-lg-0">
+                {% if task.created_by != task.assigned_to %}
+
+                    {% if task.created_by.avatar %}
+                        <img
+                            class="rounded-circle"
+                            style="width: 20px; height: 20px"
+                            src="{{ task.created_by.avatar.url }}""
+                            loading="lazy"
+                            data-toggle="tooltip"
+                            data-placement="bottom"
+                            title=""
+                            data-original-title="{{ task.created_by }}"
+                        />
+                    {% else %}
+                        <img
+                        class="rounded-circle"
+                        style="width: 20px; height: 20px"
+                        src="/static/img/avatar.png"
+                        loading="lazy"
+                        data-toggle="tooltip"
+                        data-placement="bottom"
+                        title=""
+                        data-original-title="{{ task.created_by }}"
+                        />
+                    {% endif %}
+                
+
+                <i class="fas fa-arrow-left"></i>
+                {% endif %}
+                {% if task.assigned_to.avatar %}
+                    <img
+                        class="rounded-circle"
+                        style="width: 20px; height: 20px"
+                        src="{{ task.assigned_to.avatar.url }}""
+                        loading="lazy"
+                        data-toggle="tooltip"
+                        data-placement="bottom"
+                        title=""
+                        data-original-title="{{ task.assigned_to }}"
+                    />
+                {% else %}
+                    <img
+                    class="rounded-circle"
+                    style="width: 20px; height: 20px"
+                    src="/static/img/avatar.png"
+                    loading="lazy"
+                    data-toggle="tooltip"
+                    data-placement="bottom"
+                    title=""
+                    data-original-title="{{ task.assigned_to }}"
+                    />
+                {% endif %}
+            
+            <span class='badge badge-light task_label font-11 p-1 px-2'>
+                {{ task.get_priority }} ساعت - {{ task.project.title }}
+            </span>
+
+            {% if task.description %}
+            <span class='badge badge-light task_label font-11 p-1 px-2'>دارای توضیحات</span>
+            {% endif %}
+            <span class="badge px-2 task_label
+            {% if task.status == 'past_date' or task.pm_status == 'rejected' %}
+                badge-danger
+            
+            {% elif task.status == 'done' and task.pm_status == 'approved' %}
+                badge-success
+            {% else %}
+                badge-light
+            {% endif %}" >‌‌
+            وضعیت کار: 
+            {{ task.get_status }}
+            {% if task.pm_status == 'approved' %} 
+            (تایید مدیر پروژه) 
+            {% elif task.pm_status == 'rejected' %} 
+            (عدم تایید مدیر پروژه) 
+            {% endif %}
+            </span>
+
+            <span class="badge px-2 task_label
+                {% if task.admin_status == 'past_date' or task.admin_status == 'rejected' %}
+                    badge-danger
+                {% elif task.admin_status == 'done' or task.admin_status == 'approved' %}
+                    badge-success
+                {% else %}
+                    badge-light
+                {% endif %}" >‌‌
+                وضعیت مدیر پروژه:
+                {{ task.get_pm_status }}
+                {% if task.pm_status == 'approved' %} 
+                (تایید مدیر پروژه) 
+                {% elif task.pm_status == 'rejected' %} 
+                (عدم تایید مدیر پروژه) 
+                {% endif %}
+            </span>
+
+            <span class="badge px-2 task_label
+                {% if task.admin_status == 'past_date' or task.admin_status == 'rejected' %}
+                    badge-danger
+                {% elif task.admin_status == 'done' or task.admin_status == 'approved' %}
+                    badge-success
+                {% else %}
+                    badge-light
+                {% endif %}" >‌‌
+                وضعیت مدیر کل:
+                {{ task.get_admin_status }}
+                {% if task.admin_status == 'approved' %} 
+                (تایید مدیر کل) 
+                {% elif task.admin_status == 'rejected' %} 
+                (عدم تایید مدیر کل) 
+                {% endif %}
+            </span>
+          
+            <span class='badge badge-light task_label font-11 p-1 px-2'>#{{ task.id }}</span>
+            {% if task.project_financial_status_short %}
+            <span class="badge task_label font-11 p-1 px-2
+                {% if task.project_financial_status_short == 'در ضرر' %}
+                    badge-danger
+                {% elif task.project_financial_status_short == 'در سود' %}
+                    badge-success
+                {% else %}
+                    badge-light
+                {% endif %}">
+                {{ task.project_financial_status_short }}
+            </span>
+            {% endif %}
+
+
+            {% if task.positive_coins %}
+            <span class="badge px-2 task_label {% if task.positive_coins_added %}text-success{% endif %} ">
+                <i class="fas fa-coins align-self-center"></i>
+                {{ task.positive_coins }}
+            </span>
+            {% endif %}
+
+            {% if task.negative_coins %}
+            <span class="badge px-2 task_label text-danger">
+                <i class="fas fa-coins align-self-center"></i>
+                {{ task.negative_coins }}
+            </span>
+            {% endif %}
+        </div>
+        <div class="col-md-12 col-12 text-left">
+            {% for label in task.labels.all %}
+            <span class='badge badge-success task_label font-11 p-1 px-2'
+            style="background-color:{{ label.bg_color }}; color:{{ label.color }}">
+                {{ label.title }}</span>
+            {% endfor %}
+        </div>
+    </div>
+  </div>
+</div>

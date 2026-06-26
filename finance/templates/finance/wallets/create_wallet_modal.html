@@ -1,0 +1,73 @@
+{% comment %} add wallet modal {% endcomment %}
+<div class="modal fade" id="add_wallet" aria-labelledby="add_wallet_Label"
+    aria-hidden="true" tabindex="-1">
+    <div class="modal-dialog project-edit-modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="add_wallet_Label">
+                    افزودن کیف پول جدید
+                </h5>
+            </div>
+            <form action="{% url 'finance:wallet_add' %}" method="POST">
+                {% csrf_token %}
+                <div class="modal-body">
+                    {% comment %} Form Errors {% endcomment %}
+                    {% if form.errors %}
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <div class="alert alert-danger">
+                                <strong>{{ field.label }}:&nbsp;</strong><span>{{ error|escape }}</strong>
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            <strong>{{ error|escape }}</strong>
+                        </div>
+                    {% endfor %}
+                    {% endif %}
+                    {% comment %} /Form Errors {% endcomment %}
+
+                    <div class="form-group">
+                        <label for="user">مالک کیف پول*</label>
+                        <select class="js-example-basic-single" 
+                            id="user" name="user" dir="rtl" autofocus="True">
+                            <option values=''></option>
+                                {% for the_user in all_users %}
+                                    <option value="{{ the_user.pk }}"
+                                    {% if request.POST.user == the_user.pk|stringformat:"i" %}selected
+                                    {% endif %}>
+                                        {{ the_user.get_full_name }}
+                                    </option>
+                                {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="balance">موجودی کیف پول*</label>
+                        <input type="number" class="form-control" name="balance"
+                            value="{{ request.POST.balance|default:0 }}" id="balance"
+                            placeholder="یک مقدار وارد کنید"
+                            title="" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="is_active">وضعیت کیف پول*</label>
+                        <select class="js-example-basic-single" id="is_active" name="is_active" dir="rtl" required>
+                            <option></option>
+                            <option value="True" selected>فعال</option>
+                            
+                            <option value="False">غیرفعال</option>
+                            
+                        </select>
+                    </div>
+                    
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn app-btn-submit">ثبت و ایجاد</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

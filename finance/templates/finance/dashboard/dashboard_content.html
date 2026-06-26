@@ -1,0 +1,226 @@
+{% load humanize %}
+<div class="fin-dashboard-summary row">
+    <div class="col-lg-3 col-md-6 col-12">
+        <div class="card stat-card income fin-stat-card h-100">
+            <div class="card-body p-0">
+                <div class="fin-stat-card__inner">
+                    <div class="fin-stat-card__icon-wrap fin-stat-card__icon-wrap--income" aria-hidden="true">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="fin-stat-card__text">
+                        <h6 class="text-muted mb-1">کل درآمد</h6>
+                        <h4 class="text-success mb-0"><span dir="ltr" class="fin-stat-amount">{{ total_income_formatted }}</span> <span class="fin-stat-currency">ریال</span></h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 col-12">
+        <div class="card stat-card expense fin-stat-card h-100">
+            <div class="card-body p-0">
+                <div class="fin-stat-card__inner">
+                    <div class="fin-stat-card__icon-wrap fin-stat-card__icon-wrap--expense" aria-hidden="true">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="fin-stat-card__text">
+                        <h6 class="text-muted mb-0">کل هزینه</h6>
+                        <h4 class="text-danger mb-1"><span dir="ltr" class="fin-stat-amount">{{ total_cost_formatted }}</span> <span class="fin-stat-currency">ریال</span></h4>
+                        <small class="fin-stat-card__hint">
+                            هزینه مالی {{ total_expense_formatted }} + حقوق {{ total_salary_cost_formatted }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 col-12">
+        <div class="card stat-card salary salary-cost-clickable fin-stat-card h-100" style="cursor: pointer;">
+            <div class="card-body p-0">
+                <div class="fin-stat-card__inner">
+                    <div class="fin-stat-card__icon-wrap fin-stat-card__icon-wrap--salary" aria-hidden="true">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="fin-stat-card__text">
+                        <h6 class="text-muted mb-1">هزینه حقوق</h6>
+                        <h4 class="text-warning mb-0"><span dir="ltr" class="fin-stat-amount">{{ total_salary_cost_formatted }}</span> <span class="fin-stat-currency">ریال</span></h4>
+                        <small class="fin-stat-card__hint"><i class="fas fa-info-circle ml-1"></i> کلیک برای جزئیات</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 col-12">
+        <div class="card stat-card net fin-stat-card h-100">
+            <div class="card-body p-0">
+                <div class="fin-stat-card__inner">
+                    <div class="fin-stat-card__icon-wrap fin-stat-card__icon-wrap--net" aria-hidden="true">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div class="fin-stat-card__text">
+                        <h6 class="text-muted mb-1">سود/زیان خالص</h6>
+                        <h4 class="{% if total_net >= 0 %}text-success{% else %}text-danger{% endif %} mb-0">
+                            <span dir="ltr" class="fin-stat-amount">{{ total_net_formatted }}</span> <span class="fin-stat-currency">ریال</span>
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row fin-dashboard-table-row">
+    <div class="col-lg-12">
+        <div class="card fin-projects-card">
+            <div class="card-header fin-projects-card__header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <div>
+                        <h5 class="mb-0 fin-projects-card__title">جزئیات پروژه‌ها</h5>
+                        <span class="fin-projects-card__subtitle d-block mt-1">خلاصه بر اساس فیلتر و بازهٔ زمانی جاری</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table projects-table-modern mb-0" id="projectsTable">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort-type="text">پروژه <i class="fas fa-sort sort-icon"></i></th>
+                                <th class="sortable" data-sort-type="text">نوع <i class="fas fa-sort sort-icon"></i></th>
+                                <th class="sortable" data-sort-type="number">درآمد <i class="fas fa-sort sort-icon"></i></th>
+                                <th class="sortable" data-sort-type="number">درآمد پیش‌بینی‌شده <i class="fas fa-sort sort-icon"></i></th>
+                                <th class="sortable" data-sort-type="number">درآمد محقق‌نشده <i class="fas fa-sort sort-icon"></i></th>
+                                <th class="sortable" data-sort-type="number">هزینه مالی <i class="fas fa-sort sort-icon"></i></th>
+                                <th class="sortable" data-sort-type="number">هزینه حقوق <i class="fas fa-sort sort-icon"></i></th>
+                                <th>کارکرد محاسبه‌شده</th>
+                                <th class="sortable" data-sort-type="number">هزینه کل <i class="fas fa-sort sort-icon"></i></th>
+                                <th class="sortable" data-sort-type="number">سود/زیان <i class="fas fa-sort sort-icon"></i></th>
+                                <th class="sortable" data-sort-type="text">وضعیت <i class="fas fa-sort sort-icon"></i></th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for data in project_data %}
+                            <tr class="{% if data.is_negative %}row-negative{% elif data.net > 0 %}row-positive{% endif %}">
+                                <td class="project-title-cell">
+                                    <strong>{{ data.project.title }}</strong>
+                                    {% if data.is_negative %}
+                                    <span class="badge badge-danger ml-2">⚠️ منفی</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ data.project_type }}</td>
+                                <td class="text-success">{{ data.income|floatformat:0|intcomma:False }} ریال</td>
+                                <td class="text-primary">{{ data.forecast_income|floatformat:0|intcomma:False }} ریال</td>
+                                <td class="{% if data.unrealized_income > 0 %}text-primary{% elif data.unrealized_income < 0 %}text-success{% else %}text-muted{% endif %}">
+                                    {{ data.unrealized_income|floatformat:0|intcomma:False }} ریال
+                                </td>
+                                <td class="text-danger">{{ data.expense|floatformat:0|intcomma:False }} ریال</td>
+                                <td class="text-secondary">{{ data.salary_cost|floatformat:0|intcomma:False }} ریال</td>
+                                <td>
+                                    <div class="d-flex flex-column">
+                                        <span class="text-primary">{{ data.approved_work_hours|floatformat:1 }} ساعت</span>
+                                        <small class="text-muted">{{ data.approved_work_cost|floatformat:0|intcomma:False }} ریال</small>
+                                        <button type="button" class="fin-table-btn fin-table-btn--detail mt-1 project-approved-work-btn"
+                                                data-project-id="{{ data.project.id }}"
+                                                data-project-title="{{ data.project.title }}"
+                                                title="جزئیات کارکرد">
+                                            <i class="fas fa-clock" aria-hidden="true"></i><span>جزئیات</span>
+                                        </button>
+                                    </div>
+                                </td>
+                                <td class="text-danger font-weight-bold">{{ data.total_cost|floatformat:0|intcomma:False }} ریال</td>
+                                <td class="{% if data.net >= 0 %}text-success{% else %}text-danger font-weight-bold{% endif %}">
+                                    {{ data.net|floatformat:0|intcomma:False }} ریال
+                                </td>
+                                <td>
+                                    {% if data.is_negative %}
+                                    <span class="badge badge-danger">هشدار</span>
+                                    {% else %}
+                                    <span class="badge badge-success">سالم</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="project-actions fin-project-actions" role="group">
+                                        <button type="button" class="fin-table-btn fin-table-btn--income project-income-btn" 
+                                                data-project-id="{{ data.project.id }}" 
+                                                title="لیست درآمدها">
+                                            <i class="fas fa-arrow-down" aria-hidden="true"></i><span>درآمد</span>
+                                        </button>
+                                        <button type="button" class="fin-table-btn fin-table-btn--expense project-expense-btn" 
+                                                data-project-id="{{ data.project.id }}" 
+                                                title="لیست هزینه‌ها">
+                                            <i class="fas fa-arrow-up" aria-hidden="true"></i><span>هزینه</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="12" class="text-center text-muted py-5">
+                                    <i class="fas fa-folder-open fa-2x mb-2 d-block opacity-50"></i>
+                                    هیچ پروژه‌ای یافت نشد
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if project_data %}
+{% for data in project_data %}
+{% if data.is_negative %}
+{% if forloop.first %}
+<div class="row negative-alerts-section fin-negative-wrap">
+    <div class="col-12">
+        <div class="card negative-alerts-card">
+            <div class="negative-alerts-header">
+                <h6>
+                    <i class="fas fa-exclamation-circle ml-2"></i>
+                    پروژه‌های با زیان
+                </h6>
+            </div>
+            <div class="card-body p-0">
+{% endif %}
+                <div class="negative-alert-item">
+                    <div class="d-flex align-items-center">
+                        <div class="negative-alert-icon-wrapper">
+                            <i class="fas fa-exclamation-triangle negative-alert-icon"></i>
+                        </div>
+                        <div class="negative-alert-content">
+                            <div class="negative-alert-title">
+                                {{ data.project.title }}
+                                <i class="fas fa-project-diagram"></i>
+                            </div>
+                            <p class="negative-alert-description mb-0">
+                                این پروژه در بازه زمانی انتخاب شده با زیان 
+                                <span class="negative-alert-amount">{{ data.net_absolute|floatformat:0|intcomma:False }}</span>
+                                ریال مواجه است.
+                            </p>
+                            {% if data.project_type == 'سرمایه‌ای' %}
+                            <div class="negative-alert-warning-note">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>توجه:</strong> این پروژه سرمایه‌ای است و هزینه‌هایش باید کنترل شود.
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <span class="negative-alert-badge">
+                                <i class="fas fa-arrow-down ml-1"></i>
+                                زیان
+                            </span>
+                        </div>
+                    </div>
+                </div>
+{% if forloop.last %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+{% endfor %}
+{% endif %}
+

@@ -1,0 +1,17 @@
+<section class="service section">
+    <div class="container p-0">
+        <div class="section-title mb-5">
+            <h2>شرکت‌هایی که از اس دو استفاده می‌کنند</h2>
+        </div>
+        <section class="customer-logos" dir="ltr">
+            {% for brand in company_brands %}
+            <div class="slide">
+                <img class="customer-image" src="{{ brand.image.url }}" loading='lazy'>
+            </div>
+            {% endfor %}
+            
+        </section>
+
+
+    </div>
+</section>

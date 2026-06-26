@@ -1,0 +1,83 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}لیست پاداش‌ها{% endblock %}
+
+{% load static %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+	<li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+	<li class="breadcrumb-item"><a>امتیازات</a></li>
+	<li class="breadcrumb-item"><a href="{% url 'accounts:users' %}">لیست پاداش‌ها</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<!-- [ list name ] end -->
+<div class="main-body">
+	<div class="page-wrapper">
+		<!-- [ Main Content ] start -->
+		<div class="row">
+            <div class="col-12">
+                <div class="card">
+                    {% comment %} header {% endcomment %}
+                    <div class="card-header d-flex py-2">
+                        <div class="mr-auto align-self-center">
+                            <h5>لیست پاداش‌ها</h5>
+                        </div>
+                        <div class="ml-auto">
+                            <span>سکه‌های شما 
+                                <span class="font-25 text-dark">
+                                    {{ request.user.coins|default:"0" }}
+                                </span>
+                                <i class="fas fa-coins text-info align-self-center font-18"></i>
+                            </span>
+                        </div> 
+                    </div>
+                    {% comment %} end header {% endcomment %}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            {% for reward in rewards %}
+            {% include 'main/coins/reward_modals.html' %}
+            <div class="col-lg-3 col-md-6 col-12">
+                <div class="card pt-3 pb-2 px-4">
+                    <img class="reward_card_image" loading='lazy' src="{{ reward.image.url }}">
+                    <hr>
+                    <div class="pb-4 pt-2 reward_card_body">
+                       {{ reward.title }}
+                    </div>
+                    <button
+                    {% if reward.max_coins > request.user.coins %}
+                    class="btn btn-info w-100 d-flex justify-content-center disabled"
+                    data-toggle="tooltip"
+                    data-placement="bottom" title="" data-original-title="موجودی ناکافی"
+                    {% else %}
+                    class="btn btn-info w-100 d-flex justify-content-center"
+                    data-toggle="modal" data-target="#reward{{ reward.pk }}_modal"
+                    {% endif %} >
+                        {{ reward.max_coins }} سکه
+                        <i class="fas fa-coins align-self-center font-18"></i>
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <h4 class="text-center text-info pt-5">
+                لیست پاداش‌ها به مقدار زیادی خالیست !!!
+                </h4>
+            </div>
+            {% endfor %}
+        </div>
+		<!-- [Content Page] end -->
+	</div>
+	<!-- [ Main Content ] end -->
+</div>
+<br>
+{% endblock content %}
+
+

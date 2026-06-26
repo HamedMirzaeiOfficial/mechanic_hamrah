@@ -1,0 +1,39 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+
+
+
+{% block title %}Sdo PWA{% endblock %}
+
+{% block meta %}
+{% load pwa %}
+{% progressive_web_app_meta %}
+{% endblock meta %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-home ml-1"></i></a></li>
+    <li class="breadcrumb-item"><a href="/download/"><i class="feather icon-cloud ml-1"></i>دانلود</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper d-flex justify-content-center" style="height:80vh">
+        <h1 class="text-center align-self-center text-info">
+            <i class="feather icon-cloud ml-1"></i>
+        </h1>    
+        <h3 class="text-center align-self-center text-info">
+            دانلود نرم افزار تحت وب اس دو 
+        </h3>
+    </div>
+</div>
+</div>
+
+{% endblock content %}
+
+{% block javascripts %}
+
+{% endblock javascripts %}

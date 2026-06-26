@@ -1,0 +1,103 @@
+Highcharts.chart('channel_users_chart', {
+    chart: {
+        type: 'bar',
+        height: 480,
+      },
+    series: [{
+        type: 'treemap',
+        layoutAlgorithm: 'stripes',
+        alternateStartingDirection: true,
+        levels: [{
+            level: 1,
+            layoutAlgorithm: 'sliceAndDice',
+            dataLabels: {
+                enabled: true,
+                align: 'left',
+                verticalAlign: 'top',
+                style: {
+                    fontSize: '15px',
+                    fontWeight: 'bold'
+                }
+            }
+        }],
+        data: [{
+            id: 'A',
+            name: '',
+            color: '#B2A4FF'
+        }, {
+            id: 'B',
+            name: '',
+            color: '#FFB4B4'
+        }, {
+            id: 'C',
+            name: '',
+            color: '#FFDEB4'
+        }, {
+            id: 'D',
+            name: '',
+            color: '#FDF7C3'
+        }, {
+            id: 'E',
+            name: '',
+            color: '#B9F3FC'
+        }, {
+            id: 'F',
+            name: '',
+            color: '#93C6E7'
+        },{
+            id: 'G',
+            name: '',
+            color: '#FAAB78'
+        },{
+            id: 'H',
+            name: '',
+            color: '#C0EEE4'
+        }, {
+            name: 'وفادار',
+            parent: 'A',
+            value: 709
+        }, {
+            name: 'رویگردان',
+            parent: 'B',
+            value: 357
+        }, {
+            name: 'قهرمان',
+            parent: 'C',
+            value: 394
+        }, {
+            name: 'جدید',
+            parent: 'D',
+            value: 138
+        }, {
+            name: 'زرد',
+            parent: 'E',
+            value: 319
+        }, {
+            name: 'خواب زمستانی',
+            parent: 'F',
+            value: 157
+        }, {
+            name: 'بی تفاوت',
+            parent: 'G',
+            value: 227
+        },{
+            name: 'نظرده',
+            parent: 'H',
+            value: 120
+        },]
+    }],
+    title: {
+        text: 'گروه بندی کاربران کانال',
+        align: 'center'
+    },
+    subtitle: {
+        text:
+'',
+        align: 'left'
+    },
+    tooltip: {
+        useHTML: true,
+        pointFormat:
+            '<b>{point.name}</b><b>{point.value}</b>'
+    }
+});

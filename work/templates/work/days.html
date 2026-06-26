@@ -1,0 +1,142 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}روزهای کاری{% endblock %}
+
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+<style>
+    .col-custom {
+        width: 50%; /* 2 columns on mobile */
+        float: left;
+        padding: 0.5rem; /* Optional padding for spacing */
+    }
+
+    .col-custom span{
+        font-size: 14px; !important /* Default font size */
+
+    }
+
+    @media (min-width: 768px) { /* Adjusting for medium screens and up */
+        .col-custom {
+            width: 14.2857142857%; /* 7 columns on desktop */
+            font-size: 14px; /* Slightly smaller font size for tablets */
+        }
+
+        .col-custom span{
+            font-size: 12px; !important /* Default font size */
+    
+        }
+    }
+
+    @media (min-width: 1024px) { /* Adjusting for large screens */
+        .col-custom {
+            font-size: 15px; /* Default font size for larger devices */
+        }
+
+        .col-custom span{
+            font-size: 15px; !important /* Default font size */
+    
+        }
+    }
+</style>
+{% endblock stylesheets %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-home ml-1"></i>پیشخوان</a></li>
+    <li class="breadcrumb-item"><a href="{{ request.path }}">روزهای کاری {{ current_month_name }} {{ current_year }}</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="row">
+            <div class="col-lg-3 col-md-4 col-12">
+                <div class="form-group">
+                    <select class="d-inline-block custom_filter js-example-basic-single select2-hidden-accessible"
+                        name="month_number" data-select2-id="month_number" tabindex="-1" aria-hidden="true">
+                        {% for month_number, month_name in months.items %}
+                            <option value="{{ month_number }}"{% if month_number|stringformat:"i" == request.GET.month_number|default:current_month_number %}selected{% endif %}>
+                                {{ month_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            {% if request.user.is_superuser %}
+            <div class="col-lg-3 col-md-4 col-12">
+                <div class="form-group">
+                    <select class="d-inline-block custom_filter js-example-basic-single select2-hidden-accessible"
+                        name="selected_user_id" data-select2-id="selected_user_id1" tabindex="-1" aria-hidden="true">
+                        {% for user in all_users %}
+                            <option value=""></option>
+                            <option value="{{ user.id }}" {% if user.id|stringformat:"i" == request.GET.selected_user_id %}selected{% endif %}>
+                                {{ user }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="col-auto ml-auto">
+                <div class="form-group">
+                    <a href="#" data-toggle="modal" data-target="#change_work_time"
+                    class="btn btn-info">تغییر ساعت کاری</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row bg-white rounded">
+            {% for item in work_days %}
+            {% if item %}
+            <div class="col-custom border rounded py-3
+                {% if item.work_time == 0 %}
+                bg-secondary text-white
+                {% elif item.work_time < 8 %}
+                bg-warning text-white
+                {% elif item.work_time < 8 %}
+                bg-light text-dark
+                {% endif %}"> 
+                <span class="d-block text-center mb-2">{{ item.get_full_date }}</span>
+                <span class="d-block text-center font-18">{{ item.work_time }}</span>
+            </div>
+            {% else %}
+                <div class="col-custom border rounded py-3 d-flex justify-content-center">
+                    <span class="align-self-center d-block text-center font-20">-</span>
+                </div>
+            {% endif %}
+            {% if forloop.counter|divisibleby:7 and not forloop.last %}
+        </div>
+        <div class="row  bg-white rounded">
+            {% endif %}
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+{% include "./change_work_day_time.html" %}
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+    $('.custom_filter').on('change', function(e) {
+        const urlParams = new URLSearchParams(window.location.search);
+        var field_name = this.name
+        var field_value = $(this).val()
+        if (field_value == null || field_value == 0 || field_value == 'all')
+            urlParams.delete(field_name);
+        else
+            urlParams.set(field_name, field_value);
+        window.location.search = urlParams;
+    });
+</script>
+{% endblock javascripts %}

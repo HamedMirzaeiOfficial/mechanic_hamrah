@@ -1,0 +1,286 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ object.title }}{% endblock %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+    <li class="breadcrumb-item"><a href="{% url 'work:tasks' %}">کارها</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'work:tasks-detail' object.pk %}">{{ object.title|truncatechars:20 }}</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<!-- [ list name ] end -->
+<div class="main-body">
+    <div class="page-wrapper">
+        <!-- [ Main Content ] start -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-3">
+                    <div class="card-block d-md-flex">
+                        <div class="row w-100 align-self-center">
+                            <div class="col-12 d-flex">
+                                <h5 class="title" style="line-height:1.5; display:inline-block">
+                                    <span>
+                                        <i class="feather icon-slack d-inline-flex align-self-center"></i>
+                                        {{ object.pk }}
+                                    </span>
+                                    -
+                                    {{ object.title|truncatechars:60 }}
+                                    {% if object.important %}
+                                    <i class="feather icon-star-on text-warning font-20" dir="rtl"></i>
+                                    {% endif %}
+
+                                    {% if object.subtask.count > 0 or object.deadline %}
+                                        {% if object.get_status == 'completed' %}
+                                        <span class="badge badge-success py-1 px-2 font-weight-normal">
+                                            کامل شده
+                                        </span>
+                                        
+                                        {% elif object.get_status == 'today' %}
+                                        <span class="badge badge-warning py-1 px-2 font-weight-normal">
+                                            امروز
+                                        </span>
+                                        
+                                        {% elif object.get_status == 'expired' %}
+                                        <span class="badge badge-danger py-1 px-2 font-weight-normal">
+                                            معوق
+                                        </span>
+                                        {% endif %}
+                                    {% endif %}
+                                </h5>
+
+                                <a href="" class="mr-2 font-20 text-dark"
+                                data-toggle="modal" data-target="#edit_task">
+                                    <i class="feather icon-edit-1"
+                                    data-toggle="tooltip" data-placement="bottom" title=""
+                                    data-original-title="ویرایش کار" >
+                                    </i>
+                                </a>
+
+                                <span>&nbsp; &nbsp;</span>
+                                <a href="" class="mr-2 font-20 text-dark"
+                                data-toggle="modal" data-target="#upload_task">
+                                    <i class="feather icon-paperclip"
+                                    data-toggle="tooltip" data-placement="bottom" title=""
+                                    data-original-title="آپلود فایل" >
+                                    </i>
+                                </a>
+                                
+                                <span style="font-size:12px;font-weight:bold" class="text-primary font-14 m-r-15">
+                                    {{ object.atachment_files.count }}
+                                </span>
+
+                                {% if task.interval > 0 %}
+                                <a class="mr-2 font-20 text-dark" data-toggle="tooltip"
+                                    data-placement="bottom" title="" data-original-title="دوره‌ای">
+                                    <i class="feather icon-repeat text-primary font-weight-bold font-18"></i>
+                                </a>
+                                {% endif %}
+                                
+                            </div>
+                            <div class="col-12">
+                                {% if object.todo_list.pk %}
+                                <a href="{% url 'sdo:projects-detail' object.todo_list.pk %}" 
+                                    class="mb-0 title text-muted font-16">
+                                    {{ object.todo_list.title }}
+                                </a>
+                                {% else %}
+                                بدون پروژه    
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- task parameters counts -->
+                        <div class="d-md-flex d-block justify-content-center mt-3 mt-md-0">
+                            {% if object.assigned_to != object.created_by %}
+                                {% if object.created_by.avatar %}
+                                <img class="rounded-circle align-self-center" style="width:35px; height: 35px;"
+                                    src="{{ object.created_by.avatar.url }}" loading="lazy" data-toggle="tooltip"
+                                    data-placement="bottom" title="" data-original-title="{{ object.created_by.get_full_name }}">
+                                {% else %}
+                                <img class="rounded-circle align-self-center" style="width:35px; height: 35px;"
+                                    src="{% static 'img/avatar.png' %}" loading="lazy" data-toggle="tooltip"
+                                    data-placement="bottom" title="" data-original-title="{{ object.created_by.get_full_name }}">
+                                {% endif %}
+                            <i class="feather icon-arrow-left mx-2 align-self-center"></i>
+                            {% endif %}
+
+                            {% if object.assigned_to.avatar %}
+                                <img class="rounded-circle align-self-center ml-1" style="width:35px;height:35px"
+                                src="{{ object.assigned_to.avatar.url }}" loading="lazy" data-toggle="tooltip"
+                                data-placement="bottom" title="" data-original-title="واگذاری {{ object.todo_list.get_headline|default:"کار" }}">
+                            {% else %}
+                                <img class="rounded-circle align-self-center ml-1" style="width:35px;height:35px"
+                                src="{% static 'img/avatar.png' %}" loading="lazy" data-toggle="tooltip"
+                                data-placement="bottom" title="" data-original-title="واگذاری {{ object.todo_list.get_headline|default:"کار" }}">
+                            {% endif %}
+                            <span class="align-self-center text-dark pr-1" style="min-width: 110px;">
+                                {{ object.assigned_to.get_full_name }}
+                            </span>
+
+                            <br class="d-md-none d-block">
+                            <br class="d-md-none d-block">
+
+                            <div class="justify-content-center d-flex">
+
+                            <span class="align-self-center px-2 pl-3 text-dark" style="min-width: 120px;"
+                                data-toggle="tooltip" data-placement="bottom" title=""
+                                data-original-title="مهلت انجام {{ object.todo_list.get_headline|default:"کار" }}">
+                                <i class="feather icon-calendar"></i>
+                                {{ object.get_jalali_deadline }}
+                            </span>
+
+                            <span class="ml-md-auto px-3 text-dark align-self-center" data-toggle="tooltip"
+                                data-placement="bottom" title="" data-original-title="زیرمجموعه‌ها">
+                                <i class="feather icon-layers"></i>
+                                {{ object.subtask.count }}
+                            </span>
+                            <span class="ml-md-auto px-3 text-dark align-self-center" data-toggle="tooltip"
+                                data-placement="bottom" title="" data-original-title="ارزش کارها">
+                                <i class="feather icon-zap"></i>
+                                {{ object.get_priority|default:"0" }}
+                            </span>
+                            <span class="ml-md-auto px-3 text-dark align-self-center" data-toggle="tooltip"
+                                data-placement="bottom" title="" data-original-title="درصد انجام کار">
+                                <i class="feather icon-trending-up"></i>
+                                {{ object.get_completed_percent }}%
+                            </span>
+                        </div>
+
+                        </div>
+
+                    </div>
+                </div>
+                {% if object.description %}
+                <div class="card mb-3">
+                    <div class="p-3 card-option">
+                        <h5 class="d-inline minimize-card">
+                            <i class="feather icon-file-text"></i>
+                            توضیحات {{ object.todo_list.get_headline|default:"کار" }}
+                            <span class="font-14 text-muted">(کلیک کنید)</span>
+                        </h5>
+                        {% comment %} <a href="#!" class="card-option float-right font-16 text-dark ml-1">
+                            <div class="full-card d-inline">
+                                <i class="feather icon-maximize"></i>
+                            </div>
+                        </a> {% endcomment %}
+
+                        <a href="#!" class="card-option float-right font-16 text-dark">
+                            <div class="minimize-card d-inline">
+                                <i class="feather icon-minus the-icon-minimize"></i>
+                            </div>
+                        </a>
+
+                        <a href="{% url 'work:tasks-detail' object.pk %}" 
+                        class="float-right d-inline font-16 text-dark ml-3">
+                            <i class="feather icon-refresh-cw"></i>
+                        </a>
+
+                    </div>
+
+                    <div class="card-block py-0 px-3" style="line-height:1.6; display: none;">
+                        <p class="mb-0">{{ object.description|linebreaks }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            {% include 'sdo/subtasks/subtasks.html' %}
+        
+            {% include 'sdo/tasks/comments.html' %}
+
+            <div class="col-12 mb-3">
+                {% include 'includes/pagination.html' %}
+            </div>
+
+        </div>
+        <!-- [Content Page] end -->
+    </div>
+    <!-- [ Main Content ] end -->
+</div>
+
+{% comment %} add SubTask Button  {% endcomment %}
+{% include 'sdo/subtasks/create_subtask_modal.html' %}
+
+
+
+{% comment %} modals {% endcomment %}
+{% include 'sdo/tasks/task_modals.html' %}
+
+{% endblock content %}
+
+{% block javascripts %}
+<script src="{% static 'js/load_dropdown_options.js' %}"></script>
+<script>
+    $(document).ready(function() {
+        // Scroll Down Comments
+        var divLoc = $('#comments-box');
+        //$('#comments-box').animate({scrollTop: divLoc.height()}, 0);
+        $("#comments-box").animate({ scrollTop: 99999999 }, "slow");
+
+        //set initial state.
+        $('.status_checkbox').val(this.checked);
+    
+        $('.status_checkbox').change(function() {
+            var subtask =  $(this).attr('name')
+            var subtask_id =  $(this).attr('subtask_id')
+            
+            console.log(subtask)
+            console.log(subtask_id)
+            
+            if(this.checked) {
+                
+                $.ajax({
+                    url: '/subtasks/' + subtask_id + '/update/',
+                    type: 'POST',
+                    data: {
+                        'is_done': 1,
+                        'csrfmiddlewaretoken': "{{ csrf_token }}"
+                    },
+
+                    success: function (response){
+                        $('#' + subtask).removeClass('bg-danger bg-warning white-text')
+                        $('#' + subtask).addClass('bg-success white-text')
+                        console.log("SubTask Updated.")
+                    },
+                    error: function(rs, e){
+                        console.log(rs.response)
+                        console.log(e)
+                    }
+                })
+            }
+            else{
+                $.ajax({
+                    url: '/subtasks/' + subtask_id + '/update/',
+                    type: 'POST',
+                    data: {
+                        'is_done': 0,
+                        'csrfmiddlewaretoken': "{{ csrf_token }}"
+                    },
+
+                    success: function (response){
+                        $('#' + subtask).removeClass('bg-success bg-danger bg-warning white-text')
+                        console.log("SubTask Updated.")
+                    },
+                    error: function(rs, e){
+                        console.log(rs.response)
+                        console.log(e)
+                    }
+                })
+            
+            }
+            $('#textbox1').val(this.checked);        
+        });
+    });
+
+    $(".comment_message").html(function(_, html) {
+        return html.replace(/(\@\w+)/g, '<a href="#!" class="text-primary font-weight-bold">$1</a>');
+      });
+    console.log('aaa')
+</script>
+{% endblock javascripts %}

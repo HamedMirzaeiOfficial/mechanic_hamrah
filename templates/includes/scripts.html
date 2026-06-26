@@ -1,0 +1,321 @@
+{% load static %}
+
+<!-- Required Js -->
+<script src="{% static 'js/vendor-all.min.js' %}"></script>
+
+<!-- bootstrap -->
+<script src="{% static 'plugins/bootstrap_4_6_2.min.js' %}"></script>
+<script src="{% static 'js/pcoded.min.js' %}"></script>
+
+<!-- Notification Js -->
+<script src="{% static 'plugins/notification/bootstrap-growl.min.js' %}"></script>
+
+<!-- Custom Js -->
+<script src="{% static 'js/custom-js.js' %}"></script>
+<script src="{% static 'js/custom-full-screen.js' %}"></script>
+<script src="{% static 'js/download-pdf-image.js' %}"></script>
+<script src="{% static 'js/new_scripts.js' %}"></script>
+
+<!-- data tables -->
+<script src="{% static 'js/management/datatables.min.js' %}"></script>
+<script src="{% static 'js/management/tbl-datatable-custom.js' %}"></script>
+<script src="{% static 'plugins/buttons.colVis.min.js' %}"></script>
+
+
+<!-- jsDeliver -->
+<script src="{% static 'plugins/jquery_lazy.min.js' %}"></script>
+
+<!-- select2  for searchabale selectable input -->
+<script src="{% static 'plugins/select2/select2.full.min.js' %}"></script>
+
+<!-- jalalidatepicker input -->
+<script src="{% static 'plugins/jalalidatepicker/jalalidatepicker.min.js' %}"></script>
+
+<!-- For Realtime Date and Time -->
+<script src="{% static 'plugins/jdate.js' %}"></script>
+
+
+<script>
+    {% comment %} Page Loading (Mobile) {% endcomment %}
+    $(window).on("load",function(){
+        $(".spinner-wrapper").delay(200).fadeOut("slow"), 4000
+    });
+
+    var interval = setInterval(function() {
+        var date = new Date();
+        $(".date-part").text(date.echoFa("l، j F Y - H:i"));
+    }, 100);
+
+
+    {% comment %} Expand And Smaller DataTable  {% endcomment %}
+    $(".smaller_table").hide()
+    $(".expand_table").on("click", function(){
+        $(".expand_table").hide()
+        $(".smaller_table").show()
+        $(".expand_table").removeClass('d-flex')
+        $(".smaller_table").addClass('d-flex')
+        $(".dataTables_scrollBody").css({
+            'max-height': 'initial'
+        })
+      });
+
+      $(".smaller_table").on("click", function(){
+          $(".expand_table").show()
+          $(".smaller_table").hide()
+          $(".expand_table").addClass('d-flex')
+        $(".smaller_table").removeClass('d-flex')
+        $(".dataTables_scrollBody").css({
+            'max-height': '50vh'
+        })
+      });
+
+
+    {% comment %}  messags  {% endcomment %}
+    
+        if ($(window).width() < 768) {
+            function notify(message, type) {
+                $.growl({
+                    message: message
+                }, {
+                    type: type,
+                    allow_dismiss: false,
+                    label: 'Cancel',
+                    className: 'btn-xs btn-inverse',
+                    placement: {
+                        from: 'top',
+                        align: 'center'
+                    },
+                    delay: 5000,
+                    animate: {
+                        enter: 'animated fadeInUp',
+                        exit: 'animated fadeOutUp'
+                    },
+                    offset: {
+                        x: 30,
+                        y: 30
+                    }
+                });
+            };
+         }
+         else {
+            function notify(message, type) {
+                $.growl({
+                    message: message
+                }, {
+                    type: type,
+                    allow_dismiss: false,
+                    label: 'Cancel',
+                    className: 'btn-xs btn-inverse',
+                    placement: {
+                        from: 'bottom',
+                        align: 'left'
+                    },
+                    delay: 6000,
+                    animate: {
+                        enter: 'animated fadeInUp',
+                        exit: 'animated fadeOutDown'
+                    },
+                    offset: {
+                        x: 30,
+                        y: 30
+                    }
+                });
+            };
+         }
+         
+        {% if messages %}
+        {% for message in messages %}
+            notify('{{ message }}', '{{ message.tags }}');
+        {% endfor %}
+        {% endif %}
+
+
+    {% comment %} Side Bar collapse{% endcomment %}
+    $('#sidebar').on('click', function () {
+        if ($(this).hasClass('navbar-collapsed')) {
+            $(this).toggleClass('closed')
+            $('.nav-item').removeClass('pcoded-trigger')
+            $('.pcoded-submenu').css('display', 'none')
+        }
+
+        if ($(this).hasClass('closed')) {
+            $('#sidebar_logo').attr('src', '{{site_settings.small_logo_dark.url}}');
+            $('#sidebar_logo').removeAttr('style');
+            $('#sidebar_logo').css({
+                "width": "45px"
+            });
+        } else {
+            $('#sidebar_logo').removeAttr('style');
+            $('#sidebar_logo').attr('src', '{{site_settings.large_logo_dark.url}}');
+        }
+    })
+
+    $('.pcoded-inner-navbar li.pcoded-hasmenu').on('click', function () {
+
+        $('#sidebar').removeClass('closed')
+
+        if ($(this).hasClass('closed')) {
+            $('#sidebar_logo').attr('src', '{{site_settings.small_logo_dark.url}}');
+            $('#sidebar_logo').removeAttr('style');
+            $('#sidebar_logo').css({
+                "width": "50px"
+            });
+        } else {
+            $('#sidebar_logo').removeAttr('style');
+            $('#sidebar_logo').attr('src', '{{site_settings.large_logo_dark.url}}');
+        }
+    });
+
+
+    if ($('.js-example-basic-single').length) {
+        $('.js-example-basic-single').select2(
+            {
+                selectionTitleAttribute: false,
+                allowClear: true,
+                placeholder: "انتخاب کنید",
+                "language": {
+                    "noResults": function () {
+                        return "موردی یافت نشد!</a>";
+                    }
+                },
+                escapeMarkup: function (markup) {
+                    return markup;
+                }
+            }
+        );
+    }
+
+    if ($('.js-example-basic-single-no-clear').length) {
+        $('.js-example-basic-single-no-clear').select2(
+            {
+                selectionTitleAttribute: false,
+                allowClear: false,
+                placeholder: "انتخاب کنید",
+                "language": {
+                    "noResults": function () {
+                        return "موردی یافت نشد!</a>";
+                    }
+                },
+                escapeMarkup: function (markup) {
+                    return markup;
+                }
+            }
+        );
+    }
+
+    // remove select2 title
+    $(document).on('mouseenter', '.select2-selection__rendered', function () {
+        $('.select2-selection__rendered').removeAttr('title');
+    });
+
+    if ($('.pro_filter_btn').length) {
+        $('.pro_filter_btn').click(function () {
+            $(this).toggleClass("active");
+        });
+    }
+
+    if ($(window).width() > 768) {
+        $('[data-toggle="tooltip"]').click(function () {
+            setTimeout(function () {
+    
+                $('[data-toggle="tooltip"]').tooltip("hide")
+            }, 600);
+    
+        });
+    }
+    
+
+    {# jalaliDatepicker #}
+    $(document).ready(function () {
+        jalaliDatepicker.startWatch();
+    });
+
+    
+    {# minimize The card #}
+    
+    {% comment %} $('.minimize-card').on('click', function(e) {
+        $('.the-icon-minimize').toggleClass("icon-plus"); //you can list several class names 
+        e.preventDefault();
+      }); {% endcomment %}
+
+
+    {% comment %} Show File name when Upload  {% endcomment %}
+    $('input[type="file"]').change(function(e){
+            var fileName = e.target.files[0].name;
+            $('.custom-file-label').html(fileName);
+    });
+    
+    {% comment %} Autofocus input modal {% endcomment %}
+    $('.modal').on('shown.bs.modal', function() {
+        $(this).find('[autofocus]').focus();
+    });
+      
+    $(".dropdown-menu").click(function(e){
+        e.stopPropagation();
+     })
+
+      // select2 in modals
+    $('select:not(.normal)').each(function () {
+        $(this).select2({
+            allowClear: true,
+            dropdownParent: $(this).parent(),
+            placeholder: "انتخاب کنید",
+            "language": {
+                "noResults": function () {
+                    return "موردی یافت نشد!</a>";
+                }
+            },
+            escapeMarkup: function (markup) {
+                return markup;
+            }
+        });
+    });
+
+    $("#force_refresh").click(function(){
+        $.ajax({
+            url: '/accounts/updated/',
+            type: 'POST',
+            data: {
+                'updated': 1,
+                'csrfmiddlewaretoken': "{{ csrf_token }}"
+            },
+
+            success: function (response){
+                console.log('version updated');
+                window.location.reload(true);
+            },
+            error: function(rs, e){
+                console.log('updating failed')
+                console.log(rs.response)
+                console.log(e)
+            }
+        })
+        
+      });
+
+    {% comment %} Goftino {% endcomment %}
+    !function(){var i="sMl2Tc",a=window,d=document;function g(){var g=d.createElement("script"),s="https://www.goftino.com/widget/"+i,l=localStorage.getItem("goftino_"+i);g.async=!0,g.src=l?s+"?o="+l:s;d.getElementsByTagName("head")[0].appendChild(g);}"complete"===d.readyState?g():a.attachEvent?a.attachEvent("onload",g):a.addEventListener("load",g,!1);}();
+</script>
+
+
+
+<!-- highchart -->
+<script src="{% static 'js/charts/highcharts.js' %}"></script>
+<script src="{% static 'js/charts/exporting.js' %}"></script>
+<script src="{% static 'js/charts/offline-exporting.js' %}"></script>
+<script src="{% static 'js/charts/accessibility.js' %}"></script>
+
+{# Disabled due incompatible bundle causing Core/Globals.js runtime error #}
+
+<script src="{% static 'plugins/xlsx.full.min.js' %}"></script>
+<script src="{% static 'plugins/filesaver.min.js' %}"></script>
+<script>
+(function () {
+    try {
+        var p = location.pathname.replace(/\/$/, '') || '/';
+        if (p !== '/offline') {
+            sessionStorage.setItem('pwa_last_url', location.href);
+        }
+    } catch (e) {}
+})();
+</script>

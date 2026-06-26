@@ -1,0 +1,107 @@
+{% extends 'accounts/base_login.html' %}
+{% load widget_tweaks %}
+
+{% block title %}{% endblock title %}
+
+{% block form_title %}
+
+<span class="font-15">
+    ورود به حساب کاربری
+</span>
+<br>
+<br>
+{% endblock form_title %}
+
+
+{% block form_inputs %}
+{% if error %}
+<span class="mb-2 text-muted">
+    <span class="text-danger"> {{ error }}</span>
+    <br>
+    {% if not login_with_email %}
+    <span >لطفا دقت بفرمایید کیبورد انگلیسی و تلفن همراه با صفر شروع شود.</span>
+    {% endif %}
+</span>
+<br>
+<br>
+{% endif %}
+<div class="form-group mb-3" dir="ltr">
+    {% if login_with_email %}
+        <label class="" for="">ایمیل خود را وارد کنید</label>
+        <input type="email" class="form-control" autofocus required name='email' value='{{ request.POST.email }}' placeholder='hello@gmail.com'>
+    {% elif login_with_sms %}
+        <label class="" for="">تلفن همراه خود را وارد کنید</label>
+        <input type="number" pattern="\d*" class="form-control" autofocus required name='phone' value='{{ request.POST.phone }}' placeholder='0912*******'>
+    {% elif login_with_username_password %}
+        <label for="">نام کاربری خود را وارد کنید</label>
+        <input type="text" class="form-control" autofocus required name='username' value='{{ request.POST.username }}' placeholder='hamed'>
+
+        <label style="padding-top: 20px;" for="">رمز عبور خود را وارد کنید</label>
+        <input type="password" class="form-control" required name='password' value='{{ request.POST.password }}' placeholder='*********'>
+    {% endif %}
+    
+</div>
+
+
+{% endblock form_inputs %}
+
+
+{% block form_button %}
+    {% if login_with_username_password %}
+        ورود
+    {% else %}
+        ارسال رمز ورود  
+    {% endif %}
+{% endblock form_button %}
+
+
+{% block form_footer %}
+
+{% if login_with_email %}
+<p class="my-2 text-muted">
+    <a class="text-blue d-flex justify-content-center align-self-center" 
+    href="{% url 'accounts:sms-login' %}">
+    <i class="feather icon-phone align-self-center ml-1 font-16"></i>
+    ورود با تلفن همراه
+    </a>
+</p>
+<p class="my-2 text-muted">
+    <a class="text-blue d-flex justify-content-center align-self-center" 
+    href="{% url 'accounts:username-password-login' %}">
+    <i class="fa fa-key align-self-center ml-1 font-16"></i>
+    ورود با نام کاربری و رمز عبور
+    </a>
+</p>
+{% elif login_with_sms %}
+<p class="my-2 text-muted">
+    <a class="text-blue d-flex justify-content-center align-self-center" 
+    href="{% url 'accounts:email-login' %}">
+    <i class="feather icon-mail align-self-center ml-1 font-16"></i>
+    ورود با ایمیل
+    </a>
+</p>
+<p class="my-2 text-muted">
+    <a class="text-blue d-flex justify-content-center align-self-center" 
+    href="{% url 'accounts:username-password-login' %}">
+    <i class="fa fa-key align-self-center ml-1 font-16"></i>
+    ورود با نام کاربری و رمز عبور
+    </a>
+</p>
+{% elif login_with_username_password %}
+<p class="my-2 text-muted">
+    <a class="text-blue d-flex justify-content-center align-self-center" 
+    href="{% url 'accounts:sms-login' %}">
+    <i class="feather icon-phone align-self-center ml-1 font-16"></i>
+    ورود با تلفن همراه
+    </a>
+</p>
+<p class="my-2 text-muted">
+    <a class="text-blue d-flex justify-content-center align-self-center" 
+    href="{% url 'accounts:email-login' %}">
+    <i class="feather icon-mail align-self-center ml-1 font-16"></i>
+    ورود با ایمیل
+    </a>
+</p>
+{% endif %}
+
+{% endblock form_footer %}

@@ -1,0 +1,126 @@
+{% extends './base.html' %}
+{% load crispy_forms_tags %}
+{% block content %}
+    <h3>
+      {% if user.get_full_name %}
+        {{ user }}
+      {% else %}
+        {{ user.username }}
+      {% endif %}
+      خوش آمدید!!!</h3>
+
+    <hr>
+    <h5 class="p-4">لیست چت روم ها</h5>
+
+    <div class="d-flex flex-column">
+      <div class="border border-20 p-3" style="overflow-y: scroll;height: 45vh;">
+        <!-- <div class="row"></div> -->
+        {% for room in chat_rooms %}
+        <div class="card mb-3" >
+          <div class="card-body">
+            <div class="row">
+              <div class="col-9">
+                <h5 class="card-title">نام:‌ {{ room.room_name }}</h5>
+                <div style="background-color: aliceblue;" class="p-3">
+                  {% if room.last_message.message %}
+                    <p class="card-text">{{ room.last_message.sender }} ==> {{ room.last_message.message }}</p>
+                    <small>{{ room.last_message.get_created_at }}</small>
+                  {% else %}
+                      پیامی برای نمایش وجود ندارد.
+                  {% endif %}
+                
+                </div>
+              </div>
+              <div class="col-3 text-center my-auto">
+                <a href="{% url 'chat:room' room.room_slug %}" class="btn btn-primary align-middle">ورود به چت</a>
+              </div>
+            </div>
+            <p>تعداد پیام‌های خوانده نشده: {{ room.num_unseen_messages }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>        
+    </div>
+
+
+
+
+    <h5 class="p-4">لیست گفتگوهای خصوصی</h5>
+  
+    <div class="d-flex flex-column">
+      <div class="border border-20 p-3" style="overflow-y: scroll;height: 45vh;">
+        {% for room in private_chat_rooms %}
+        
+        <div class="card mb-3" >
+          <div class="card-body">
+            <div class="row">
+              <div class="col-9">
+                <h5 class="card-title">نام:‌ {{ room.user }}
+                </h5>
+                <div style="background-color: aliceblue;" class="p-3">
+                  {% if room.last_message.message %}
+                    <p class="card-text">{{ room.last_message.sender }} ==> {{ room.last_message.message }}</p>
+                    <small>{{ room.last_message.get_created_at }}</small>
+                  {% else %}
+                      پیامی برای نمایش وجود ندارد.
+                  {% endif %}
+                </div>
+                <p>تعداد پیام‌های خوانده نشده: {{ room.num_unseen_messages }}</p>
+              </div>
+              <div class="col-3 text-center my-auto">
+                <form action="" method="post">
+                  {% csrf_token %}
+                  {{ form_2 }}
+                  <input type="hidden" name="selceted_username" value="{{ room.user.username }}">
+                  <input type="submit"  class="btn btn-primary align-middle chatBtn" value="ورود به چت">
+                </form>
+
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+    </div>
+
+
+    <h5 class="p-4">لیست کل کاربران</h5>
+  
+    <div class="d-flex flex-column">
+      <div class="border border-20 p-3" style="overflow-y: scroll;height: 45vh;">
+        {% for user in users %}
+        
+          <div class="card mb-3" >
+            <div class="card-body">
+              <div class="row">
+                <div class="col-9">
+                  <h5 class="card-title">نام:‌ {{ user }}</h5>
+                </div>
+                <div class="col-3 text-center my-auto">
+                  <form action="" method="post">
+                    {% csrf_token %}
+                    {{ form_2 }}
+                    <input type="hidden" name="selceted_username" value="{{ user.username }}">
+                    <input type="submit"  class="btn btn-primary align-middle chatBtn" value="ایجاد گفتگوی خصوصی">
+                  </form>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+    </div>
+
+    
+    <br><br>
+    <hr>
+    <h3>ایجاد گفتگوی جدید</h3>
+    <form action="" method="post">
+      {% csrf_token %}
+      {{ form_1|crispy }}
+      <input class="btn btn-primary btn-sm col-12 mt-1" type="submit" name="" id="" value="ایجاد">
+    </form>
+
+    <div class="m-5"></div>
+
+  
+{% endblock %}

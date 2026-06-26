@@ -1,0 +1,100 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ object.get_full_name }} - روند ارزش کار{% endblock %}
+
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+<style>
+    
+</style>
+{% endblock stylesheets %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/"><i class="feather icon-home ml-1"></i></a></li>
+    <li class="breadcrumb-item"><a>مدیریت کاربران</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'accounts:user-reports' object.pk %}">
+        </i>روند ارزش کار روزانه</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="row">
+            <div class="col-lg-3 col-md-6 col-12">
+                <div class="form-group">
+                    <label for="orgs" class="form-label">سازمان</label>
+                    <select class="js-example-basic-single" id="orgs" name="orgs">
+                        <option></option>
+                        {% for org in all_orgs %}
+                        <option value="{{ org.pk }}"
+                            {% if org.pk == object.org.pk %}selected{% endif %}>
+                            {{ org.title }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-12">
+                <div class="form-group">
+                    <label for="the_users" class="form-label">کاربر</label>
+                    <select class="js-example-basic-single-no-clear" id="the_users" name="users">
+                        <option></option>
+                        {% for the_user in all_users %}
+                            <option value="{{ the_user.pk }}"
+                             {% if the_user.pk == object.pk %}selected{% endif %}>{{ the_user.get_full_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="rounded">
+                    {% if data and not no_data %}
+                    <div id="user_priority_report_chart"></div>
+                    {% elif no_data %}
+                    <div class="d-flex justify-content-center" style="height:50vh">
+                        <h5 class="text-muted align-self-center">
+                            در 30 روز گذشته هیچ فعالیتی از <span class="text-primary font-weight-bold">{{ object.get_full_name }}</span> یافت نشد!
+                        </h5>
+                        <i class="feather icon-calendar text-muted align-self-center pb-3 pr-2 font-30"></i>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>   
+        </div>
+    </div>
+</div>
+</div>
+
+{% endblock content %}
+
+{% block javascripts %}
+
+<script src="{% static 'js/charts/highcharts.js' %}"></script>
+<script src="{% static 'js/custom-exporting.js' %}"></script>
+<script src="{% static 'js/load_ajax/load_users_of_org.js' %}"></script>
+
+<script>
+    {% if data and not no_data %}
+    {% include 'charts/user_priority_report_chart.html' %}
+    {% endif %}
+
+    $(document).ready(function () {
+        $("#the_users").on("select2:select select2:unselect", function (e) {
+            var url = '/load/project_users/'
+            var username = $(this).val();
+            location.href='/accounts/' + username + '/reports/' ;
+        });
+    });
+</script>
+{% endblock javascripts %}

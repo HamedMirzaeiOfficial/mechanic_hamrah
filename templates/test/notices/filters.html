@@ -1,0 +1,103 @@
+<div class="col-lg-3 col-12 mb-2 mb-lg-0" id="filters_box">
+    <div class="card">
+        <h5 class="card-header">
+            <i class="feather icon-filter"></i>
+            فیلترها
+
+            <span class="float-right"></span>
+        </h5>
+        <div class="card-body">
+            <form action="." method="GET">
+                <input type="hidden" name="filtering" value="1">
+                <div class="form-group">
+                    <label for="customer_group_filter">گروه مشتریان</label>
+                    <select class="select2_in_modal select2-hidden-accessible" name="customer_group"
+                        id="customer_group_filter" required="" data-select2-id="customer_group_filter"
+                        tabindex="-1" aria-hidden="true">
+                        <option data-select2-id="13"></option>
+
+                        <option value="8">
+                            قهرمان
+                        </option>
+
+                        <option value="7">
+                            بسوی قهرمانی
+                        </option>
+
+                        <option value="6">
+                            وفادار اقتصادی
+                        </option>
+
+                        <option value="5">
+                            امیدوار کننده
+                        </option>
+
+                        <option value="4">
+                            از دست ندهید
+                        </option>
+
+                        <option value="3">
+                            نیازمند توجه اقتصادی
+                        </option>
+
+                        <option value="2">
+                            نیازمند توجه
+                        </option>
+
+                        <option value="1">
+                            در معرض خطر
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="form-group mt-4">
+                    <label for="target_status">وضعیت اطلاع رسانی</label>
+                    <select class="js-example-basic-single select2-hidden-accessible" id="target_status"
+                        name="target_status" data-select2-id="target_status" tabindex="-1"
+                        aria-hidden="true">
+                        <option data-select2-id="2"></option>
+                        <option value="all" data-select2-id="14">
+                            همه
+                        </option>
+
+                        <option value="1" data-select2-id="15">
+                            انجام شده
+                        </option>
+
+                        <option value="0" data-select2-id="16">
+                            در صف ارسال
+                        </option>
+
+                        <option value="2" data-select2-id="17">
+                            در حال پردازش
+                        </option>
+
+                        <option value="3" data-select2-id="18">
+                            خطا در ارسال
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="paginate_by">نمایش در هر صفحه</label>
+                    <select class="js-example-basic-single select2-hidden-accessible" id="paginate_by"
+                        name="paginate_by" data-select2-id="paginate_by" tabindex="-1" aria-hidden="true">
+                        <option data-select2-id="20"></option>
+                        <option value="5" data-select2-id="21">5</option>
+                        <option selected="" value="10" data-select2-id="4">10</option>
+                        <option value="20" data-select2-id="22">20</option>
+                        <option value="50" data-select2-id="23">50</option>
+                        <option value="100" data-select2-id="24">100</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-dark d-flex mx-auto w-100 justify-content-center">
+                    فیلتر کنید
+                </button>
+            </form>
+
+        </div>
+    </div>
+</div>

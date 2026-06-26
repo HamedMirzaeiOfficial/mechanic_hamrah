@@ -1,0 +1,46 @@
+{% extends 'accounts/base_login.html' %}
+{% load widget_tweaks %}
+
+{% block title %}{% endblock title %}
+
+{% block form_title %}
+
+<span class="font-15">
+    ورود به حساب کاربری
+</span>
+<br>
+<br>
+{% endblock form_title %}
+
+
+{% block form_inputs %}
+{% if error %}
+<span class="my-2 text-muted">
+    <span class="text-danger">{{ error }}</span>
+</span>
+<br>
+<br>
+{% endif %}
+<div class="form-group mb-3" dir="ltr">
+    <label class="" for="">رمز ورود ارسال شده را وارد کنید</label>
+    <input type="number" pattern="\d*" class="form-control" autofocus required
+    name='verify_code' value='{{ request.POST.verify_code }}'>
+</div>
+
+
+{% endblock form_inputs %}
+
+
+{% block form_button %}وارد شوید{% endblock form_button %}
+
+
+{% block form_footer %}
+
+<p class="my-2 text-muted">
+    <a class="text-blue d-flex justify-content-center align-self-center" 
+    href="{% url 'accounts:sms-login' %}">
+    <i class="feather icon-log-out align-self-center ml-1 font-16"></i>
+    بازگشت به صفحه ورود
+    </a>
+</p>
+{% endblock form_footer %}

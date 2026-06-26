@@ -1,0 +1,283 @@
+{% extends 'accounts/base_auth.html' %}
+
+{% block title %}تأیید کد — همراه مکانیک{% endblock %}
+
+{% block subtitle %}
+    {% if user_type == 'workshop' %}
+        تأیید شماره موبایل — کسب‌وکار
+    {% else %}
+        تأیید شماره موبایل — مشتری
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<!--
+    Alpine.js component:
+    - countdown: 180 seconds (3 minutes)
+    - timer decrements every second via setInterval
+    - resend button enabled only when countdown reaches 0
+    - auto-focus OTP input on load
+-->
+<div
+    x-data="verifyOTP()"
+    x-init="startCountdown()"
+>
+
+    {% if error %}
+    <div class="alert-error" role="alert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: middle; margin-left: 6px;">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+        </svg>
+        {{ error }}
+    </div>
+    {% endif %}
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert-{% if message.tags == 'error' %}error{% else %}success{% endif %}" role="alert">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Info text -->
+    <p class="text-center mb-4" style="font-size:0.9rem; color:#374151; line-height:1.7;">
+        کد تأیید ۵ رقمی به شماره
+        <strong dir="ltr" style="letter-spacing:0.05em;">{{ phone }}</strong>
+        ارسال شد.
+    </p>
+
+    <form method="post" action="" @submit="handleSubmit">
+        {% csrf_token %}
+
+        <!-- Hidden fields -->
+        <input type="hidden" name="session_token" value="{{ session_token }}">
+        <input type="hidden" name="user_type" value="{{ user_type|default:'customer' }}">
+
+        <!-- OTP Input -->
+        <div class="mb-4">
+            <label for="otp" class="form-label text-center d-block">
+                کد تأیید
+            </label>
+            <input
+                type="text"
+                id="otp"
+                name="otp"
+                class="form-control otp-input{% if error %} is-invalid{% endif %}"
+                placeholder="_ _ _ _ _"
+                maxlength="5"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                required
+                dir="ltr"
+                x-ref="otpInput"
+                x-model="otp"
+                @input="sanitizeOTP"
+                @keydown.enter.prevent="$el.closest('form').requestSubmit()"
+            >
+            <div class="form-text text-danger" x-show="otpError" x-text="otpError" style="font-size:0.8rem; text-align:center;"></div>
+        </div>
+
+        <!-- Countdown Timer -->
+        <div class="text-center mb-4">
+            <span
+                class="countdown-badge"
+                :class="{ 'expired': countdown === 0 }"
+            >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/>
+                </svg>
+                <span x-show="countdown > 0">
+                    اعتبار کد:
+                    <span x-text="formattedCountdown"></span>
+                </span>
+                <span x-show="countdown === 0">
+                    کد منقضی شده است
+                </span>
+            </span>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="mb-3">
+            <button
+                type="submit"
+                class="btn-primary-auth"
+                :disabled="loading || otp.length < 5 || countdown === 0"
+            >
+                <span x-show="!loading">تأیید و ورود</span>
+                <span x-show="loading" style="display:none;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         style="animation: spin 1s linear infinite; vertical-align: middle; margin-left: 6px;">
+                        <path d="M21 12a9 9 0 11-6.219-8.56"/>
+                    </svg>
+                    در حال بررسی...
+                </span>
+            </button>
+        </div>
+    </form>
+
+    <!-- Resend OTP -->
+    <div class="text-center">
+        <button
+            type="button"
+            class="btn-outline-auth"
+            :disabled="countdown > 0 || resendLoading"
+            @click="resendOTP"
+        >
+            <span x-show="!resendLoading">
+                <span x-show="countdown > 0">
+                    ارسال مجدد کد
+                    (<span x-text="formattedCountdown"></span>)
+                </span>
+                <span x-show="countdown === 0">ارسال مجدد کد</span>
+            </span>
+            <span x-show="resendLoading" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     style="animation: spin 1s linear infinite; vertical-align: middle; margin-left: 4px;">
+                    <path d="M21 12a9 9 0 11-6.219-8.56"/>
+                </svg>
+                در حال ارسال...
+            </span>
+        </button>
+    </div>
+
+    <!-- Resend success/error message -->
+    <div class="mt-2 text-center" x-show="resendMessage">
+        <span
+            :class="resendSuccess ? 'text-success' : 'text-danger'"
+            style="font-size:0.85rem;"
+            x-text="resendMessage"
+        ></span>
+    </div>
+
+    <div class="divider">یا</div>
+
+    <div class="auth-footer-link">
+        <a href="{% if user_type == 'workshop' %}{% url 'accounts:workshop-register' %}{% else %}{% url 'accounts:customer-register' %}{% endif %}">
+            ← بازگشت و ویرایش اطلاعات
+        </a>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function verifyOTP() {
+    return {
+        otp: '',
+        otpError: '',
+        countdown: 180,   // 3 minutes in seconds
+        timer: null,
+        loading: false,
+        resendLoading: false,
+        resendMessage: '',
+        resendSuccess: false,
+
+        get formattedCountdown() {
+            const m = Math.floor(this.countdown / 60);
+            const s = this.countdown % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        },
+
+        startCountdown() {
+            // Auto-focus OTP input
+            this.$nextTick(() => {
+                if (this.$refs.otpInput) {
+                    this.$refs.otpInput.focus();
+                }
+            });
+
+            // Clear any existing timer
+            if (this.timer) clearInterval(this.timer);
+
+            this.countdown = 180;
+            this.timer = setInterval(() => {
+                if (this.countdown > 0) {
+                    this.countdown--;
+                } else {
+                    clearInterval(this.timer);
+                    this.timer = null;
+                }
+            }, 1000);
+        },
+
+        sanitizeOTP() {
+            // Convert Persian/Arabic digits to English
+            this.otp = this.otp
+                .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776)
+                .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632)
+                .replace(/[^0-9]/g, '')
+                .slice(0, 5);
+
+            if (this.otp.length > 0 && this.otp.length < 5) {
+                this.otpError = 'کد تأیید باید ۵ رقم باشد.';
+            } else {
+                this.otpError = '';
+            }
+        },
+
+        handleSubmit(e) {
+            this.sanitizeOTP();
+            if (this.otp.length < 5) {
+                e.preventDefault();
+                this.otpError = 'لطفاً کد ۵ رقمی را وارد کنید.';
+                return;
+            }
+            if (this.countdown === 0) {
+                e.preventDefault();
+                this.otpError = 'کد تأیید منقضی شده است. لطفاً کد جدید دریافت کنید.';
+                return;
+            }
+            this.loading = true;
+        },
+
+        async resendOTP() {
+            if (this.countdown > 0) return;
+
+            this.resendLoading = true;
+            this.resendMessage = '';
+
+            try {
+                const formData = new FormData();
+                formData.append('session_token', document.querySelector('[name="session_token"]').value);
+                formData.append('user_type', document.querySelector('[name="user_type"]').value);
+                formData.append('csrfmiddlewaretoken', document.querySelector('[name="csrfmiddlewaretoken"]').value);
+
+                const response = await fetch('{% if user_type == "workshop" %}{% url "accounts:workshop-resend-otp" %}{% else %}{% url "accounts:customer-resend-otp" %}{% endif %}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    this.resendSuccess = true;
+                    this.resendMessage = 'کد جدید ارسال شد.';
+                    this.otp = '';
+                    this.otpError = '';
+                    this.startCountdown();
+                } else {
+                    this.resendSuccess = false;
+                    this.resendMessage = data.error || 'خطا در ارسال کد. لطفاً دوباره تلاش کنید.';
+                }
+            } catch (err) {
+                this.resendSuccess = false;
+                this.resendMessage = 'خطا در اتصال به سرور. لطفاً دوباره تلاش کنید.';
+            } finally {
+                this.resendLoading = false;
+            }
+        }
+    };
+}
+</script>
+<style>
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+</style>
+{% endblock %}

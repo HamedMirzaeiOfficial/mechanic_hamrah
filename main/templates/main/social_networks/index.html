@@ -1,0 +1,406 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}داشبورد تحلیل تلگرام{% endblock %}
+
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+<style>
+
+</style>
+{% endblock stylesheets %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-book ml-1"></i>داشبورد تحلیل تلگرام</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="row">
+            <div class="col-12">
+                <div class="rounded">  
+                        <div class="row mb-2">
+                        {% if last_projects_invites %}
+                            {% include 'main/last_projects_invitation.html' %}
+                        {% endif %}
+
+                        <div class="col-lg-4 col-md-6 col-12">
+                            <div class="tab-content card p-4" id="myTabContent" style="border-top-right-radius: 0; min-height:277.8px">
+                                <div class="tab-pane fade show active" id="today" role="tabpanel" aria-labelledby="today-tab">
+                                    {% comment %} Statistics Count - Today {% endcomment %}
+                                    <div class="align-self-auto mx-auto">
+                                        <a>
+                                            <div class="">
+                                                <div class="pb-1 border-bottom">
+                                                    <div class="row align-items-center justify-content-center">
+                        
+                                                        <div class="col">
+                                                            <h5 class="text-dark align-self-center m-0">تعداد اعضای کانال</h5>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <i class="feather icon-bar-chart-2 text-primary f-36"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="card-block d-flex p-0" style="min-height: 185px;">
+                                                    <div class="row align-items-center justify-content-center card-active w-100 mx-auto">
+                                                        <div class="col-12 mt-3 p-0">
+                                                            <span class="text-muted m-r-5 float-left d-flex">
+                                                                <i class="feather icon-chevron-left align-self-center"></i>
+                                                                امروز
+                                                            </span>
+                                                            <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                                                ۱۰
+                                                            </span>
+                                                        </div>
+                        
+                                                        <div class="col-12 p-0">
+                                                            <span class="text-muted m-r-5 float-left d-flex">
+                                                                <i class="feather icon-chevron-left align-self-center"></i>
+                                                                ۷ روز گذشته
+                                                            </span>
+                                                            <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                                                ۲۰
+                                                            </span>
+                                                        </div>
+                        
+                                                        <div class="col-12 p-0">
+                                                            <span class="text-muted m-r-5 float-left d-flex">
+                                                                <i class="feather icon-chevron-left align-self-center"></i>
+                                                                ۳۰ روز گذشته
+                                                            </span>
+                                                            <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                                                ۱۰۰
+                        
+                                                            </span>
+                                                        </div>
+                        
+                                                        <div class="col-12 p-0">
+                                                            <span class="text-muted m-r-5 float-left d-flex">
+                                                                <i class="feather icon-chevron-left align-self-center"></i>
+                                                                کل
+                                                            </span>
+                                                            <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                                                2,154
+                                                            </span>
+                                                        </div>
+                        
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    {% comment %} /Statistics Count {% endcomment %}
+                        
+                                </div>
+                             
+                        
+                               
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4 col-md-6 col-12">
+                            <div class="tab-content card p-4" id="myTabContent" style="border-top-right-radius: 0; min-height:277.8px">
+                                <div class="tab-pane fade show active" id="today" role="tabpanel" aria-labelledby="today-tab">
+                                    {% comment %} Statistics Count - Today {% endcomment %}
+                                    <div class="align-self-auto mx-auto">
+                                        <a>
+                                            <div class="">
+                                                <div class="pb-1 border-bottom">
+                                                    <div class="row align-items-center justify-content-center">
+                        
+                                                        <div class="col">
+                                                            <h5 class="text-dark align-self-center m-0">تعداد بازدید پست ها</h5>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <i class="feather icon-bar-chart-2 text-primary f-36"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="card-block d-flex p-0" style="min-height: 185px;">
+                                                    <div class="row align-items-center justify-content-center card-active w-100 mx-auto">
+                                                        <div class="col-12 mt-3 p-0">
+                                                            <span class="text-muted m-r-5 float-left d-flex">
+                                                                <i class="feather icon-chevron-left align-self-center"></i>
+                                                                امروز
+                                                            </span>
+                                                            <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                                                ۱۰
+                                                            </span>
+                                                        </div>
+                        
+                                                        <div class="col-12 p-0">
+                                                            <span class="text-muted m-r-5 float-left d-flex">
+                                                                <i class="feather icon-chevron-left align-self-center"></i>
+                                                                ۷ روز گذشته
+                                                            </span>
+                                                            <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                                                200
+                                                            </span>
+                                                        </div>
+                        
+                                                        <div class="col-12 p-0">
+                                                            <span class="text-muted m-r-5 float-left d-flex">
+                                                                <i class="feather icon-chevron-left align-self-center"></i>
+                                                                ۳۰ روز گذشته
+                                                            </span>
+                                                            <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                                                4,500
+                        
+                                                            </span>
+                                                        </div>
+                        
+                                                        <div class="col-12 p-0">
+                                                            <span class="text-muted m-r-5 float-left d-flex">
+                                                                <i class="feather icon-chevron-left align-self-center"></i>
+                                                                کل
+                                                            </span>
+                                                            <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                                                21,154
+                                                            </span>
+                                                        </div>
+                        
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    {% comment %} /Statistics Count {% endcomment %}
+                        
+                                </div>
+                             
+                        
+                               
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4 col-md-6 col-12">
+                            <div class="tab-content card p-4" id="myTabContent" style="border-top-right-radius: 0; min-height:277.8px">
+                                <div class="tab-pane fade show active" id="today" role="tabpanel" aria-labelledby="today-tab">
+                                    {% comment %} Statistics Count - Today {% endcomment %}
+                                    <div class="align-self-auto mx-auto">
+                                        <a>
+                                            <div class="">
+                                                <div class="pb-1 border-bottom">
+                                                    <div class="row align-items-center justify-content-center">
+                        
+                                                        <div class="col">
+                                                            <h5 class="text-dark align-self-center m-0">تعداد اشتراک گذاری پست ها</h5>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <i class="feather icon-bar-chart-2 text-primary f-36"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="card-block d-flex p-0" style="min-height: 185px;">
+                                                    <div class="row align-items-center justify-content-center card-active w-100 mx-auto">
+                                                        <div class="col-12 mt-3 p-0">
+                                                            <span class="text-muted m-r-5 float-left d-flex">
+                                                                <i class="feather icon-chevron-left align-self-center"></i>
+                                                                امروز
+                                                            </span>
+                                                            <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                                                2
+                                                            </span>
+                                                        </div>
+                        
+                                                        <div class="col-12 p-0">
+                                                            <span class="text-muted m-r-5 float-left d-flex">
+                                                                <i class="feather icon-chevron-left align-self-center"></i>
+                                                                ۷ روز گذشته
+                                                            </span>
+                                                            <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                                                80
+                                                            </span>
+                                                        </div>
+                        
+                                                        <div class="col-12 p-0">
+                                                            <span class="text-muted m-r-5 float-left d-flex">
+                                                                <i class="feather icon-chevron-left align-self-center"></i>
+                                                                ۳۰ روز گذشته
+                                                            </span>
+                                                            <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                                                432
+                        
+                                                            </span>
+                                                        </div>
+                        
+                                                        <div class="col-12 p-0">
+                                                            <span class="text-muted m-r-5 float-left d-flex">
+                                                                <i class="feather icon-chevron-left align-self-center"></i>
+                                                                کل
+                                                            </span>
+                                                            <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                                                8,000
+                                                            </span>
+                                                        </div>
+                        
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    {% comment %} /Statistics Count {% endcomment %}
+                        
+                                </div>
+                             
+                        
+                               
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-lg-4 col-12">
+                <div class="mb-3 pt-2">
+                    <div id="user_projects_pie_chart"></div>
+                </div>
+            </div>
+            <div class="col-lg-8 col-12">
+                <div class="mb-3 pt-2">
+                    <div id="user_priority_chart"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-lg-6 col-12">
+                <div class="mb-3 pt-2">
+                    <div id="posts_content_chart"></div>
+                </div>
+            </div>
+            <div class="col-lg-6 col-12">
+                <div class="mb-3 pt-2">
+                    <div id="groups_posts_content_chart"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-lg-12 col-12">
+                <div class="mb-3 pt-2">
+                    <div id="channel_users_chart"></div>
+                </div>
+            </div>
+            
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-lg-12 col-12">
+                <div class="mb-3 pt-2">
+                    <div id="sanky_chart"></div>
+                </div>
+            </div>
+            
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 col-12">
+                <div class="card">
+                    <div class="card-title">
+                        <h4 class="pt-3 m-0 text-center d-block">ابر کلمات کامنت‌ها</h4>
+                        <hr class="mb-0">
+                    </div>
+                    <div class="card-body py-2">
+                        <img style="margin-bottom: 17px;" src="{% static 'wordclouds/tasks_wordcloud.png' %}" alt="" loading='lazy' class="w-100">
+                        
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col-md-6 col-12">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h6 class="d-flex justify-content-center font-16 mb-0">راهکارها</h6>
+                    </div>
+                    <div class="card-block table-border-style">
+                        <div class="table-responsive tableFixHead">
+                            <table class="table mb-4">
+                                <thead>
+                                    <tr>
+                                        <th class="text-right">راهکار</th>
+                                        <th width="100">تاریخ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="">
+                                        <td class="text-right">راهکار ۱</td>
+                                        <td>1401/10/20</td>
+                                    </tr>
+
+                                    <tr class="">
+                                        <td class="text-right">راهکار 2</td>
+                                        <td>1402/01/01</td>
+                                    </tr>
+
+                                    <tr class="">
+                                        <td class="text-right">راهکار 3</td>
+                                        <td>1402/01/06</td>
+                                    </tr>
+
+                                    <tr class="">
+                                        <td class="text-right">راهکار 4</td>
+                                        <td>1402/01/23</td>
+                                    </tr>
+
+                                    <tr class="">
+                                        <td class="text-right">راهکار 5</td>
+                                        <td>1402/01/24</td>
+                                    </tr>
+
+                                    <tr class="">
+                                        <td class="text-right">راهکار 6</td>
+                                        <td>1402/01/25</td>
+                                    </tr>
+
+                                    <tr class="">
+                                        <td class="text-right">راهکار 7</td>
+                                        <td>1402/01/27</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>   
+            
+            
+        </div>
+    </div>
+</div>
+</div>
+
+{% endblock content %}
+
+{% block javascripts %}
+
+{% comment %} <script src="{% static 'js/charts/highcharts.js' %}"></script> {% endcomment %}
+{% comment %} <script src="https://code.highcharts.com/highcharts-3d.js"></script> {% endcomment %}
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script src="https://code.highcharts.com/modules/exporting.js"></script>
+{% comment %} <script src="{% static 'js/custom-exporting.js' %}"></script> {% endcomment %}
+
+<script src="https://code.highcharts.com/modules/treemap.js"></script>
+<script src="https://code.highcharts.com/modules/sankey.js"></script>
+
+<script>
+    {% include 'main/social_networks/charts/user_priority_chart.html' %} 
+    {% include 'main/social_networks/charts/user_projects_pie_chart.html' %} 
+    {% include 'main/social_networks/charts/posts_content_chart.html' %} 
+    {% include 'main/social_networks/charts/groups_posts_content_chart.html' %} 
+    {% include 'main/social_networks/charts/channel_users_chart.html' %} 
+    {% include 'main/social_networks/charts/sanky_chart.html' %} 
+</script>
+
+{% endblock javascripts %}

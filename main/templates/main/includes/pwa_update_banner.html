@@ -1,0 +1,190 @@
+{% load static %}
+<style>
+    .pwa-update-strip {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+        z-index: 1040;
+        padding: 0.5rem 0.65rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+        background: linear-gradient(180deg, #e8f6ff 0%, #dff0fc 100%);
+        border-top: 1px solid rgba(4, 169, 245, 0.35);
+        box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.12);
+        font-family: 'IRANSans', Tahoma, sans-serif;
+    }
+    .pwa-update-strip__inner {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        max-width: 100%;
+    }
+    .pwa-update-strip__close {
+        flex-shrink: 0;
+        border: none;
+        background: transparent;
+        color: #64748b;
+        padding: 0.15rem;
+        line-height: 1;
+        border-radius: 6px;
+    }
+    .pwa-update-strip__close:hover {
+        background: rgba(255, 255, 255, 0.7);
+        color: #0f172a;
+    }
+    .pwa-update-strip__text {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+    }
+    .pwa-update-strip__title {
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: #0f172a;
+    }
+    .pwa-update-strip__hint {
+        font-size: 0.72rem;
+        color: #475569;
+        line-height: 1.35;
+    }
+    .pwa-update-strip__actions {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        align-items: stretch;
+    }
+    .pwa-update-strip__actions .btn {
+        white-space: nowrap;
+        font-size: 0.75rem;
+        padding: 0.28rem 0.55rem;
+    }
+    @media (min-width: 992px) {
+        .pwa-update-strip {
+            display: none !important;
+        }
+    }
+</style>
+
+{% if request.user.is_authenticated and pwa_needs_update_prompt and pwa_latest_version_obj %}
+
+
+<div id="pwa-update-strip" class="pwa-update-strip d-none" dir="rtl" role="region" aria-label="اعلان بروزرسانی اپ"
+    data-version="{{ pwa_latest_version_obj.number }}"
+    data-csrf="{{ csrf_token }}"
+    data-requires-download="{% if pwa_latest_version_obj.install_package %}true{% else %}false{% endif %}"
+    data-ack-url="{% url 'accounts:user-version-update' %}">
+    <div class="pwa-update-strip__inner">
+        <button type="button" class="pwa-update-strip__close" id="pwa-update-strip-close" aria-label="بستن موقت">
+            <i class="feather icon-x"></i>
+        </button>
+        <div class="pwa-update-strip__text">
+            <span class="pwa-update-strip__title">نسخهٔ {{ pwa_latest_version_obj.number }} آماده است</span>
+            <span class="pwa-update-strip__hint">لطفا با کلیک روی "دانلود"، اپ را بروز کنید.</span>
+        </div>
+        <div class="pwa-update-strip__actions">
+            {% if pwa_latest_version_obj.install_package %}
+            <a class="btn btn-sm btn-outline-primary pwa-update-strip__dl" href="{% url 'main:pwa-install-package-open-browser' %}">
+                دانلود فایل نصب
+            </a>
+            {% endif %}
+            {% if not pwa_latest_version_obj.install_package %}
+            <button type="button" class="btn btn-sm btn-primary" id="pwa-update-strip-ack">
+                بروزرسانی انجام شد
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var strip = document.getElementById('pwa-update-strip');
+    if (!strip) return;
+
+    var mq = window.matchMedia('(max-width: 991.98px)');
+    var sessionHideKey = 'sdo_pwa_strip_hidden_' + (strip.getAttribute('data-version') || '');
+    var requiresDownload = strip.getAttribute('data-requires-download') === 'true';
+
+    function isIphoneOrIpod() {
+        var ua = navigator.userAgent || '';
+        return /iPhone|iPod/.test(ua);
+    }
+
+    function applyVisibility() {
+        if (isIphoneOrIpod()) {
+            strip.classList.add('d-none');
+            return;
+        }
+        if (!mq.matches) {
+            strip.classList.add('d-none');
+            return;
+        }
+        if (!requiresDownload) {
+            try {
+                if (sessionStorage.getItem(sessionHideKey) === '1') {
+                    strip.classList.add('d-none');
+                    return;
+                }
+            } catch (e) {}
+        }
+        strip.classList.remove('d-none');
+    }
+
+    applyVisibility();
+    if (typeof mq.addEventListener === 'function') {
+        mq.addEventListener('change', applyVisibility);
+    } else {
+        mq.addListener(applyVisibility);
+    }
+
+    var closeBtn = document.getElementById('pwa-update-strip-close');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+            if (!requiresDownload) {
+                try {
+                    sessionStorage.setItem(sessionHideKey, '1');
+                } catch (e) {}
+            }
+            strip.classList.add('d-none');
+        });
+    }
+
+    var dlLink = strip.querySelector('.pwa-update-strip__dl');
+    if (dlLink && requiresDownload) {
+        dlLink.addEventListener('click', function () {
+            strip.classList.add('d-none');
+        });
+    }
+
+    var ackBtn = document.getElementById('pwa-update-strip-ack');
+    if (ackBtn) {
+        ackBtn.addEventListener('click', function () {
+            var url = strip.getAttribute('data-ack-url');
+            var token = strip.getAttribute('data-csrf');
+            if (window.jQuery) {
+                window.jQuery.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: {
+                        updated: 1,
+                        csrfmiddlewaretoken: token
+                    },
+                    success: function () {
+                        strip.classList.add('d-none');
+                        window.location.reload();
+                    }
+                });
+            } else {
+                var fd = new FormData();
+                fd.append('csrfmiddlewaretoken', token);
+                fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' })
+                    .then(function () { window.location.reload(); })
+                    .catch(function () {});
+            }
+        });
+    }
+})();
+</script>
+{% endif %}

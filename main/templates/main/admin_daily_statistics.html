@@ -1,0 +1,259 @@
+{% load humanize %}
+
+<div class="col-12 col-lg-4 col-md-6 stats-tabs-wrap">
+    <ul class="nav nav-tabs stats-tabs d-flex" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <a class="nav-link active" id="today-tab" data-toggle="tab" href="#today" role="tab" aria-controls="home"
+                aria-selected="true">امروز</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link" id="last-week-tab" data-toggle="tab" href="#last-week" role="tab"
+                aria-controls="profile" aria-selected="false">7 روز گذشته</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link" id="last-month-tab" data-toggle="tab" href="#last-month" role="tab"
+                aria-controls="contact" aria-selected="false">30 روز گذشته</a>
+        </li>
+    </ul>
+    <div class="tab-content card p-4" id="myTabContent" style="border-top-right-radius: 0; height:265px">
+        <div class="tab-pane fade show active" id="today" role="tabpanel" aria-labelledby="today-tab">
+            {% comment %} Statistics Count - Today {% endcomment %}
+            <div class="align-self-auto mx-auto">
+                <a>
+                    <div class="">
+                        <div class="pb-1 border-bottom">
+                            <div class="row align-items-center justify-content-center">
+
+                                <div class="col">
+                                    <h5 class="text-dark align-self-center m-0">آمار امروز</h5>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="feather icon-bar-chart-2 text-primary f-36"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-block d-flex p-0" style="min-height: 185px;">
+                            <div class="row align-items-center justify-content-center card-active w-100 mx-auto">
+                                <div class="col-12 mt-3 p-0">
+                                    <span class="text-muted m-r-5 float-left d-flex">
+                                        <i class="feather icon-chevron-left align-self-center"></i>
+                                        پروژه‌ها
+                                    </span>
+                                    <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                        {% if new_projects > 0 %}
+                                        <i class="feather icon-plus"></i>
+                                        {{ new_projects|default:0|intcomma:False }}
+                                        {% else %}
+                                        <span class="text-dark">
+                                            {{ new_projects|default:0|intcomma:False }}
+                                        </span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                                <div class="col-12 p-0">
+                                    <span class="text-muted m-r-5 float-left d-flex">
+                                        <i class="feather icon-chevron-left align-self-center"></i>
+                                        کارها
+                                    </span>
+                                    <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                        {% if new_subtasks > 0 %}
+                                        <i class="feather icon-plus"></i>
+                                        {{ new_subtasks|default:0|intcomma:False }}
+                                        {% else %}
+                                        <span class="text-dark">
+                                            {{ new_subtasks|default:0|intcomma:False }}
+                                        </span>
+
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                                <div class="col-12 p-0">
+                                    <span class="text-muted m-r-5 float-left d-flex">
+                                        <i class="feather icon-chevron-left align-self-center"></i>
+                                        کاربران
+                                    </span>
+                                    <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                        {% if new_users > 0 %}
+                                        <i class="feather icon-plus"></i>
+                                        {{ new_users|default:0|intcomma:False }}
+                                        {% else %}
+                                        <span class="text-dark">
+                                            {{ new_users|default:0|intcomma:False }}
+
+                                        </span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% comment %} /Statistics Count {% endcomment %}
+
+        </div>
+
+        <div class="tab-pane fade" id="last-week" role="tabpanel" aria-labelledby="last-week-tab">
+            {% comment %} Statistics Count - Last Week {% endcomment %}
+            <div class="align-self-auto mx-auto">
+                <a>
+                    <div class="">
+                        <div class="pb-1 border-bottom">
+                            <div class="row align-items-center justify-content-center">
+
+                                <div class="col">
+                                    <h5 class="text-dark align-self-center m-0">آمار 7 روز گذشته</h5>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="feather icon-bar-chart-2 text-primary f-36"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-block d-flex p-0" style="min-height: 185px;">
+                            <div class="row align-items-center justify-content-center card-active w-100 mx-auto">
+                                <div class="col-12 mt-3 p-0">
+                                    <span class="text-muted m-r-5 float-left d-flex">
+                                        <i class="feather icon-chevron-left align-self-center"></i>
+                                        پروژه‌ها
+                                    </span>
+                                    <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                        {% if last_week_new_projects > 0 %}
+                                        <i class="feather icon-plus"></i>
+                                        {{ last_week_new_projects|default:0|intcomma:False }}
+                                        {% else %}
+                                        <span class="text-dark">
+                                            {{ last_week_new_projects|default:0|intcomma:False }}
+
+                                        </span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                                <div class="col-12 p-0 ">
+                                    <span class="text-muted m-r-5 float-left d-flex">
+                                        <i class="feather icon-chevron-left align-self-center"></i>
+                                        کارها
+                                    </span>
+                                    <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                        {% if last_week_new_subtasks > 0 %}
+                                        <i class="feather icon-plus"></i>
+                                        {{ last_week_new_subtasks|default:0|intcomma:False }}
+                                        {% else %}
+                                        <span class="text-dark">
+                                            {{ last_week_new_subtasks|default:0|intcomma:False }}
+                                        </span>
+
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                                <div class="col-12 p-0">
+                                    <span class="text-muted m-r-5 float-left d-flex">
+                                        <i class="feather icon-chevron-left align-self-center"></i>
+                                        کاربران
+                                    </span>
+                                    <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                        {% if last_week_new_users > 0 %}
+                                        <i class="feather icon-plus"></i>
+                                        {{ last_week_new_users|default:0|intcomma:False }}
+                                        {% else %}
+                                        <span class="text-dark">
+                                            {{ last_week_new_users|default:0|intcomma:False }}
+
+                                        </span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% comment %} /Statistics Count {% endcomment %}
+        </div>
+
+        <div class="tab-pane fade" id="last-month" role="tabpanel" aria-labelledby="last-month-tab">
+            {% comment %} Statistics Count - Last Month {% endcomment %}
+            <div class="align-self-auto mx-auto">
+                <a>
+                    <div class="">
+                        <div class="pb-1 border-bottom">
+                            <div class="row align-items-center justify-content-center">
+
+                                <div class="col">
+                                    <h5 class="text-dark align-self-center m-0">آمار 30 روز گذشته</h5>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="feather icon-bar-chart-2 text-primary f-36"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-block d-flex p-0" style="min-height: 185px;">
+                            <div class="row align-items-center justify-content-center card-active w-100 mx-auto">
+                                <div class="col-12 mt-3 p-0">
+                                    <span class="text-muted m-r-5 float-left d-flex">
+                                        <i class="feather icon-chevron-left align-self-center"></i>
+                                        پروژه‌ها
+                                    </span>
+                                    <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                        {% if last_month_new_projects > 0 %}
+                                        <i class="feather icon-plus"></i>
+                                        {{ last_month_new_projects|default:0|intcomma:False }}
+                                        {% else %}
+                                        <span class="text-dark">
+                                            {{ last_month_new_projects|default:0|intcomma:False }}
+
+                                        </span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                                <div class="col-12  p-0">
+                                    <span class="text-muted m-r-5 float-left d-flex">
+                                        <i class="feather icon-chevron-left align-self-center"></i>
+                                        کارها
+                                    </span>
+                                    <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                        {% if last_month_new_subtasks > 0 %}
+                                        <i class="feather icon-plus"></i>
+                                        {{ last_month_new_subtasks|default:0|intcomma:False }}
+                                        {% else %}
+                                        <span class="text-dark">
+                                            {{ last_month_new_subtasks|default:0|intcomma:False }}
+                                        </span>
+
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                                <div class="col-12 p-0">
+                                    <span class="text-muted m-r-5 float-left d-flex">
+                                        <i class="feather icon-chevron-left align-self-center"></i>
+                                        کاربران
+                                    </span>
+                                    <span class="text-success font-weight-bold m-r-5 float-right font-1">
+                                        {% if last_month_new_users > 0 %}
+                                        <i class="feather icon-plus"></i>
+                                        {{ last_month_new_users|default:0|intcomma:False }}
+                                        {% else %}
+                                        <span class="text-dark">
+                                            {{ last_month_new_users|default:0|intcomma:False }}
+
+                                        </span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% comment %} /Statistics Count {% endcomment %}
+        </div>
+    </div>
+</div>

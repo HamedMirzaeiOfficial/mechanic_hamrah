@@ -1,0 +1,116 @@
+{% extends "layouts/base.html" %}
+{% load jalali_tags %}
+{% load dashboard_index %}
+
+{% block title %}تقویم کاربران{% endblock %}
+
+{% load static %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+	<li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+	<li class="breadcrumb-item"><a href="{% url 'reports:users-free-times' %}">تقویم کاربران</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+{% block content %}
+<!-- [ list name ] end -->
+<div class="main-body">
+	<div class="page-wrapper">
+		<!-- [ Main Content ] start -->
+        <div class="card">
+            <div class="card mb-0" style="border-bottom-right-radius:0;border-bottom-left-radius:0;">
+                <div class="card-header d-flex">
+                    <h5 class="mr-auto align-self-center">جدول زمان‌بندی ساعات آزاد کاربران {{ org_name }}</h5>
+                </div>
+            </div>
+
+            {% comment %} <h4 class="alert alert-info mx-3 mt-4 mb-0">این صفحه در حال بروزرسانی می‌باشد. از صبر و شکیبایی شما سپاسگزاریم.</h4> {% endcomment %}
+            <div class="table-responsive tableFixHead" style="height: 77vh;">
+                <table class="table">
+                    <thead>
+                        <tr class="font-13">
+                            <th style="min-width: 160px">کاربر</th>
+                            {% for date in date_list %}
+                            {% if date == today %}
+                            <th class="border border-dark"> 
+                                {{ date|to_jalali:"%Y/%m/%d" }}
+                                <br>
+                                امروز
+                            </th>
+                            {% else %}
+                            <th> 
+                                {{ date|to_jalali:"%Y/%m/%d" }}
+                                <br>
+                                {{ date.weekday|get_day_name }} 
+                            </th>
+                            {% endif %}
+                            
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for the_user in users %}
+                        <tr class="">
+                            <td class="font-14">{{ the_user.full_name|truncatechars:20 }}</td>
+                            {% for date in date_list %}
+                                {% get_user_free_times request.user.pk the_user.assigned_to date users_work_time %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div> 
+
+            <br>
+            <!-- [Content Page] end -->
+            {% comment %} <div class="px-3 pb-3">
+                <h5 class="mb-3">
+                    <i class="feather icon-droplet"></i>
+                    راهنمای رنگ‌ها</h5>
+                <div class="d-flex my-2">
+                    <span class="help-green-dot shadow-sm"></span>
+                    <span class="align-self-center mr-1">8 ساعت آزاد</span>
+                </div>
+
+                <div class="d-flex my-2">
+                    <span class="help-orange-dot shadow-sm"></span>
+                    <span class="align-self-center mr-1">بین 1 تا 3 ساعت آزاد</span>
+                </div>
+
+                <div class="d-flex my-2">
+                    <span class="help-white-dot shadow-sm"></span>
+                    <span class="align-self-center mr-1">بین 4 تا 7 ساعت آزاد</span>
+                </div>
+
+                <div class="d-flex my-2">
+                    <span class="help-blue-dot shadow-sm"></span>
+                    <span class="align-self-center mr-1">ساعت آزاد صفر</span>
+                </div>
+
+                <div class="d-flex my-2">
+                    <span class="help-red-dot shadow-sm"></span>
+                    <span class="align-self-center mr-1">ساعت آزاد منفی</span>
+                </div>
+            </div> {% endcomment %}
+        </div>
+
+	</div>
+	<!-- [ Main Content ] end -->
+</div>
+{% endblock content %}
+
+
+{% block javascripts %}
+<script src="{% static 'js/load_ajax/load_users_of_org.js' %}"></script>
+
+<script>
+    $("#the_users").on("select2:select select2:unselect", function (e) {
+        var user_id = $("#the_users").val();
+        var org_id = $("#orgs").val();
+        location.href='/reports/users/free-times/?user=' + user_id + '&org=' + org_id;
+    });
+</script>
+
+{% endblock javascripts %}

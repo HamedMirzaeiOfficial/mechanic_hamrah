@@ -1,0 +1,224 @@
+{% extends "layouts/base.html" %}
+{% load humanize %}
+{% load jalali_tags %}
+
+{% block title %}گزارش وظایف کاربران{% endblock %}
+
+{% load static %}
+
+{% block stylesheets %}
+    <style>
+        .modal-project-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .project-item {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .project-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+{% endblock stylesheets %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+	<li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+	<li class="breadcrumb-item"><a href="#">گزارشات</a></li>
+	<li class="breadcrumb-item"><a href="{% url 'reports:work-task-users-report' %}">گزارش وظایف کاربران</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<div class="main-body">
+	<div class="page-wrapper">
+		<div class="row">
+			<div class="col-sm-12">
+                <!-- <form method="GET">
+                    <div class="row align-items-center bg-light rounded shadow-sm py-2" style="margin: 0 1px">
+                        <div class="col-lg-4 col-12 my-2">
+                            <label>از تاریخ</label>
+                            <input class="form-control text-center task-date-filters ok" data-jdp name="date_from"
+                                placeholder="{{ date_from }}"
+                                value="{{ request.GET.date_from }}" 
+                                required autocomplete="off">
+                        </div>
+            
+                        <div class="col-lg-4 col-12">
+                            <label>تا تاریخ</label>
+                            <input class="form-control text-center task-date-filters" data-jdp name="date_to"
+                                placeholder="{{ date_to }}"
+                                value="{{ request.GET.date_to }}" 
+                                required autocomplete="off">
+                        </div>
+
+                        <div class="col-md-4 mt-3">
+                            <button type="submit" class="btn btn-dark d-flex mx-auto">فیلتر کنید</button>
+                        </div>
+        
+                    </div>
+                </form> -->
+
+                <br>
+				<div class="card">
+                    <div class="card-header d-flex py-2">
+                        <div class="row w-100 mx-auto" style="line-height:3.5">
+                            <div class="col-lg-auto col-12 mr-auto align-self-center p-0">
+                                <h5>گزارش وظایف کاربران</h5>
+                            </div>
+                        </div>
+					</div>
+					<div class="card-block pt-2">
+						<div class="table-responsive">
+							<div id="responsive-table-model_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
+								<div class="row">
+									<div class="col-sm-12">
+                                        <div class="table-responsive tableFixHead">
+                                            <table class="table" class="display table dt-responsive nowrap dataTable no-footer dtr-inline" style="width: 100%;" role="grid" aria-describedby="responsive-table-model_info">
+                                                <thead>
+                                                    <tr role="row">
+                                                        <th class="sorting text-center" tabindex="0" aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            کاربر
+                                                        </th>
+
+                                                        <th class="sorting text-center" tabindex="0" aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            تعداد پروژه‌ها
+                                                        </th>
+
+                                                        <th class="sorting text-center" tabindex="0" aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            کل تسکها از ابتدا
+                                                        </th>
+                                                        
+                                                        <th class="sorting text-center" tabindex="0" aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            کل تسکهای باز
+                                                        </th>
+
+                                                        <th class="sorting text-center" tabindex="0" aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            تسکهای باز با ددلاین امروز
+                                                        </th>
+                                                            
+                                                        
+                                                        
+                                                        <th class="sorting text-center" tabindex="0" aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            تسکهای تعویق افتاده
+                                                        </th>
+                                                        
+                                                        <th class="sorting text-center" tabindex="0" aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            تعداد تغییر ددلاین 
+                                                        </th>
+
+                                                        <th class="sorting text-center" tabindex="0" aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            میانگین زمان انجام تسک‌ها
+                                                        </th>
+
+                                                        <th class="sorting text-center" tabindex="0" aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            مجموع سکه های دریافتی از تسک ها
+                                                        </th>
+                                                        
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+                                                    {% for user in users %}
+                                                        <tr role="row" class="{% cycle 'odd' 'even' %}">
+                                                            <td class="text-center">
+                                                                {{ user.username }} - {{ user.get_full_name }}
+                                                            </td>
+
+                                                            <td class="text-center">
+                                                                <button type="button" class="badge badge-info font-14" data-toggle="modal" data-target="#projectsModal{{ user.id }}">
+                                                                    <i class="fas fa-project-diagram"></i> پروژه‌ها
+                                                                    ({{ user.project_count|intcomma:False }})
+                                                                </button>
+                                                                {% include './projects_modal.html' %}
+                                                            </td>
+
+                                                            <td class="text-center">
+                                                                <span class="badge badge-dark font-14">
+                                                                    <i class="fas fa-list-alt font-13"></i>
+                                                                    {{ user.total_tasks|intcomma:False }}
+                                                                </span>
+                                                            </td>
+                                                            
+                                                            <td class="text-center">
+                                                                <span class="badge badge-primary font-14">
+                                                                    <i class="fas fa-tasks font-13"></i>
+                                                                    {{ user.open_tasks|intcomma:False }}
+                                                                </span>
+                                                            </td>
+
+                                                            <td class="text-center">
+                                                                <span class="badge badge-warning font-14">
+                                                                    <i class="fas fa-clock font-13"></i>
+                                                                    {{ user.due_today|intcomma:False }}
+                                                                </span>
+                                                            </td>
+
+                                                   
+
+                                                            <td class="text-center">
+                                                                <span class="badge badge-danger font-14">
+                                                                    <i class="fas fa-exclamation-circle font-13"></i>
+                                                                    {{ user.overdue_tasks|intcomma:False }}
+                                                                </span>
+                                                            </td>
+                                                            
+                                                            <td class="text-center">
+                                                                <span class="badge badge-info font-14">
+                                                                    <i class="fas fa-calendar-alt font-13"></i>
+                                                                    {{ user.changed_deadline_count|intcomma:False }}
+                                                                </span>
+                                                                {% if user.changed_deadline_count > 0 %}
+                                                                <button type="button" class="badge badge-info p-2 btn-sm mt-2" data-toggle="modal" data-target="#changedDeadlinesModal{{ user.id }}">
+                                                                    مشاهده تسک ها
+                                                                </button>
+                                                                
+                                                                {% include './tasks_changes.html' %}
+                                                                {% endif %}
+                                                            </td>
+
+                                                            <td class="text-center">
+                                                                <span class="badge badge-secondary font-14">
+                                                                    <i class="fas fa-hourglass-half font-13"></i>
+                                                                    {% if user.avg_task_duration %}
+                                                                        {{ user.avg_task_duration|floatformat:1 }} ساعت
+                                                                    {% else %}
+                                                                        -
+                                                                    {% endif %}
+                                                                </span>
+                                                            </td>
+
+                                                            <td class="text-center">
+                                                                <span class="badge badge-warning font-14">
+                                                                    <i class="fas fa-coins font-13"></i>
+                                                                    {% if user.received_coins %}
+                                                                        {{ user.received_coins|floatformat:0|intcomma:False }}
+                                                                    {% else %}
+                                                                        -
+                                                                    {% endif %}
+                                                                </span>
+                                                            </td>
+                                                            
+                                                        </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <!-- {% include 'includes/pagination.html' %} -->
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock content %}
+
+{% block javascripts %}
+
+{% endblock javascripts %}

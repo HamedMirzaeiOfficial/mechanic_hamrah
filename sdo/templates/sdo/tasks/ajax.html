@@ -1,0 +1,385 @@
+<!-- For completing Tasks -->
+$('.task_status_checkbox').on('change', function() {
+  var task_pk = $(this).attr('task_pk')
+  if ($(this).is(':checked')) {
+    field_value = 1;
+    var success_message = 'کار تکمیل شد'
+  } else {
+    field_value = 0;
+    var success_message = 'به روزرسانی گردید'
+  }
+
+  $.ajax({
+    url: '/tasks/' + task_pk + '/update/ajax/',
+    type: 'POST',
+    data: {
+      'field_name': 'is_completed',
+      'field_value': field_value,
+
+      'csrfmiddlewaretoken': "{{ csrf_token }}"
+    },
+
+    success: function (response){
+      notify(success_message, 'success');
+    },
+    error: function(rs, e){
+      notify('خطا', 'danger');
+
+    }
+  })
+});
+
+
+<!-- For Showing Subtasks Table -->
+$('.task-card').on('click', function() {
+  var task_pk = $(this).attr('task_pk')
+  var thisElement = $(this)
+  thisElement.closest('.custom-card').siblings('.custom-card').addClass('d-none');
+  
+
+  $.ajax({
+    url: '/tasks/' + task_pk + '/',
+    type: 'GET',
+
+    success: function (response) {
+      $('#task_detail_col').html(response)
+      $('#addRow_button').attr('task_pk', task_pk);
+      $('.new_task_detail_description').attr('task_pk', task_pk);
+      $('#task_detail_col').hide(0)
+      $('#task_detail_col').show(200)
+      
+      <!-- For closing Subtasks -->
+      $('.subtask-close').on('click', function() {
+        console.log('closedd')
+        $('.subtask-card').hide(200)
+          $.ajax({
+            type: "GET",
+            url: window.location.href,
+            success: searchSuccess,
+            error: searchError,
+            dataType: 'html'
+        });
+        {% comment %} $('.custom-card').removeClass('d-none') {% endcomment %}
+        
+      })
+            
+      $('.select2_in_modal').select2();
+       
+      <!-- For Deleting Subtask -->
+      $('.delete_btn').on('click',function() {
+        var subtask_pk = $(this).attr('subtask_pk');
+        console.log(`.tr_${subtask_pk}`);
+
+        $.ajax({
+          url: "/subtasks/" + subtask_pk +"/delete" + "/ajax/",
+          type: "POST",
+          data: {
+
+          'csrfmiddlewaretoken': "{{ csrf_token }}"
+          },
+          success: function (response){
+            notify('حذف گردید', 'success');
+            $(`.tr_${subtask_pk}`).hide(500);
+          },
+          error: function(response){
+            notify(response.responseJSON.message, 'danger');
+          }
+        })
+      });
+
+      <!-- For Updating Subtasks -->
+      $('.input').on('change', function(e) {
+        // submitSubtasksForm(e, this);
+        var subtask_pk = $(this).attr('subtask_pk')
+        var field_value = $(this).val()
+
+        $('.status_checkbox').on('change', function() {
+          if ($(this).is(':checked')) {
+            field_value = 1;
+            console.log("checked");
+          } else {
+            field_value = 0;
+            console.log("not checked");
+          }
+        });
+
+        $.ajax({
+          url: '/subtasks/' + subtask_pk + '/update/ajax/',
+          type: 'POST',
+          data: {
+            'field_name': this.name,
+            'field_value': field_value,
+
+            'csrfmiddlewaretoken': "{{ csrf_token }}"
+          },
+
+          success: function (response){
+            console.log("SubTask Updated.")
+            notify('بروزرسانی گردید', 'success');
+          },
+          error: function(data){
+            notify(data.responseJSON.error, 'danger')  
+          }
+        })
+      });
+
+
+      <!-- For Update description -->
+      $('.new_task_detail_description').on('change', function(e) {
+        var task_pk = $(this).attr('task_pk')
+        var field_value = $(this).val()
+
+        console.log(task_pk)
+        console.log(field_value)
+
+        $.ajax({
+          url: '/tasks/' + task_pk + '/update/ajax/',
+          type: 'POST',
+          data: {
+            'field_name': "description",
+            'field_value': field_value,
+
+            'csrfmiddlewaretoken': "{{ csrf_token }}"
+          },
+
+          success: function (response){
+            notify('بروزرسانی گردید', 'success');
+          },
+          error: function(rs, e){
+            notify('خطا', 'danger');
+
+          }
+        })
+      });
+
+       <!-- Update Task Title -->
+       $('.task_update_input').on('change', function(e) {
+        var task_pk = $(this).attr('task_pk');
+        var field_value = $(this).val()
+        var field_name = this.name
+        var task_title_element = "#task_" + task_pk + "_title"
+        var task_project_element = "#task_" + task_pk + "_project"
+
+        var selectedOption = $(this).find('option:selected');
+        field_text = selectedOption.text()
+                
+        $.ajax({
+          url: '/tasks/' + task_pk + '/update/ajax/',
+          type: 'POST',
+          data: {
+            'field_name': field_name,
+            'field_value': field_value,
+                
+            'csrfmiddlewaretoken': "{{ csrf_token }}"
+          },
+                
+          success: function (response){
+            notify('بروزرسانی گردید', 'success');
+            if (field_name === 'title') {
+              $(task_title_element).text(field_value);
+            }
+
+            if (field_name === 'todo_list'){
+              $(task_project_element).text(field_text);
+            }
+          },
+          error: function(rs, e){
+            notify('خطا', 'danger');    
+          }
+        })
+      });
+
+    },
+
+    error: function(rs, e) {
+      console.log('error');
+    }
+    }) 
+
+})
+
+
+
+subtask_pk = 1;
+
+function addRow() {
+
+    var newRow = $("<tr>");
+    var newForm = $('<form>').attr({
+      'action': '/tasks/' + subtask_pk + '/update/ajax/',
+      'method': 'POST',
+      'autocomplete': 'off',
+      'id': 'tasks-update-ajax'
+    });
+    var checkboxCol = `<td>
+      <div class="form-group d-inline mb-0">
+        <div class="checkbox checkbox-fill d-inline">
+            <input type="checkbox" name="is_done" class="new_input_${subtask_pk} status_checkbox" subtask_pk="{{ subtask_pk }}"
+              id="checkbox-infill-${subtask_pk}" subtask_id="{{ subtask_pk }}" value="0" onchange="this.value = this.checked ? 1 : 0"
+              subtask_status="{{ subtask.get_status }}">
+            <label for="checkbox-infill-${subtask_pk}" class="cr mb-0"
+              id="label-subtask-{{ subtask_pk }}"></label>
+        </div>
+      </div>
+    </td>`
+        
+    var subtaskTitleCol = `<td class="p-0" style="padding: 1px 3px !important; width: 40%;">
+      <textarea autofocus name="subtask_description" id="title" title="" rows="2" 
+      class="w-100 p-1 my-1 form-control subtask_description new_title" placeholder="یک عنوان وارد کنید" required value='{{ subtask.subtask_description|truncatechars:"70" }}' subtask_pk="{{ subtask.pk }}" >{{ subtask.subtask_description|truncatechars:"70" }}</textarea>
+    </td>`
+    var subtaskAssignCol = `<td class="w-25 py-2 new_task_assign_col" style="padding: 1px 3px !important;">
+            
+    </td>`
+    var workValueCol = `<td class="p-0" style="width: 15%; padding: 1px 3px !important;">
+      <select class="new_priority select2_in_modal w-100 visible form-control mr-0 h-100 " 
+        subtask_pk="{{ subtask.pk }}"
+        name="priority" style="height: 55px !important;" >
+        {% for i in priority_numbers %}
+          <option {% if i == 1 %}
+            selected
+        {% endif %}
+            value={{ i }}>
+            {{ i }}
+          </option>
+        {% endfor %}
+      </select>   
+    </td>`;
+    var dateCol = `<td class="p-0" style="padding: 3px !important;">
+        <input class="form-control p-1 py-3 text-center new_deadline" data-jdp name="deadline" subtask_pk="{{ subtask.pk }}"
+        placeholder="{{ subtask.get_jalali_deadline }}" value="{{ today }}"
+        required autocomplete="off" id="deadline">
+      </td>`
+      var createdCol = `<td class="">
+          - -
+      </td>`
+    var deleteCol = `<td class="delete-td">
+      <div class='d-flex'>
+        <i class="feather icon-check-circle font-20 text-success ml-1 new_task_check" style="cursor: pointer;" subtask_pk="${subtask_pk}"></i>
+        <i class="feather icon-x-circle font-20 text-muted align-self-center new_task_delete" style="cursor: pointer;"></i>
+      </div>
+    </td>`
+
+    newRow.append(checkboxCol, subtaskTitleCol, subtaskAssignCol, workValueCol, dateCol, createdCol, deleteCol);
+    newRow.append(newForm)
+    
+    $("#myTable tbody").prepend(newRow);
+
+  
+    var task_pk = $('#addRow_button').attr('task_pk');
+    
+    <!-- Get Subtasks -->
+    $.ajax({
+      url: "/tasks/" + task_pk + "/members/",
+      type: 'GET',
+
+      success: function (response) {
+        $('.new_task_assign_col').html(response) 
+        $('.select2_in_modal').select2();
+
+        <!-- Add New subtask -->
+        $('.new_task_check').on('click', function() {
+          var subtask_pk = $(this).attr('subtask_pk');
+          var new_subtask_title = $(this).closest('tr').find('.new_title');
+          var new_subtask_priority = $(this).closest('tr').find('.new_priority');
+          new_subtask_deadline = $(this).closest('tr').find('.new_deadline');
+          var selectedOptionValue = $(this).closest('tr').find('.new_assigned_to');
+          var parent_td_assigned_to = selectedOptionValue.parent("td")
+          var status_checkbox = $(this).closest('tr').find('.status_checkbox');
+          var delete_box = $(this).closest('tr').find('.delete-td');
+          delete_box.html(`<div class='d-flex'><i class="feather icon-loader mx-auto font-16"></i>
+          </div>`)
+            if (!new_subtask_title || !new_subtask_priority || !new_subtask_deadline)
+                {
+                    {% comment %} notify('لطفا همه ی فیلد ها را وارد کنید', 'danger') {% endcomment %}
+                }else{
+                    
+                    $.ajax({
+                        url: "/subtasks/add/ajax/",
+                        type: "POST",
+                        data: {
+                          'csrfmiddlewaretoken': "{{ csrf_token }}",
+                          'taskid': task_pk,
+                          'subtask_description': new_subtask_title.val(),
+                          'is_done': status_checkbox.val(),
+                          'priority': new_subtask_priority.val(),
+                          'assigned_to': selectedOptionValue.val(),
+                          'deadline': new_subtask_deadline.val()
+                        },
+                        success: function (response) {
+                          delete_box.html(`<i class="feather icon-trash-2 align-self-center pb-1 delete_btn" subtask_pk="{{ subtask.pk }}" style="cursor: pointer; color: red; font-size: large;"></i>`)
+                          var task_pk = $('.new_task_detail_description').attr('task_pk')
+                          var field_value = $('.new_task_detail_description').val()
+                          new_subtask_title.addClass('input');
+                          new_subtask_title.removeClass('new_title');
+                          
+                          selectedOptionValue.addClass('input');
+                          selectedOptionValue.removeClass('new_assigned_to');
+                          parent_td_assigned_to.removeClass('new_task_assign_col')
+
+                          new_subtask_priority.addClass('input');
+                          new_subtask_priority.removeClass('new_priority');
+
+                          status_checkbox.addClass('input');
+                          status_checkbox.removeClass('new_input_2');
+
+                          new_subtask_deadline.addClass('input');
+                          new_subtask_deadline.removeClass('new_deadline');
+                          notify('زیرمجموعه اضافه گردید', 'success');
+            
+                          <!-- Update Subtasks -->
+                          $('.input').on('change', function(e) {
+                            var subtask_pk = response.subtask_id;
+                            var field_value = $(this).val()
+                            var field_name = this.name
+                                    
+                            $('.status_checkbox').on('change', function() {
+                              if ($(this).is(':checked')) {
+                                field_value = 1;
+                              } else {
+                                field_value = 0;
+                              }
+                              });
+                                    
+                            $.ajax({
+                              url: '/subtasks/' + subtask_pk + '/update/ajax/',
+                              type: 'POST',
+                              data: {
+                                'field_name': field_name,
+                                'field_value': field_value,
+                                    
+                                'csrfmiddlewaretoken': "{{ csrf_token }}"
+                              },
+                                    
+                              success: function (response){
+                                notify('بروزرسانی گردید', 'success');
+                              },
+                              error: function(data){
+                                notify(data.responseJSON.error, 'danger')  
+                              }
+                            })
+                          });
+                        },
+                        error: function (data) {
+                          delete_box.html(`<div class='d-flex'>
+                            <i class="feather icon-check-circle font-20 text-success ml-1 new_task_check" style="cursor: pointer;" subtask_pk="${subtask_pk}"></i>
+                            <i class="feather icon-x-circle font-20 text-muted align-self-center new_task_delete" style="cursor: pointer;"></i>
+                          </div>`)
+                          notify(data.responseJSON.error, 'danger')
+                        }
+                      });
+            }
+
+        }) 
+      }
+    })
+    subtask_pk += 1;
+    
+    <!-- for Removing new row that have added -->
+    $('.new_task_delete').on('click', function() {
+        $(this).closest('tr').hide();
+    })
+
+    
+}
+
+

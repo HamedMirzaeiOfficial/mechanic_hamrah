@@ -1,0 +1,36 @@
+{% load humanize %}
+<div class="summary-bar-row">
+    <div class="summary-pill summary-pill-positive">
+        <span class="summary-pill-label">جمع مثبت‌ها (درآمد)</span>
+        <span class="summary-pill-value">
+            <span dir="ltr">{{ total_filtered_positive|intcomma:False }}</span>
+            <span class="summary-pill-unit">ریال</span>
+        </span>
+        <span class="summary-pill-meta">
+            (تایید مدیر پروژه: <span dir="ltr">{{ pm_approved_positive|intcomma:False }}</span> /
+            تایید مدیر کل: <span dir="ltr">{{ admin_approved_positive|intcomma:False }}</span>)
+        </span>
+    </div>
+    <div class="summary-pill summary-pill-negative">
+        <span class="summary-pill-label">جمع منفی‌ها (هزینه)</span>
+        <span class="summary-pill-value">
+            <span dir="ltr">{{ total_filtered_negative|intcomma:False }}</span>
+            <span class="summary-pill-unit">ریال</span>
+        </span>
+        <span class="summary-pill-meta">
+            (تایید مدیر پروژه: <span dir="ltr">{{ pm_approved_negative|intcomma:False }}</span> /
+            تایید مدیر کل: <span dir="ltr">{{ admin_approved_negative|intcomma:False }}</span>)
+        </span>
+    </div>
+    <div class="summary-pill summary-pill-net">
+        <span class="summary-pill-label">خالص (مثبت - منفی)</span>
+        <span class="summary-pill-value">
+            <span dir="ltr">{{ total_filtered_net|intcomma:False }}</span>
+            <span class="summary-pill-unit">ریال</span>
+        </span>
+        <span class="summary-pill-meta">
+            (تایید مدیر پروژه: <span dir="ltr">{{ pm_approved_net|intcomma:False }}</span> /
+            تایید مدیر کل: <span dir="ltr">{{ admin_approved_net|intcomma:False }}</span>)
+        </span>
+    </div>
+</div>

@@ -1,0 +1,37 @@
+{% extends 'accounts/base_login.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %} ثبت نام {% endblock %}
+
+{% block form_title %}ثبت نام{% endblock form_title %}
+
+{% block form_inputs %}
+    <style>
+        .form-group{
+            padding:3px 0 !important
+        }
+        .login_background{
+            background-attachment: fixed;
+        }
+    </style>
+
+    <br>
+    {{ form|crispy }}
+
+
+{% endblock form_inputs %}
+
+
+{% block form_button %}ثبت نام کنید{% endblock form_button %}
+
+
+{% block form_footer %}
+
+
+<p class="my-2 text-muted">
+حساب کاربری دارید؟
+    <a class="text-blue justify-content-center align-self-center" 
+    href="{% url 'accounts:login' %}">
+    وارد شوید</a>
+</p>
+{% endblock form_footer %}

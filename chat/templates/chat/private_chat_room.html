@@ -1,0 +1,71 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}
+گفتگو با {{ room_name }} - SDO
+{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+<style>
+    body {
+        background:
+            radial-gradient(920px 320px at 10% -10%, rgba(56, 189, 248, 0.18), transparent 60%),
+            radial-gradient(720px 260px at 100% 0%, rgba(14, 165, 233, 0.10), transparent 55%),
+            #edf4fb;
+    }
+
+    .chat-page-shell {
+        padding: 0 0 18px;
+    }
+
+    .chat-page-frame {
+        min-height: calc(100vh - 220px);
+        border-radius: 26px;
+        overflow: hidden;
+        border: 1px solid rgba(148, 163, 184, 0.20);
+        box-shadow: 0 20px 55px rgba(15, 23, 42, 0.10);
+        background: #0b1527;
+    }
+
+    @media (max-width: 991.98px) {
+        .page-header {
+            margin-bottom: 10px;
+        }
+
+        .chat-page-shell {
+            margin-left: -15px;
+            margin-right: -15px;
+            padding-bottom: 0;
+        }
+
+        .chat-page-frame {
+            min-height: calc(100dvh - 150px);
+            border-radius: 0;
+            border-left: 0;
+            border-right: 0;
+            box-shadow: none;
+        }
+    }
+</style>
+{% endblock stylesheets %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-home ml-1"></i></a></li>
+    <li class="breadcrumb-item"><a href="{% url 'chat:home' %}"><i class="fas fa-comments ml-1"></i> لیست گفتگوها</a></li>
+    <li class="breadcrumb-item"><a href="{{ request.path }}">{{ room_name }}</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="chat-page-shell">
+            <div class="chat-page-frame">
+                {% include "chat/pane/chat_room_pane.html" %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

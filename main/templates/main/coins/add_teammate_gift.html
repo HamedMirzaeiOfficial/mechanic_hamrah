@@ -1,0 +1,165 @@
+{% comment %} coin gifts modal {% endcomment %}
+<div class="modal fade" id="coin_gifts_modal" aria-labelledby="coin_gifts_modal_Label"
+    aria-hidden="true" tabindex="-1">
+    <div class="modal-dialog task-edit-modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title ml-2 text-info" id="coin_gifts_modal_Label">
+                    <i class="fas fa-gift align-self-center pl-1"></i>
+                    قدردانی از همکار
+                </h5>
+        
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                  </button>
+                
+            </div>
+            <form action="{% url 'main:teammate-gift' %}" method="POST">
+                {% csrf_token %}
+                {% comment %} Form Errors {% endcomment %}
+                {% if form.errors %}
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <div class="alert alert-danger">
+                            <strong>{{ field.label }}:&nbsp;</strong><span>{{ error|escape }}</strong>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        <strong>{{ error|escape }}</strong>
+                    </div>
+                {% endfor %}
+                {% endif %}
+                {% comment %} /Form Errors {% endcomment %}
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="row justify-content-center">
+                                {% if request.user.is_main_manager %}
+                                <div class="col-lg-6 col-md-12 col-12 mx-auto mt-3">
+                                    <div class="form-group">
+                                        <label class="d-flex justify-content-center" for="coins">مقدار سکه*</label>
+                                        <input type="text" class="form-control text-center" name="coins" maxlength="100"
+                                            value="{{ request.POST.coins }}" id="coins" title=""
+                                            autofocus>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-6 col-md-12 col-12 mx-auto mt-3">
+                                    <div class="form-group">
+                                        <label for="type" class="form-label">نوع عملیات*</label>
+                                        <select class="js-example-basic-single-no-clear" id="type" name="type"
+                                        required>
+                                                <option value="1">افزایش سکه</option>
+                                                <option value="0">کاهش سکه</option>
+                                                </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <div class="col-auto">
+                                    <div class="radio radio-primary d-inline-block">
+                                        <input type="radio" name="gift" id="radio-1" value="heart"
+                                        {% if request.POST.gift == 'heart' %}checked{% endif %}>
+                                        <label for="radio-1" class="cr">ممنون ازت
+                                            <i class="fas fa-heart font-16 text-danger"></i>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-auto">
+                                    <div class="radio radio-primary d-inline-block">
+                                        <input type="radio" name="gift" id="radio-2" value="5"
+                                        {% if request.POST.gift == '5' %}checked{% endif %}>
+                                        <label for="radio-2" class="cr">5 سکه
+                                            <i class="fas fa-coins font-16 text-dark"></i>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-auto">
+                                    <div class="radio radio-primary d-inline-block">
+                                        <input type="radio" name="gift" id="radio-3" value="10"
+                                        {% if request.POST.gift == '10' %}checked{% endif %}>
+                                        <label for="radio-3" class="cr">10 سکه
+                                            <i class="fas fa-coins font-16 text-dark"></i>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-auto">
+                                    <div class="radio radio-primary d-inline-block">
+                                        <input type="radio" name="gift" id="radio-4" value="15"
+                                        {% if request.POST.gift == '15' %}checked{% endif %}>
+                                        <label for="radio-4" class="cr">15 سکه
+                                            <i class="fas fa-coins font-16 text-dark"></i>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-auto">
+                                    <div class="radio radio-primary d-inline-block">
+                                        <input type="radio" name="gift" id="radio-5" value="20"
+                                        {% if request.POST.gift == '20' %}checked{% endif %}>
+                                        <label for="radio-5" class="cr">20 سکه
+                                            <i class="fas fa-coins font-16 text-dark"></i>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-auto">
+                                    <div class="radio radio-primary d-inline-block">
+                                        <input type="radio" name="gift" id="radio-6" value="50"
+                                        {% if request.POST.gift == '50' %}checked{% endif %}>
+                                        <label for="radio-6" class="cr">50 سکه
+                                            <i class="fas fa-coins font-16 text-dark"></i>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                {% endif %}
+                                
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6 col-md-12 col-12 mx-auto mt-3">
+                            <div class="form-group">
+                                <label for="teammate" class="form-label">همکار*</label>
+                                <select class="js-example-basic-single-no-clear" id="teammate" name="teammate"
+                                required>
+                                        <option></option>
+                                        {% for the_user in my_teammates %}
+                                        <option value="{{ the_user.pk }}">
+                                        {{ the_user.get_full_name }} ~ {{ the_user.username }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6 col-md-12 col-12 mx-auto mt-3">
+                            <div class="form-group">
+                                <label class="d-flex justify-content-center" for="description">متن</label>
+                                <input type="text" class="form-control text-center" name="description" maxlength="100"
+                                    value="{{ request.POST.description }}" placeholder="اختیاری" id="description" title="">
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <span class="d-flex justify-content-center">
+                                <i class="feather icon-info pl-1"></i>
+                                سقف هدیه سکه به هر همکار در ماه 50 سکه است.</span>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-center">
+                    <button type="submit" class="btn btn-info">ثبت هدیه</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% comment %} {% endcomment %}

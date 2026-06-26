@@ -1,0 +1,133 @@
+<style>
+    @media only screen and (min-width: 1025px) {
+        .modal-dialog {
+            /*...your desktop-only style...*/
+            max-width: 70% !important;
+        }
+    }
+</style>
+
+
+<div class="page-wrapper">
+    <!-- [ Main Content ] start -->
+    <div class="row">
+        <!-- [ configuration table ] start -->
+        <div class="col-sm-12">
+            <div class="card">
+
+
+
+
+
+                <div class="card-header d-none d-lg-flex py-3">
+                    <div class="mr-auto align-self-center">
+                        <h5>
+                            مشتریان
+                        </h5>
+
+                    </div>
+                    <a href="#!" data-toggle="modal" data-target="#modal_add_customer"
+                        class="btn btn-primary mb-3 d-flex justify-content-center" style="height: 43px">
+                        <span class="align-self-center">
+                            افزودن مشتری جدید
+                        </span>
+                        <i class="feather icon-layers align-self-center pb-1 mr-2"></i>
+                    </a>
+                    <div class="ml-auto pl-3">
+
+                        <a data-toggle="tooltip" data-placement="bottom" title="" data-original-title="مرتب‌سازی">
+                            <button class="btn btn-primary pro_filter_btn
+    collapsed mb-0 d-inline-block circle_btn" type="button" data-toggle="collapse" data-target="#ProOrder"
+                                aria-expanded="false" aria-controls="ProSearch">
+                                <i class="fas fa-sort-amount-up icon_padding m-0"></i>
+                            </button>
+                        </a>
+
+                        <a data-toggle="tooltip" data-placement="bottom" title="" data-original-title="فیلتر">
+                            <button class="btn btn-dark pro_filter_btn
+    collapsed mb-0 d-inline-block circle_btn" type="button" data-toggle="collapse" data-target="#ProFilter"
+                                aria-expanded="false" aria-controls="ProFilter">
+                                <i class="feather icon-filter icon_padding m-0"></i>
+                            </button>
+                        </a>
+
+                        <a data-toggle="tooltip" data-placement="bottom" title="" data-original-title="جست‌وجو">
+                            <button class="btn btn-success pro_filter_btn
+    collapsed mb-0 d-inline-block circle_btn" type="button" data-toggle="collapse" data-target="#ProSearch"
+                                aria-expanded="false" aria-controls="ProSearch">
+                                <i class="feather icon-search icon_padding m-0"></i>
+                            </button>
+                        </a>
+
+                        <a id="export_download" href="?export=1" data-toggle="tooltip" data-placement="bottom" title=""
+                            data-original-title="دانلود جدول">
+                            <button class="btn purple-btn download_btn collapsed mb-0 d-inline-block circle_btn">
+                                <i class="feather icon-download m-0"></i>
+                            </button>
+                        </a>
+
+                    </div>
+
+                    <span class="float-right font-17 text-dark align-self-center">
+
+                        1
+                        <i class="feather icon-users"></i></span>
+                </div>
+
+
+                <div class="card-header d-lg-none d-block py-3">
+
+                    <div class="mr-auto align-self-center">
+                        <h5>
+                            مشتریان
+                        </h5>
+
+                    </div>
+                    <a href="#!" data-toggle="modal" data-target="#modal_add_customer"
+                        class="btn btn-primary mb-3 d-flex justify-content-center" style="height: 43px">
+                        <span class="align-self-center">
+                            افزودن مشتری جدید
+                        </span>
+                        <i class="feather icon-layers align-self-center pb-1 mr-2"></i>
+                    </a>
+                    <h5 class="mr-auto align-self-center">
+
+
+
+                    </h5>
+                    <span class="float-right font-17 text-dark align-self-center">
+                        1
+                        <i class="feather icon-users"></i></span>
+
+                    <div class="mx-auto mt-3 justify-content-center mx-auto d-flex">
+                        <button id="pro_filter_btn" class="btn btn-light collapsed ml-2 mb-0 d-inline-block"
+                            type="button" data-toggle="collapse" data-target="#ProSearch" aria-expanded="false"
+                            aria-controls="ProSearch">
+                            جست‌وجو
+                            <i class="feather icon-search icon_padding m-0"></i>
+                        </button>
+                        <a id="export_download" href="/export/customers/"
+                            class="btn btn-light collapsed mb-0 d-inline-block">
+                            دانلود
+                            <i class="feather icon-download m-0"></i>
+                        </a>
+                    </div>
+                </div>
+
+
+                {% include 'test/customers/filters.html' %}
+
+
+
+
+                {% include 'test/customers/table.html' %}
+
+              
+
+                {% include 'test/customers/modals.html' %}
+            </div>
+        </div>
+        <!-- [ Responsive table ] end -->
+    </div>
+    <!-- [Content Page] end -->
+</div>

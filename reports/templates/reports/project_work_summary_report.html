@@ -1,0 +1,106 @@
+{% extends "layouts/base.html" %}
+{% load humanize %}
+
+{% block title %}گزارش عملکرد پروژه‌ها{% endblock %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+    <li class="breadcrumb-item"><a href="#">گزارش مشارکت اعضای پروژه</a></li>
+</ul>
+{% endblock %}
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="card">
+            <div class="card-header d-flex py-2">
+                <div class="row w-100 mx-auto" style="line-height:3.5">
+                    <div class="col-lg-auto col-12 mr-auto align-self-center p-0">
+                        <h5>گزارش مشارکت اعضای پروژه</h5>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-body pt-3">
+                    <form method="get" class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label for="project_id" class="form-label">انتخاب پروژه</label>
+                            <select class="form-control" name="project_id" id="project_id">
+                                <option value="all">همه پروژه‌ها</option>
+                                {% for p in projects %}
+                                <option value="{{ p.id }}" {% if p.id|stringformat:'s' == request.GET.project_id %}selected{% endif %}>{{ p.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mt-2">
+                            <label for="start_date">تاریخ شروع تسک ها</label>
+                            <input type="text" class="form-control text-center" data-jdp name="start_date" id="start_date" autocomplete="off" value="{{ start_date|default:'' }}" placeholder="تاریخ شروع تسک ها را انتخاب کنید . . .">
+                        </div>
+                        <div class="col-md-3 mt-2">
+                            <label for="end_date">تاریخ پایان تسک ها</label>
+                            <input type="text" class="form-control text-center" data-jdp name="end_date" id="end_date" autocomplete="off" value="{{ end_date|default:'' }}" placeholder="تاریخ پایان تسک ها را انتخاب کنید . . .">
+                        </div>
+                        <div class="col-md-3 d-grid">
+                            <button class="btn btn-primary mt-4" type="submit"><i class="feather icon-filter"></i> فیلتر کردن</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% if project %}
+            <div class="card-block pt-2 px-4">
+                <h6 class="mb-3">پروژه انتخاب‌ شده: <strong>{{ project.title }}</strong></h6>
+                <p class="text-muted mb-1">مجموع ارزش تایید شده: <span class="badge badge-success">{{ total_priority|default:"0"|intcomma:False }} ساعت</span></p>
+                <p class="text-muted">مجموع ارزش کل تسک‌ها: <span class="badge badge-primary">{{ total_all_priority|default:"0"|intcomma:False }} ساعت</span></p>
+            </div>
+            {% else %}
+            <div class="card-block pt-2 px-4">
+                <h6 class="mb-3">پروژه انتخاب‌ شده: <strong>همه پروژه ها</strong></h6>
+                <p class="text-muted mb-1">مجموع ارزش تایید شده: <span class="badge badge-success">{{ total_priority|default:"0"|intcomma:False }} ساعت</span></p>
+                <p class="text-muted">مجموع ارزش کل تسک‌ها: <span class="badge badge-primary">{{ total_all_priority|default:"0"|intcomma:False }} ساعت</span></p>
+            </div>
+            {% endif %}
+
+            <div class="table-responsive px-4">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th class="text-center">نام کاربر</th>
+                            <th class="text-center">تعداد تسک تایید شده</th>
+                            <th class="text-center">ساعت تسک تایید شده</th>
+                            <th class="text-center">تعداد کل تسک‌ها</th>
+                            <th class="text-center">ساعت کل تسک‌ها</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in user_stats %}
+                        <tr>
+                            <td class="text-center">{{ stat.assigned_to__first_name }} {{ stat.assigned_to__last_name }} - {{ stat.assigned_to__username }}</td>
+                            <td class="text-center">
+                                <span class="badge badge-success">{{ stat.approved_task_count|intcomma:False }}</span>
+                            </td>
+                            <td class="text-center">
+                                {{ stat.approved_total_priority|floatformat:1|default:"0.0" }} ساعت
+                            </td>
+                            <td class="text-center">
+                                <span class="badge badge-info">{{ stat.all_task_count|intcomma:False }}</span>
+                            </td>
+                            <td class="text-center">
+                                {{ stat.all_total_priority|floatformat:1|default:"0.0" }} ساعت
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">اطلاعاتی یافت نشد.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

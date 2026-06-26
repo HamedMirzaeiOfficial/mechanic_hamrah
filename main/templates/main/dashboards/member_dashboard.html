@@ -1,0 +1,11 @@
+{% extends 'main/dashboards/base_dashboard.html' %}
+
+{% block role_statistics %}
+<div class="row mb-2">
+    {% if last_projects_invites %}
+        {% include 'main/last_projects_invitation.html' %}
+    {% endif %}
+
+    {% include 'main/daily_statistics.html' %}
+</div>
+{% endblock role_statistics %}

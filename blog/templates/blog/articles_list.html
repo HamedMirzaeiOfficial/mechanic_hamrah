@@ -1,0 +1,87 @@
+{% extends 'intro/layouts/base.html' %}
+{% load static %}
+
+{% block title %}
+sdo | مقالات و اخبار
+{% endblock title %}
+
+{% block stylesheets %}{% endblock stylesheets %}
+
+{% block content %}
+
+
+
+<main class="main">
+
+    <div class="site-breadcrumb" style="padding-top:100px">
+        <div class="container">
+            {% comment %} <ul class="breadcrumb-menu">
+                <li><a href="/">صفحه اصلی</a></li>
+                <i class="ti-control-backward"></i>
+                <li class="active">وبلاگ ما</li>
+            </ul> {% endcomment %}
+        </div>
+        <div class="hero-shape">
+            <img src="{% static "intro/img/shape/03.svg" %}" alt>
+        </div>
+        <div class="hero-right-circles"></div>
+    </div>
+
+    <div class="blog-area py-120 pt-3">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 mx-auto">
+                    <div class="site-heading text-center">
+                        
+                        <h2 class="site-title">
+                            آخرین مقالات و اخبار
+                        </h2>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                {% for item in articles %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="blog-item">
+                        <div class="blog-item-img" style="max-height:280px">
+                            <a href="{{ item.get_absolute_url }}">
+                                <img src="{{ item.thumbnail.url }}" loading='lazy' alt="{{ item.meta_title }}">
+                            </a>
+                        </div>
+                        <div class="blog-item-info">
+                            <h4 class="blog-title d-none">
+                                <a href="{{ item.get_absolute_url }}">{{ item.title|truncatewords:4 }}</a>
+                            </h4>
+                            <div  class="float-right mb-1">
+                                <ul>
+                                    <li>
+                                        <i class="far fa-calendar-alt"></i>
+                                        {{ item.get_shamsi_created_at }}
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <a href="{{ item.get_absolute_url }}" class="text-dark">
+                                {{ item.meta_description|truncatewords:15 }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                
+            </div>
+
+            {% include 'includes/pagination.html' %}
+        </div>
+    </div>
+
+</main>
+
+
+
+{% endblock content %}
+
+{% block javascripts %}
+
+{% endblock javascripts %}

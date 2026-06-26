@@ -1,0 +1,146 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+{% load jalali_tags %}
+
+{% block title %}کنترل زیرمجموعه کارها{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/tasks.css' %}">
+{% endblock stylesheets %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+    <li class="breadcrumb-item"><a href="{% url 'work:tasks' %}">کنترل زیرمجموعه کارها</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+    <div class="card">
+        <div class="card-header">
+            <h5>لیست کارهای واگذار شده (۳۰ روز گذشته)</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <div id="responsive-table-model_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="table-responsive tableFixHead">
+                                <table class="table m-0" class="display table dt-responsive nowrap dataTable no-footer dtr-inline"
+                                    style="width: 100%;" role="grid" aria-describedby="responsive-table-model_info">
+                                    <thead>
+                                        <tr role="row">
+                                            <th class="sorting" tabindex="0" aria-controls="responsive-table-model" rowspan="1"
+                                                colspan="1">
+                                                وضعیت
+                                            </th>
+
+                                            <th class="sorting text-right" tabindex="0" aria-controls="responsive-table-model" rowspan="1"
+                                                colspan="1" style="min-width: 250px">
+                                                عنوان
+                                            </th>
+
+                                            <th class="sorting text-right" tabindex="0" aria-controls="responsive-table-model" rowspan="1"
+                                                colspan="1" style="min-width: 150px">
+                                                واگذاری
+                                            </th>
+
+                                            <th class="sorting text-right" tabindex="0" aria-controls="responsive-table-model" rowspan="1"
+                                                colspan="1" style="min-width: 250px">
+                                                کار
+                                            </th>
+            
+                                            <th class="sorting" tabindex="0" aria-controls="responsive-table-model" rowspan="1"
+                                                colspan="1" style="min-width: 100px">
+                                                تاریخ ددلاین
+                                            </th>
+            
+                                            <th class="sorting" tabindex="0" aria-controls="responsive-table-model" rowspan="1"
+                                                colspan="1" style="min-width: 100px">
+                                                ارزش کار
+                                            </th>
+
+                                            <th class="sorting" tabindex="0" aria-controls="responsive-table-model" rowspan="1"
+                                                colspan="1" style="min-width: 100px">
+                                                دفعات تمدید
+                                            </th>
+                                        </tr>
+                                    </thead>
+            
+                                    <tbody>
+                                        {% for subtask in subtasks %}
+                                         {% comment %} modals {% endcomment %}
+            
+                                        <tr role="row" class="{% cycle 'odd' 'even' %}">
+                                            <td>
+                                                {% if subtask.get_status == 'completed' %}
+                                                <span id="subtask-{{ subtask.pk }}-status" class="badge theme-bg text-white font-12 py-1 px-2">انجام شده</span>
+                                                
+                                                {% elif subtask.get_status == 'today' %}
+                                                <span id="subtask-{{ subtask.pk }}-status" class="badge bg-warning text-dark font-12 py-1 px-2">امروز</span>
+                                                
+                                                {% elif subtask.get_status == 'expired' %}
+                                                <span id="subtask-{{ subtask.pk }}-status" class="badge bg-danger text-white font-12 py-1 px-2">معوق</span>
+                                                
+                                                {% else %}
+                                                <span id="subtask-{{ subtask.pk }}-status" class="badge theme-bg2 text-white font-12 py-1 px-2">زمان دار</span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td class="text-right">
+                                                {{ subtask.subtask_description|truncatechars:"90" }}
+                                            </td>
+                                            <td class="text-right">{{ subtask.assigned_to|truncatewords:"3" }}</td>
+
+                                            <td class="text-right">
+                                                <a class="text-info" href="{% url 'work:tasks' %}?q={{subtask.taskid.pk}}">
+                                                    {{ subtask.taskid.title|truncatewords:"4" }}
+                                                </a>
+                                            </td>
+                                            <td class="d-flex">
+                                                {% if subtask.deadline != subtask.base_deadline and subtask.base_deadline %}
+                                                {{ subtask.get_jalali_base_deadline }}
+                                                <i class="feather icon-arrow-left mx-1"></i>
+                                                {{ subtask.get_jalali_deadline }}
+
+                                                {% else %}
+                                                {{ subtask.get_jalali_deadline }}
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ subtask.get_priority }}</td>
+                                            <td> 
+                                                <span class="{% if subtask.editing_times %}text-danger font-15{% endif %}">
+                                                {{ subtask.editing_times }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {% include 'sdo/subtasks/subtask_modals.html' %}
+            
+                                        {% endfor %}
+            
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+            
+                </div>
+            
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+
+{% comment %} Add New Task {% endcomment %}
+{% include 'sdo/tasks/create_task_modal.html' %}
+
+{% endblock content %}
+
+{% block javascripts %}
+<script src="{% static 'js/load_dropdown_options.js' %}"></script>
+{% endblock javascripts %}

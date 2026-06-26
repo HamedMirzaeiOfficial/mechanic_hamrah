@@ -1,0 +1,25 @@
+{% if unread_messages > 0 %}
+<div class="dropdown float-right float-right ml-3">
+    <a href="#!" class="text-dark" data-toggle="dropdown">
+        <span class="red_dot mb-1"></span>
+        <i class="feather icon-message-square font-17"></i>
+    </a>
+    <div class="dropdown-menu mt-2 py-3 px-2 shadow">
+        <a href="{% url 'chat:home' %}" 
+            class="dropdown-item d-flex px-2 py-2  font-15 text-dark">
+            <i class="feather icon-bell align-self-center ml-1 text-danger"></i>
+            {{unread_messages}} پیام خوانده نشده دارید
+        </a>
+
+        {% comment %} {% for item in request.user.unreed_comments.all %}
+        {% ifchanged item.comment.task %}
+        <a href="{{ item.comment.task.get_absolute_url }}" class="dropdown-item d-flex px-2 py-2  font-14 text-dark">
+            <i class="feather icon-chevron-left align-self-center"></i>
+            {{ item.comment.task.title|truncatechars:20 }}
+        </a>
+        {% endifchanged %}
+        
+        {% endfor %} {% endcomment %}
+    </div>
+</div>
+{% endif %}

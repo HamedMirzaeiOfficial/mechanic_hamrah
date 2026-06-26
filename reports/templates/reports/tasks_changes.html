@@ -1,0 +1,42 @@
+<!-- Modal for Changed Deadlines -->
+<div class="modal fade" id="changedDeadlinesModal{{ user.id }}" tabindex="-1" role="dialog" aria-labelledby="changedDeadlinesModalLabel{{ user.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="changedDeadlinesModalLabel{{ user.id }}">تسک‌های با تاریخ تغییر یافته - {{ user.get_full_name }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>عنوان</th>
+                                <th>تاریخ اولیه</th>
+                                <th>تاریخ فعلی</th>
+                                <th>تعداد تغییرات</th>
+                                <th>پروژه</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in user.changed_deadline_tasks %}
+                            <tr>
+                                <td>{{ task.title }}</td>
+                                <td>{{ task.get_base_deadline }}</td>
+                                <td>{{ task.get_deadline }}</td>
+                                <td>{{ task.deadline_edits }}</td>
+                                <td>{{ task.project.title|default:'-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">بستن</button>
+            </div>
+        </div>
+    </div>
+</div>

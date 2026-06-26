@@ -1,0 +1,100 @@
+{% load humanize %}
+<div class="modal fade finance-form-modal" id="add_salary_history" tabindex="-1" role="dialog" aria-labelledby="add_salary_history_title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered finance-form-modal-dialog finance-form-modal-dialog--wide" role="document">
+        <div class="modal-content">
+            <div class="modal-header finance-form-modal-header">
+                <h5 class="modal-title mb-0" id="add_salary_history_title">
+                    <i class="feather icon-plus-circle ml-1"></i>
+                    افزودن تاریخچه حقوق
+                </h5>
+                <button type="button" class="close finance-form-modal-close" data-dismiss="modal" aria-label="Close">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <form method="post" action="{% url 'finance:salary-history-add' %}">
+                {% csrf_token %}
+                <div class="modal-body finance-form-modal-body">
+                    {% if form.errors %}
+                        <div class="alert alert-danger py-2 px-3 mb-2 finance-form-alert">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <div><strong>{{ field.label }}:&nbsp;</strong>{{ error|escape }}</div>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <div><strong>{{ error|escape }}</strong></div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="finance-form-label" for="id_add_sh_user">کاربر <span class="text-danger">*</span></label>
+                                <select name="user" id="id_add_sh_user" class="form-control form-control-sm" required>
+                                    <option value="">انتخاب کاربر</option>
+                                    {% for user in all_users %}
+                                    <option value="{{ user.id }}" {% if form.user.value == user.id %}selected{% endif %}>
+                                        {{ user.get_full_name|default:user.username }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="finance-form-label" for="id_add_sh_salary">حقوق (ریال) <span class="text-danger">*</span></label>
+                                <input type="text" name="salary" id="id_add_sh_salary" class="form-control form-control-sm salary-input" value="{% if form.salary.value %}{{ form.salary.value|floatformat:0|intcomma:False }}{% endif %}" required placeholder="مثال: 5,000,000" data-salary-value="{{ form.salary.value|default:'' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="finance-form-label" for="id_add_sh_insurance">بیمه ماهانه (ریال)</label>
+                                <input type="text" name="monthly_insurance" id="id_add_sh_insurance" class="form-control form-control-sm salary-input" value="{% if form.monthly_insurance.value %}{{ form.monthly_insurance.value|floatformat:0|intcomma:False }}{% else %}0{% endif %}" placeholder="مثال: 500,000" data-salary-value="{{ form.monthly_insurance.value|default:'0' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="finance-form-label" for="id_add_sh_date_from">از تاریخ <span class="text-danger">*</span></label>
+                                <input type="text" name="date_from" id="id_add_sh_date_from" class="form-control form-control-sm {% if form.date_from.errors %}is-invalid{% endif %}" data-jdp value="{{ form.date_from.value|default:'' }}" required autocomplete="off" placeholder="انتخاب تاریخ">
+                                {% if form.date_from.errors %}
+                                    {% for error in form.date_from.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="finance-form-label" for="id_add_sh_date_to">تا تاریخ</label>
+                                <input type="text" name="date_to" id="id_add_sh_date_to" class="form-control form-control-sm {% if form.date_to.errors %}is-invalid{% endif %}" data-jdp value="{{ form.date_to.value|default:'' }}" placeholder="خالی = حقوق فعلی" autocomplete="off">
+                                {% if form.date_to.errors %}
+                                    {% for error in form.date_to.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                                <small class="form-text text-muted">خالی بگذارید برای حقوق فعلی.</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="finance-form-label" for="id_add_sh_description">توضیحات</label>
+                                <textarea name="description" id="id_add_sh_description" class="form-control form-control-sm" rows="2" placeholder="اختیاری">{{ form.description.value|default:'' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer finance-form-modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary finance-form-btn-cancel" data-dismiss="modal"><i class="feather icon-x ml-1"></i>انصراف</button>
+                    <button type="submit" class="btn btn-sm finance-form-btn-submit"><i class="feather icon-check ml-1"></i>ثبت تاریخچه</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

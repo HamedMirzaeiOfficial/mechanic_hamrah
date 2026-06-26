@@ -1,0 +1,22 @@
+{% load dashboard_index %}
+
+<ul class="nav nav-tabs" id="myTab" role="tablist">
+    <li class="nav-item" role="tabpanel">
+        <a class="nav-link active" id="user-free-times-tab" data-toggle="tab" href="#user_moods" role="tab"
+           aria-controls="home" aria-selected="true">ساعات آزاد کاری هفته</a>
+    </li>
+</ul>
+
+<div class="tab-content card p-1 mb-3" id="myTabContent" style="border-top-right-radius: 0;">
+    <div class="tab-pane fade show active" id="user-free-times" role="tabpanel" aria-labelledby="user-free-times-tab">
+        <div class="card-block d-flex" style="min-height:100px">
+            <div class="row w-100 mx-1">
+                {% for date in date_list %}
+                    <!-- Call the custom template tag to render the user free time link -->
+                    {% get_user_free_times_for_dashboard request.user.pk date users_work_time %}
+                    <span>{{ date|get_day_name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>

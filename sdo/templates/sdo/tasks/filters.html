@@ -1,0 +1,188 @@
+{% comment %} add task modal {% endcomment %}
+<div class="modal fade" id="task_filters" aria-labelledby="task_filters_Label" aria-hidden="true" tabindex="-1">
+    <div class="modal-dialog task_filters-modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="task_filters">
+                    <i class="feather icon-filter"></i>
+                    فیلتر کارها
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" name="filtering" value=1>
+                <div class="row">
+
+                    <div class="col-12">
+
+                        <div class="form-group">
+                            <label for="user_tasks_filter">جستجو</label>
+                            <input type="text" class="form-control mb-md-2 mb-3" id="search" name="search"
+                                value="{{ request.GET.search }}" placeholder="شناسه یا عنوان کار">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-12">
+
+
+                        <div class="form-group">
+                            <label for="projects">پروژه‌ها</label>
+                            <select class="js-example-basic-single" id="projects" name="projects" dir="rtl" size="1">
+                                <option></option>
+                                {% for project in all_projects %}
+                                <option value="{{ project.pk }}"
+                                    {% if project.pk|stringformat:"i" in filtered_projects and not request.GET.search %}selected{% endif %}>
+                                    {{ project.title }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-12">
+
+                        <div class="form-group">
+                            <label for="the_users">کاربران</label>
+                            <select class="js-example-basic-single" id="the_users" name="users" multiple="multiple"
+                                dir="rtl">
+                                <option></option>
+                                {% for the_user in all_users %}
+                                <option value="{{ the_user.id }}"
+                                    {% if the_user.id|stringformat:"i" in filtered_users %}selected{% endif %}>
+                                    {{ the_user.get_full_name }} ~ {{ the_user.get_username }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-12">
+                        <div class="form-group">
+                            <label for="task_status">وضعیت کارها</label>
+                            <select class="js-example-basic-single" id="task_status" name="task_status">
+                                <option></option>
+                                <option value="all" {% if request.GET.task_status == 'all' %}selected{% endif %}>
+                                    همه
+                                </option>
+
+                                <option value="completed"
+                                    {% if request.GET.task_status == 'completed' %}selected{% endif %}>
+                                    انجام شده
+                                </option>
+                                <option value="incompleted"
+                                    {% if request.GET.task_status == 'incompleted' %}selected{% endif %}>
+                                    انجام نشده (مهلت دار)</option>
+                                <option value="all_incompleted"
+                                    {% if request.GET.task_status == 'all_incompleted' or not request.GET.task_status %}selected{% endif %}>
+                                    انجام نشده
+                                </option>
+                                <option value="expired"
+                                    {% if request.GET.task_status == 'expired' %}selected{% endif %}>
+                                    معوق</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-12">
+                        <div class="form-group">
+                            <label for="paginate_by">نمایش در هر صفحه</label>
+                            <select class="js-example-basic-single" id="paginate_by" name="paginate_by">
+                                <option></option>
+                                <option {% if request.GET.paginate_by == "5" %}selected{% endif %} value=5>5</option>
+                                <option {% if request.GET.paginate_by == "10" or not request.GET.filtering %}selected{% endif %}
+                                    value=10>10</option>
+                                <option {% if request.GET.paginate_by == "20" %}selected{% endif %} value=20>20</option>
+                                <option {% if request.GET.paginate_by == "50" %}selected{% endif %} value=50>50</option>
+                                <option {% if request.GET.paginate_by == "100" %}selected{% endif %} value=100>100</option>
+                            </select>
+                        </div>
+                    </div>
+
+
+
+                    <div class="col-lg-6 col-6">
+                        <div class="form-group mb-lg-1">
+                            <div class="switch switch-info d-inline ">
+                                <input type="checkbox" id="self_tasks"
+                                    {% if default_self_tasks or request.GET.self_tasks %} checked="" {% endif %}
+                                    name="self_tasks">
+                                <label for="self_tasks" class="cr"></label>
+                            </div>
+                            <label>کارهای من</label>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 col-6">
+                        <div class="form-group mb-lg-1">
+                            <div class="switch switch-info d-inline ">
+                                <input type="checkbox" id="important_check" {% if request.GET.important %} checked=""
+                                    {% endif %} name="important">
+                                <label for="important_check" class="cr"></label>
+                            </div>
+                            <label>کارهای مهم</label>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 col-6">
+                        <div class="form-group mb-lg-1">
+                            <div class="switch switch-info d-inline ">
+                                <input type="checkbox" id="today_tasks" name="today_tasks"
+                                    {% if request.GET.today_tasks %} checked="" {% endif %}>
+                                <label for="today_tasks" class="cr"></label>
+                            </div>
+                            <label>کارهای امروز</label>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 col-6">
+                        <div class="form-group mb-lg-1">
+                            <div class="switch switch-info d-inline ">
+                                <input type="checkbox" id="tomorrow_tasks" name="tomorrow_tasks"
+                                    {% if request.GET.tomorrow_tasks %} checked="" {% endif %}>
+                                <label for="tomorrow_tasks" class="cr"></label>
+                            </div>
+                            <label>کارهای فردا</label>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            <div class="switch switch-info d-inline ">
+                                <input type="checkbox" id="perodic_tasks" {% if request.GET.perodic_tasks %} checked=""
+                                    {% endif %} name="perodic_tasks">
+                                <label for="perodic_tasks" class="cr"></label>
+                            </div>
+                            <label>کارهای دوره‌ای</label>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 col-12">
+                        <div class="form-group">
+                            <label class="d-flex justify-content-center">از تاریخ</label>
+                            <input class="form-control text-center" data-jdp name="deadline_from"
+                                value="{{ request.GET.deadline_from }}" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 col-12">
+                        <div class="form-group">
+                            <label class="d-flex justify-content-center">تا تاریخ</label>
+                            <input class="form-control text-center" data-jdp name="deadline_to"
+                                value="{{ request.GET.deadline_to }}" autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+
+                
+
+                <button type="submit" class="btn btn-dark d-flex mx-auto w-100 justify-content-center submit-btn">
+                    فیلتر کنید
+                </button>
+
+            </div>
+        </div>
+    </div>
+</div>

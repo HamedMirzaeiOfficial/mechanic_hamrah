@@ -1,0 +1,89 @@
+<div class="col-xl-12 col-md-12">
+    <div class="card code-table">
+        <div class="card-header">
+            <h5>لیست سرویس‌ها</h5>
+        </div>
+        <div class="card-block pb-0">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>نام سرویس</th>
+                            <th>تاریخ ایجاد</th>
+                            <th>نوع سرویس</th>
+                            <th>دیپلوی شده</th>
+                            <th>وضعیت سرویس</th>
+                            <th class="text-end">آخرین بروزرسانی اطلاعات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for project in liara_projects %}
+                        <tr>
+                            <td>
+                                <h6 class="mb-1">{{ project.title }}</h6>
+                            </td>
+                            <td>
+                                <h6 class="mb-1">{{ project.get_project_created_at }}</h6>
+                            </td>
+                            <td>
+                                <h6 class="m-b-0">{{ project.type }}</h6>
+                            </td>
+                            <td>
+                                {% if project.is_deployed %}
+                                    <h6 class="m-b-0 text-success">
+                                        <i class="feather icon-check-circle"></i>
+                                    </h6>
+                                {% else %}
+                                    <h6 class="m-b-0 text-danger">
+                                        <i class="feather icon-x-circle"></i>
+                                    </h6>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if project.status == 'ACTIVE' %}
+                                <a class="label theme-bg font-11 text-white">{{ project.status }}</a>
+                                {% else %}
+                                <a class="label theme-bg2 font-11 text-white">{{ project.status }}</a>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <h6 class="mb-1">{{ project.get_updated_at }}</h6>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+
+                        {% for db in liara_databases %}
+                        <tr>
+                            <td>
+                                <h6 class="mb-1">{{ db.title }}</h6>
+                            </td>
+                            <td>
+                                <h6 class="mb-1">{{ db.get_db_created_at }}</h6>
+                            </td>
+                            <td>
+                                <h6 class="m-b-0">{{ db.type }}</h6>
+                            </td>
+                            <td>
+                                <h6 class="m-b-0 text-success">
+                                    <i class="feather icon-check-circle"></i>
+                                </h6>
+                            </td>
+                            <td>
+                                {% if db.status == 'RUNNING' %}
+                                <a class="label theme-bg font-11 text-white">{{ db.status }}</a>
+                                {% else %}
+                                <a class="label theme-bg2 font-11 text-white">{{ db.status }}</a>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <h6 class="mb-1">{{ db.get_updated_at }}</h6>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,111 @@
+.select2-container--open .select2-dropdown {
+  z-index: 9999; /* Adjust this value as needed */
+}
+
+
+.task_label {
+    min-width: 40px;
+    font-size: 11px;
+}
+
+
+@media (max-width: 992px) {
+  .task_label {
+    font-size: 10px !important;
+    padding: 3px 5px !important;
+}
+
+.custom-card{
+  padding: 2px 8px !important;
+}
+}
+
+
+.bg-light-2{
+  background-color: rgb(234, 255, 234)
+}
+
+
+
+/* time picker css  */
+:root{
+  --main-color: #1a535c;
+  --secondary-color: #4ecdc4;
+  --white-color: #f7fff7;
+  --main-accent-color: #ff6b6b;
+  --secondary-accent-color: #1a535c;
+  --dark-color: #2D232E;
+}
+
+.time{
+  display: inline;
+}
+
+.time .selected{
+  display: inline;
+  text-align: center;
+  font-size: 14px;
+  color: var(--secondary-color);
+}
+
+.time .time-btn{
+  transition: all ease-out 0.3s;
+  cursor: pointer;
+}
+
+.time .time-btn:hover{
+  color: var(--secondary-accent-color);
+  text-shadow: 2px 2px 5px #000000;
+}
+
+.time .time-btn.active{
+  color: var(--white-color);
+  text-shadow: 2px 2px 5px #000000;
+}
+
+.time-picker{
+  position: absolute;
+  background: var(--main-color);
+  color: var(--white-color);
+  border-radius: 5px;
+  box-shadow: 5px 5px 10px rgba(0,0,0,0.5);
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: all ease-out 0.3s;
+  top: 75%;
+  pointer-events: none;
+  min-width: 310px;
+}
+
+.time-picker.active{
+  opacity: 1;
+  top: 100%;
+  pointer-events: all;
+  z-index: 9999;
+}
+
+.time-picker.active .item{
+  cursor: pointer;
+  transition: all ease-out 0.3s;
+  transition-duration: 0.3s;
+  opacity: 0.5;
+  display: block;
+  transform-origin: center;
+  z-index: 9999;
+}
+
+.time-picker.active .item:hover{
+  text-shadow: 2px 2px 5px black;
+  opacity: 1;
+  transform: scale(1.2, 1.2);
+}
+
+.time-picker.active .item.active{
+  opacity: 1;
+  color: var(--secondary-accent-color);
+}
+
+.tab-content {
+  border-top-right-radius: 0 !important;
+}

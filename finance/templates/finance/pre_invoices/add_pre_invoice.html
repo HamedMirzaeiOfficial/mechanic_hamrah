@@ -1,0 +1,182 @@
+<div class="modal fade" id="add_pre_invoice" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered modern-modal" role="document">
+        <div class="modal-content modern-modal-content">
+            <div class="modern-modal-header">
+                <h5 class="modal-title mb-0">افزودن پیش فاکتور</h5>
+                <button type="button" class="close-btn" data-dismiss="modal" aria-label="بستن">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form method="post" action="{% url 'finance:pre-invoice-add' %}" id="addPreInvoiceForm">
+                {% csrf_token %}
+                <div class="modern-modal-body">
+                    <div id="add_pre_invoice_client_errors" class="mb-2" style="display: none;"></div>
+                    {% if form.errors %}
+                        <div class="mb-2">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <div class="alert alert-danger py-2 px-3 mb-1" style="font-size: 13px; border-radius: 8px;">
+                                        <strong>{{ field.label }}:&nbsp;</strong><span>{{ error|escape }}</span>
+                                    </div>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <div class="alert alert-danger py-2 px-3 mb-1" style="font-size: 13px; border-radius: 8px;">
+                                    <strong>{{ error|escape }}</strong>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row mb-2">
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">شماره پیش فاکتور <span class="text-danger">*</span></label>
+                            <input type="text" class="modern-input {% if form.proforma_invoice_number.errors %}is-invalid{% endif %}" name="proforma_invoice_number" value="{{ form.proforma_invoice_number.value|default:'' }}" required placeholder="شماره پیش فاکتور">
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">شماره فاکتور</label>
+                            <input type="text" class="modern-input {% if form.invoice_number.errors %}is-invalid{% endif %}" name="invoice_number" value="{{ form.invoice_number.value|default:'' }}" placeholder="اختیاری">
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">تاریخ فاکتور <span class="text-danger">*</span></label>
+                            <input type="text" class="modern-input text-center {% if form.invoice_date.errors %}is-invalid{% endif %}" name="invoice_date" value="{{ form.invoice_date.value|default:'' }}" data-jdp required autocomplete="off" placeholder="انتخاب تاریخ">
+                        </div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">سال مالی <span class="text-danger">*</span></label>
+                            <select class="modern-input {% if form.fiscal_year.errors %}is-invalid{% endif %}" name="fiscal_year" required>
+                                <option value="">انتخاب سال مالی</option>
+                                {% for value, label in fiscal_year_choices %}
+                                <option value="{{ value }}" {% if form.fiscal_year.value|stringformat:"s" == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">نوع فاکتور</label>
+                            <select class="modern-input {% if form.official_type.errors %}is-invalid{% endif %}" name="official_type" id="add_official_type">
+                                {% for value, label in official_type_choices %}
+                                <option value="{{ value }}" {% if form.official_type.value|stringformat:"s" == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">پروژه <span class="text-danger">*</span></label>
+                            <select class="modern-input {% if form.project.errors %}is-invalid{% endif %}" name="project" required>
+                                <option value="">انتخاب پروژه</option>
+                                {% for project in all_projects %}
+                                <option value="{{ project.id }}" {% if form.project.value|stringformat:"s" == project.id|stringformat:"s" %}selected{% endif %}>{{ project.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">شرکت مشتری <span class="text-danger">*</span></label>
+                            <input type="text" class="modern-input {% if form.client_company.errors %}is-invalid{% endif %}" name="client_company" value="{{ form.client_company.value|default:'' }}" required placeholder="نام شرکت">
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">عنوان فاکتور <span class="text-danger">*</span></label>
+                            <input type="text" class="modern-input {% if form.invoice_title.errors %}is-invalid{% endif %}" name="invoice_title" value="{{ form.invoice_title.value|default:'' }}" required placeholder="عنوان فاکتور">
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">شماره نامه</label>
+                            <input type="text" class="modern-input {% if form.letter_number.errors %}is-invalid{% endif %}" name="letter_number" value="{{ form.letter_number.value|default:'' }}" placeholder="اختیاری">
+                        </div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">مبلغ (ریال) <span class="text-danger">*</span></label>
+                            <div class="amount-input-wrapper">
+                                <input type="text" class="modern-input {% if form.amount.errors %}is-invalid{% endif %}" name="amount" id="amount_input" value="{{ form.amount.value|default:'' }}" required placeholder="مثال: 1,000,000">
+                                <span class="input-suffix">ریال</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">مالیات کسر شده (ریال)</label>
+                            <div class="amount-input-wrapper">
+                                <input type="text" class="modern-input {% if form.tax_deducted.errors %}is-invalid{% endif %}" name="tax_deducted" id="tax_deducted_input" value="{{ form.tax_deducted.value|default:'' }}" placeholder="مثال: 100,000">
+                                <span class="input-suffix">ریال</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">حسن انجام کار (ریال)</label>
+                            <div class="amount-input-wrapper">
+                                <input type="text" class="modern-input {% if form.performance_bond_insurance.errors %}is-invalid{% endif %}" name="performance_bond_insurance" id="performance_bond_insurance_input" value="{{ form.performance_bond_insurance.value|default:'' }}" placeholder="مثال: 50,000">
+                                <span class="input-suffix">ریال</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">ارزش افزوده (ریال) <span class="text-danger">*</span></label>
+                            <div class="amount-input-wrapper">
+                                <input type="text" class="modern-input {% if form.vat.errors %}is-invalid{% endif %}" name="vat" id="vat_input" value="{{ form.vat.value|default:'' }}" required placeholder="مثال: 180,000">
+                                <span class="input-suffix">ریال</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">مبلغ با ارزش افزوده (ریال) <span class="text-danger">*</span></label>
+                            <div class="amount-input-wrapper">
+                                <input type="text" class="modern-input {% if form.invoice_amount_with_vat.errors %}is-invalid{% endif %}" name="invoice_amount_with_vat" id="invoice_amount_with_vat_input" value="{{ form.invoice_amount_with_vat.value|default:'' }}" required placeholder="مثال: 1,180,000">
+                                <span class="input-suffix">ریال</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <label class="modern-label">مبلغ دریافتنی (ریال) <span class="text-danger">*</span></label>
+                            <div class="amount-input-wrapper">
+                                <input type="text" class="modern-input {% if form.receivable_amount.errors %}is-invalid{% endif %}" name="receivable_amount" id="receivable_amount_input" value="{{ form.receivable_amount.value|default:'' }}" required placeholder="مثال: 1,030,000">
+                                <span class="input-suffix">ریال</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-3 col-12">
+                            <label class="modern-label">بیمه (ریال)</label>
+                            <div class="amount-input-wrapper">
+                                <input type="text" class="modern-input {% if form.insurance.errors %}is-invalid{% endif %}" name="insurance" id="insurance_input" placeholder="مثال: 50,000" value="{{ form.insurance.value|default:'' }}">
+                                <span class="input-suffix">ریال</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-12">
+                            <label class="modern-label">وضعیت نسخه فیزیکی <span class="text-danger">*</span></label>
+                            <select class="modern-input {% if form.physical_copy_status.errors %}is-invalid{% endif %}" name="physical_copy_status" required>
+                                <option value="not_sent" {% if form.physical_copy_status.value == 'not_sent' or not form.physical_copy_status.value %}selected{% endif %}>ارسال نشده</option>
+                                <option value="sent" {% if form.physical_copy_status.value == 'sent' %}selected{% endif %}>ارسال شده</option>
+                                <option value="pending" {% if form.physical_copy_status.value == 'pending' %}selected{% endif %}>در انتظار</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 col-12">
+                            <label class="modern-label">وضعیت پرداخت <span class="text-danger">*</span></label>
+                            <select class="modern-input {% if form.payment_status.errors %}is-invalid{% endif %}" name="payment_status" id="add_payment_status" required>
+                                <option value="unpaid" {% if form.payment_status.value == 'unpaid' or not form.payment_status.value %}selected{% endif %}>پرداخت نشده</option>
+                                <option value="paid" {% if form.payment_status.value == 'paid' %}selected{% endif %}>پرداخت شده</option>
+                                <option value="partial" {% if form.payment_status.value == 'partial' %}selected{% endif %}>پرداخت جزئی</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 col-12" id="add_payment_completed_wrap" style="display: none;">
+                            <label class="modern-label">تاریخ تکمیل پرداخت</label>
+                            <input type="text" class="modern-input {% if form.payment_completed_at.errors %}is-invalid{% endif %}" name="payment_completed_at" id="add_payment_completed_at" data-jdp autocomplete="off" placeholder="تاریخ شمسی" value="{{ form.payment_completed_at.value|default:'' }}">
+                        </div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-12">
+                            <label class="modern-label">جزئیات سیستم مالیاتی</label>
+                            <textarea class="modern-input modern-textarea {% if form.taxpayer_system_details.errors %}is-invalid{% endif %}" name="taxpayer_system_details" rows="2" placeholder="اختیاری">{{ form.taxpayer_system_details.value|default:'' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modern-modal-footer">
+                    <button type="button" class="modern-btn modern-btn-cancel" data-dismiss="modal">انصراف</button>
+                    <button type="submit" class="modern-btn modern-btn-submit">ثبت پیش فاکتور</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

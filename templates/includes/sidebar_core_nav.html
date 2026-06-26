@@ -1,0 +1,354 @@
+{# هستهٔ لینک‌های ناوبری — با mobile_more_menu_sections.html هم‌راستا نگه دارید. #}
+<ul class="nav pcoded-inner-navbar">
+    <li onclick="event.stopPropagation();" id="home-side"
+        class="nav-item {% if request.path == '/dashboard/' %}nav-active{% endif %}">
+        <a href="{% url 'main:dashboard' %}" class="nav-link">
+            <span class="pcoded-micon">
+                <i class="feather icon-home"></i>
+            </span>
+            <span class="pcoded-mtext">میز کار</span>
+        </a>
+    </li>
+
+    <!-- کارهای روزانه -->
+    <li onclick="event.stopPropagation();" class="nav-item pcoded-hasmenu">
+        <a href="javascript:" class="nav-link
+            {% if request.path == '/work/tasks/' or request.path == '/projects/' %}nav-active{% endif %}">
+            <span class="pcoded-micon">
+                <i class="feather icon-check-square"></i>
+            </span>
+            <span class="pcoded-mtext">کارها و پروژه‌ها</span>
+        </a>
+
+        <ul class="pcoded-submenu">
+            <li class="{% if request.path == '/work/tasks/' %}active{% endif %}">
+                <a href="{% url 'work:tasks' %}" class="nav-link">
+                    <span class="pcoded-mtext">کارها</span>
+                </a>
+            </li>
+
+            <li class="{% if request.path == '/projects/' %}active{% endif %}">
+                <a href="{% url 'sdo:projects' %}" class="nav-link">
+                    <span class="pcoded-mtext">پروژه‌ها</span>
+                </a>
+            </li>
+        </ul>
+    </li>
+
+    <!-- گزارش‌ها -->
+    <li onclick="event.stopPropagation();" class="nav-item pcoded-hasmenu">
+        <a href="javascript:" class="nav-link
+            {% if request.path == '/reports/daily_work_report/' or request.path == '/reports/users/' or request.path == '/reports/project_work_summary/' or request.path == '/reports/coins_history_management/' or '/reports/labels/' in request.path or request.path == '/reports/work_task_users_report/' or request.path == '/reports/projects_costs/' or request.path == '/reports/moods/' or request.path == '/reports/users/free-times/' %}nav-active{% endif %}">
+            <span class="pcoded-micon">
+                <i class="feather icon-bar-chart-2"></i>
+            </span>
+            <span class="pcoded-mtext">گزارش‌ها</span>
+        </a>
+
+        <ul class="pcoded-submenu">
+            <li class="{% if request.path == '/reports/users/' %}active{% endif %}">
+                <a href="{% url 'reports:users' %}">گزارش عملکرد</a>
+            </li>
+
+            <li class="{% if request.path == '/reports/users/free-times/' %}active{% endif %}">
+                <a href="{% url 'reports:users-free-times' %}" class="nav-link">
+                    <span class="pcoded-mtext">تقویم کاربران</span>
+                </a>
+            </li>
+
+            {% if request.user.is_superuser or request.user.is_main_manager %}
+            <li class="{% if request.path == '/reports/daily_work_report/' %}active{% endif %}">
+                <a href="{% url 'reports:daily-work-report' %}">
+                    گزارش کارهای روزانه
+                </a>
+            </li>
+
+            <li class="{% if request.path == '/reports/project_work_summary/' %}active{% endif %}">
+                <a href="{% url 'reports:project-work-summary' %}">
+                    گزارش مشارکت پروژه‌ها
+                </a>
+            </li>
+
+            <li class="{% if request.path == '/reports/coins_history_management/' %}active{% endif %}">
+                <a href="{% url 'reports:coins-history-management' %}">
+                    گزارش سکه ها
+                </a>
+            </li>
+
+            <li class="{% if '/reports/labels/' in request.path %}active{% endif %}">
+                <a href="{% url 'reports:label-list-report' %}">
+                    گزارش لیبل ها
+                </a>
+            </li>
+
+            <li class="{% if request.path == '/reports/work_task_users_report/' %}active{% endif %}">
+                <a href="{% url 'reports:work-task-users-report' %}">
+                    گزارش وظایف کاربران
+                </a>
+            </li>
+
+            <li class="{% if request.path == '/reports/projects_costs/' %}active{% endif %}">
+                <a href="{% url 'reports:projects-costs' %}">
+                    گزارش هزینه پروژه ها
+                </a>
+            </li>
+
+            <li class="{% if request.path == '/reports/moods/' %}active{% endif %}">
+                <a href="{% url 'reports:moods' %}" class="">
+                    گزارش حال و احوال
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </li>
+
+    <!-- تنظیمات کاری -->
+    <li onclick="event.stopPropagation();" class="nav-item pcoded-hasmenu">
+        <a href="javascript:" class="nav-link
+            {% if request.path == '/work/days/' or request.path == '/work/labels/' or request.path == '/okr_settings/' %}nav-active{% endif %}">
+            <span class="pcoded-micon">
+                <i class="feather icon-sliders"></i>
+            </span>
+            <span class="pcoded-mtext">تنظیمات کاری</span>
+        </a>
+
+        <ul class="pcoded-submenu">
+            <li class="{% if request.path == '/work/days/' %}active{% endif %}">
+                <a href="{% url 'work:work-days' %}" class="nav-link">
+                    <span class="pcoded-mtext">ساعت کاری روزها</span>
+                </a>
+            </li>
+
+            {% if request.has_content_creator_access %}
+            <li class="{% if '/work/labels/' in request.path %}active{% endif %}">
+                <a href="{% url 'work:labels' %}">
+                    مدیریت لیبل ها
+                </a>
+            </li>
+            {% endif %}
+
+            {% if request.user.is_superuser %}
+            <li class="{% if request.path == '/okr_settings/' %}active{% endif %}">
+                <a href="{% url 'sdo:okr_settings' %}" class="">
+                    شاخص کلیدی عملکرد
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </li>
+
+    <!-- امتیازات و هدیه‌ها -->
+    <li onclick="event.stopPropagation();" class="nav-item pcoded-hasmenu">
+        <a href="javascript:" class="nav-link
+            {% if request.path == '/coins/history/' or request.path == '/gifts/history/' or request.path == '/rewards/' %}nav-active{% endif %}">
+            <span class="pcoded-micon">
+                <i class="fas fa-gift"></i>
+            </span>
+            <span class="pcoded-mtext">امتیازات و هدیه‌ها</span>
+        </a>
+
+        <ul class="pcoded-submenu">
+            <li class="{% if request.path == '/coins/history/' %}active{% endif %}">
+                <a href="{% url 'main:coins-history' %}" class="">تاریخچه امتیازات دریافتی</a>
+            </li>
+
+            <li class="{% if request.path == '/gifts/history/' %}active{% endif %}">
+                <a href="{% url 'main:gifts-history' %}" class="">تاریخچه هدایای ارسالی</a>
+            </li>
+
+            <li class="{% if request.path == '/rewards/' %}active{% endif %}">
+                <a href="{% url 'main:rewards' %}" class="">لیست پاداش‌ها
+                </a>
+            </li>
+        </ul>
+    </li>
+
+    <li onclick="event.stopPropagation();" class="nav-item pcoded-hasmenu">
+        <a href="javascript:" class="nav-link
+            {% if '/board/' in request.path %}nav-active{% endif %}">
+            <span class="pcoded-micon">
+                <i class="feather icon-layout"></i>
+            </span>
+            <span class="pcoded-mtext">بردهای پروژه</span>
+        </a>
+
+        <ul class="pcoded-submenu">
+            <li class="{% if request.path == '/board/' or '/board/board/' in request.path or '/board/task/' in request.path %}active{% endif %}">
+                <a href="{% url 'board:board-list' %}" class="nav-link">
+                    <span class="pcoded-mtext">لیست بردها</span>
+                </a>
+            </li>
+        </ul>
+    </li>
+
+    {% if request.user.is_content_creator or request.user.is_finance_manager or request.user.is_superuser %}
+    <li onclick="event.stopPropagation();" class="nav-item pcoded-hasmenu">
+        <a href="javascript:" class="nav-link
+            {% if '/finance/financial-entries/' in request.path or '/finance/financial-tags/' in request.path or '/finance/financial-accounts/' in request.path or '/finance/dashboard/' in request.path or '/finance/salary-history/' in request.path or '/finance/pre-invoices/' in request.path %}nav-active{% endif %}">
+            <span class="pcoded-micon">
+                <i class="fas fa-coins"></i>
+            </span>
+            <span class="pcoded-mtext">بخش مالی</span>
+        </a>
+
+        <ul class="pcoded-submenu">
+            {% if request.user.has_access_to_sensitive_data %}
+            <li class="{% if '/finance/dashboard/' in request.path %}active{% endif %}">
+                <a href="{% url 'finance:financial-dashboard' %}" class="nav-link">
+                    <span class="pcoded-mtext">داشبورد مالی</span>
+                </a>
+            </li>
+
+            <li class="{% if '/finance/salary-history/' in request.path %}active{% endif %}">
+                <a href="{% url 'finance:salary-history-list' %}" class="nav-link">
+                    <span class="pcoded-mtext">تاریخچه حقوق</span>
+                </a>
+            </li>
+            {% endif %}
+
+            <li class="{% if '/finance/financial-entries/' in request.path %}active{% endif %}">
+                <a href="{% url 'finance:financial-entries' %}" class="nav-link">
+                    <span class="pcoded-mtext">دیتاهای مالی</span>
+                </a>
+            </li>
+
+            <li class="{% if '/finance/financial-tags/' in request.path %}active{% endif %}">
+                <a href="{% url 'finance:financial-tags' %}" class="nav-link">
+                    <span class="pcoded-mtext">تگ‌های مالی</span>
+                </a>
+            </li>
+
+            <li class="{% if '/finance/financial-accounts/' in request.path %}active{% endif %}">
+                <a href="{% url 'finance:financial-accounts' %}" class="nav-link">
+                    <span class="pcoded-mtext">حساب‌ها و تنخواه گردان‌ها</span>
+                </a>
+            </li>
+
+            <li class="{% if '/finance/pre-invoices/' in request.path %}active{% endif %}">
+                <a href="{% url 'finance:pre-invoices' %}" class="nav-link">
+                    <span class="pcoded-mtext">پیش فاکتورها</span>
+                </a>
+            </li>
+        </ul>
+    </li>
+    {% endif %}
+
+    <li onclick="event.stopPropagation();" class="nav-item pcoded-hasmenu">
+        <a href="javascript:" class="nav-link {% if '/notion/' in request.path %}nav-active{% endif %}">
+            <span class="pcoded-micon">
+                <i class="feather icon-file-text"></i>
+            </span>
+            <span class="pcoded-mtext">مدیریت اسناد</span>
+        </a>
+
+        <ul class="pcoded-submenu">
+            <li class="{% if '/notion/' in request.path and request.path != '/notion/tags/' %}active{% endif %}">
+                <a href="{% url 'notion:document_list' %}" class="nav-link">
+                    <span class="pcoded-mtext">لیست اسناد</span>
+                </a>
+            </li>
+            {% if request.user.is_content_creator %}
+            <li class="{% if '/notion/tags/' in request.path %}active{% endif %}">
+                <a href="{% url 'notion:tag_list' %}" class="nav-link">
+                    <span class="pcoded-mtext">مدیریت برچسب‌ها</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </li>
+
+    {% if request.has_admin_access or request.user.is_crm_admin %}
+    <li onclick="event.stopPropagation();" class="nav-item pcoded-hasmenu">
+        <a href="javascript:" class="nav-link {% if request.path == '/crm/leads/' or request.path == '/crm/lines/' or request.path == '/crm/products/' %}nav-active{% endif %}">
+            <span class="pcoded-micon">
+                <i class="feather icon-phone-call"></i>
+            </span>
+            <span class="pcoded-mtext">مدیریت مشتریان</span>
+        </a>
+
+        <ul class="pcoded-submenu">
+            <li class="{% if request.path == '/crm/leads/' %}active{% endif %}">
+                <a href="{% url 'crm:leads' %}" class="nav-link">
+                    <span class="pcoded-mtext">سرنخ‌ها</span></a>
+            </li>
+
+            <li class="{% if request.path == '/crm/lines/' %}active{% endif %}">
+                <a href="{% url 'crm:lines' %}" class="nav-link">
+                    <span class="pcoded-mtext">لاین‌ها</span></a>
+            </li>
+
+            <li class="{% if request.path == '/crm/products/' %}active{% endif %}">
+                <a href="{% url 'crm:products' %}" class="nav-link">
+                    <span class="pcoded-mtext">محصولات</span></a>
+            </li>
+        </ul>
+    </li>
+    {% endif %}
+
+    <li onclick="event.stopPropagation();" class="nav-item pcoded-hasmenu">
+        <a href="javascript:" class="nav-link {% if '/chat/' in request.path or '/bale-chat/dashboard/' in request.path %}nav-active{% endif %}">
+            <span class="pcoded-micon">
+                <i class="fas fa-comments"></i>
+            </span>
+            <span class="pcoded-mtext">گفتگو آنلاین</span>
+        </a>
+
+        <ul class="pcoded-submenu">
+            <li class="{% if request.path == '/chat/' %}active{% endif %}">
+                <a href="{% url 'chat:home' %}" class="">لیست گفتگوها
+                </a>
+            </li>
+            {% if request.has_admin_access %}
+            <li class="{% if '/bale-chat/dashboard/' in request.path %}active{% endif %}">
+                <a href="{% url 'bale_chat:dashboard' %}" class="">داشبورد اطلاع رسانی بله</a>
+            </li>
+            {% endif %}
+        </ul>
+    </li>
+
+    {% if request.has_admin_access %}
+    <li onclick="event.stopPropagation();" class="nav-item pcoded-hasmenu">
+        <a href="javascript:" class="nav-link
+            {% if request.path|slice:':10' == '/accounts/' %}nav-active{% endif %}">
+            <span class="pcoded-micon">
+                <i class="feather icon-users"></i>
+            </span>
+            <span class="pcoded-mtext">مدیریت کاربران</span>
+        </a>
+
+        <ul class="pcoded-submenu">
+            <li class="{% if request.path == '/accounts/' %}active{% endif %}">
+                <a href="{% url 'accounts:users' %}" class="">لیست کاربران</a>
+            </li>
+            <li class="{% if request.path == '/accounts/add/' %}active{% endif %}">
+                <a href="{% url 'accounts:add-user' %}" class="">ایجاد کاربر جدید</a>
+            </li>
+        </ul>
+    </li>
+    {% endif %}
+
+    <li onclick="event.stopPropagation();" class="nav-item pcoded-hasmenu">
+        <a href="javascript:" class="nav-link {% if request.path == '/versions/' or request.path == '/services/' %}nav-active{% endif %}">
+            <span class="pcoded-micon">
+                <i class="feather icon-settings"></i>
+            </span>
+            <span class="pcoded-mtext">تنظیمات</span>
+        </a>
+
+        <ul class="pcoded-submenu">
+            <li class="{% if request.path == '/versions/' %}active{% endif %}">
+                <a href="{% url 'main:versions' %}" class="nav-link">
+                    <span class="pcoded-mtext">نسخه‌های سامانه</span>
+                </a>
+            </li>
+
+            {% if request.has_admin_access %}
+            <li class="nav-item {% if request.path == '/services/' %}active{% endif %}">
+                <a href="{% url 'services:services' %}" class="nav-link">
+                    <span class="pcoded-mtext">سرویس‌ها</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </li>
+</ul>

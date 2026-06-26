@@ -1,0 +1,192 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+گفتگو {{ room_name }} - SDO
+{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+<style>
+    body {
+        background:
+            radial-gradient(960px 320px at 12% -10%, rgba(56, 189, 248, 0.18), transparent 60%),
+            radial-gradient(760px 260px at 100% 0%, rgba(14, 165, 233, 0.10), transparent 55%),
+            #edf4fb;
+    }
+
+    .group-chat-shell {
+        padding-bottom: 18px;
+    }
+
+    .group-chat-admin {
+        margin-bottom: 16px;
+        border-radius: 22px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(15, 32, 57, 0.92));
+        color: #e2e8f0;
+        box-shadow: 0 18px 44px rgba(15, 23, 42, 0.12);
+        overflow: hidden;
+    }
+
+    .group-chat-admin summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-weight: 900;
+        font-size: 14px;
+    }
+
+    .group-chat-admin summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .group-chat-admin summary span {
+        color: #93c5fd;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .group-chat-admin-body {
+        padding: 0 18px 18px;
+        border-top: 1px solid rgba(148, 163, 184, 0.14);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .group-chat-admin-card {
+        border-radius: 18px;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        background: rgba(15, 23, 42, 0.38);
+        padding: 16px;
+    }
+
+    .group-chat-admin-card h6 {
+        color: #f8fafc;
+        font-weight: 900;
+        margin-bottom: 12px;
+    }
+
+    .group-chat-admin-card p,
+    .group-chat-admin-card label {
+        color: #cbd5e1;
+    }
+
+    .group-chat-admin-card .btn {
+        min-width: 120px;
+        border: 0;
+        border-radius: 12px;
+        font-weight: 900;
+        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.20);
+    }
+
+    .group-chat-admin-card .btn-primary {
+        background: linear-gradient(135deg, #38bdf8, #2563eb);
+    }
+
+    .group-chat-admin-card .btn-danger {
+        background: linear-gradient(135deg, #f97316, #ef4444);
+        box-shadow: 0 10px 24px rgba(239, 68, 68, 0.18);
+    }
+
+    .group-chat-frame {
+        min-height: calc(100vh - 260px);
+        border-radius: 26px;
+        overflow: hidden;
+        border: 1px solid rgba(148, 163, 184, 0.20);
+        box-shadow: 0 20px 55px rgba(15, 23, 42, 0.10);
+        background: #0b1527;
+    }
+
+    @media (max-width: 991.98px) {
+        .page-header {
+            margin-bottom: 10px;
+        }
+
+        .group-chat-shell {
+            margin-left: -15px;
+            margin-right: -15px;
+            padding-bottom: 0;
+        }
+
+        .group-chat-admin {
+            margin-bottom: 0;
+            border-radius: 0;
+            border-left: 0;
+            border-right: 0;
+            box-shadow: none;
+        }
+
+        .group-chat-admin-body {
+            grid-template-columns: 1fr;
+        }
+
+        .group-chat-frame {
+            min-height: calc(100dvh - 228px);
+            border-radius: 0;
+            border-left: 0;
+            border-right: 0;
+            box-shadow: none;
+        }
+    }
+</style>
+{% endblock stylesheets %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-home ml-1"></i></a></li>
+    <li class="breadcrumb-item"><a href="{% url 'chat:home' %}"><i class="fas fa-comments ml-1"></i> لیست گفتگوها</a></li>
+    <li class="breadcrumb-item"><a href="{{ request.path }}">{{ room_name }}</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="group-chat-shell">
+            {% if request.user == room.creator %}
+            <details class="group-chat-admin">
+                <summary>
+                    <strong><i class="feather icon-settings ml-2"></i> مدیریت اعضای گروه</strong>
+                    <span>افزودن یا حذف اعضا</span>
+                </summary>
+                <div class="group-chat-admin-body">
+                    <div class="group-chat-admin-card">
+                        <h6>اضافه کردن عضو جدید</h6>
+                        <form action="." method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="room_name" value="{{ room_slug }}">
+                            <div class="select2_in_modal">
+                                {{ add_user_form.as_p }}
+                            </div>
+                            <button type="submit" class="btn btn-primary">اضافه کردن</button>
+                        </form>
+                    </div>
+                    <div class="group-chat-admin-card">
+                        <h6>حذف عضو از گروه</h6>
+                        <form action="." method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="room" value="{{ room_name }}">
+                            <div class="select2_in_modal">
+                                {{ remove_user_form.as_p }}
+                            </div>
+                            <button type="submit" class="btn btn-danger">حذف کردن</button>
+                        </form>
+                    </div>
+                </div>
+            </details>
+            {% endif %}
+
+            <div class="group-chat-frame">
+                {% include "chat/pane/chat_room_pane.html" %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

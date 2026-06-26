@@ -1,0 +1,67 @@
+<div class="card-block pt-2">
+    <div class="table-responsive">
+        <div id="responsive-table-model_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div id="custom_e_table_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
+                        <div class="row">
+                            <div class="col-sm-12 col-md-6"></div>
+                            <div class="col-sm-12 col-md-6"></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12">
+
+                                <table class="table table-hover table-bordered m-0" style="width: 100%;" role="grid"
+                                    aria-describedby="responsive-table-model_info">
+                                    <thead>
+                                        <tr role="row">
+                                            <th class="sorting text-right" tabindex="0"
+                                                aria-controls="responsive-table-model" rowspan="1" colspan="1"
+                                                style="min-width: 250px">
+                                                عنوان
+                                            </th>
+
+                                            <th class="sorting" tabindex="0" aria-controls="responsive-table-model"
+                                                rowspan="1" colspan="1">
+                                                تاریخ ایجاد
+                                            </th>
+
+                                            <th class="sorting" tabindex="0" aria-controls="responsive-table-model"
+                                                rowspan="1" colspan="1">
+                                                عملیات
+                                            </th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {% for object in objects %}
+                                        <tr role="row" class="odd">
+                                            <td class="text-right">{{ object.title }}</td>
+                                            <td>{{ object.get_created_at__date }}</td>
+                                            <td>
+                                                <a href="#!" data-toggle="modal"
+                                                    data-target="#modal_remove_product_category_{{ object.pk }}"
+                                                    class="justify-content-center" style="height: 43px;color:red">
+                                                    <i class="feather icon-trash-2 align-self-center pb-1 mr-2"></i>
+                                                </a>
+
+                                                <a href="#!" data-toggle="modal"
+                                                    data-target="#modal_edit_product_category_{{ object.pk }}"
+                                                    class="justify-content-center" style="height: 43px">
+                                                    <i class="feather icon-edit align-self-center pb-1 mr-2"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% include 'crm/product_categories/categories_modal.html' %}
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

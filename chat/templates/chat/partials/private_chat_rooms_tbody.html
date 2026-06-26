@@ -1,0 +1,85 @@
+{% load static %}
+
+{% for room in private_chat_rooms %}
+<tr role="row" class="odd" data-room-slug="{{ room.room_slug }}">
+    <td>
+        {% if room.user and room.user.avatar %}
+        <img loading="lazy" style="width:45px; height:45px;" class="rounded-circle"
+            src="{{ room.user.avatar.url }}" width="45" height="45" alt="" title="">
+        {% else %}
+        <img class="rounded-circle" style="width:45px; height:45px;"
+            src="{% static 'img/avatar.png' %}" width="45" height="45" alt="" title="">
+        {% endif %}
+    </td>
+    <td class="text-right">
+        <a class="text-dark" href="{% url 'chat:private_room' room.room_slug %}">
+            <span class="chat-kind-icon"><i class="fas fa-user"></i></span>
+            {{ room.user.get_full_name }}
+        </a>
+    </td>
+    <td class="text-right">
+        {% if room.last_message.is_deleted %}
+        <div class="font-14" id="private-last-msg-{{ room.room_slug }}">این پیام حذف شده است</div>
+        <div class="font-12" style="opacity:.75;" id="private-last-time-{{ room.room_slug }}">{{ room.last_message.created_at|default:'' }}</div>
+        {% elif room.last_message.message %}
+        <div class="font-14" id="private-last-msg-{{ room.room_slug }}">{{ room.last_message.message|truncatechars:40 }}</div>
+        <div class="font-12" style="opacity:.75;" id="private-last-time-{{ room.room_slug }}">{{ room.last_message.created_at|default:'' }}</div>
+        {% elif room.last_message.file_data_type == 'image' %}
+        <div class="font-14" id="private-last-msg-{{ room.room_slug }}">🖼️ عکس</div>
+        <div class="font-12" style="opacity:.75;" id="private-last-time-{{ room.room_slug }}">{{ room.last_message.created_at|default:'' }}</div>
+        {% else %}
+        <div class="font-14" style="opacity:.7;" id="private-last-msg-{{ room.room_slug }}"></div>
+        <div class="font-12" style="opacity:.75;" id="private-last-time-{{ room.room_slug }}"></div>
+        {% endif %}
+    </td>
+    <td class="text-right">
+        <div class="chat-room-actions">
+            <span id="private-unseen-{{ room.room_slug }}" class="{% if room.num_unseen_messages > 0 %}badge badge-info font-16{% else %}font-16 dir_ltr{% endif %} dir_ltr">{% if room.num_unseen_messages > 0 %}+ {{ room.num_unseen_messages }}{% endif %}</span>
+        {% if room.creator and request.user == room.creator %}
+        <div class="dropdown d-inline-block">
+            <button type="button"
+                class="chat-more-btn dropdown-toggle"
+                data-toggle="dropdown"
+                aria-haspopup="true"
+                aria-expanded="false"
+                title="عملیات گفتگو">
+                <i class="fas fa-ellipsis-v"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-right chat-room-menu">
+                <button type="button"
+                    class="dropdown-item text-danger chat-delete-open"
+                    data-target="#delete-room-modal-{{ room.room_slug }}"
+                    data-delete-url="{% url 'chat:delete_chat' room.id %}">
+                    حذف گفتگو
+                </button>
+            </div>
+        </div>
+        <div class="modal fade" id="delete-room-modal-{{ room.room_slug }}" tabindex="-1" role="dialog"
+            aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="confirmDeleteLabel">تایید حذف گفتگو</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p>آیا مطمئن هستید که میخواهید این گفتگو را حذف کنید؟</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">نه</button>
+                        <button type="button" class="btn btn-danger chat-delete-confirm"
+                            data-delete-url="{% url 'chat:delete_chat' room.id %}">
+                            بله
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        </div>
+    </td>
+</tr>
+{% endfor %}
+

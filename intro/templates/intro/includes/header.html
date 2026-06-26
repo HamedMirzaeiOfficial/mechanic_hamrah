@@ -1,0 +1,65 @@
+{% load static %}
+
+<header class="header">
+    <div class="main-navigation">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="navbar-brand" href="/">
+                    <img src="{% static "intro/logo_white.png" %}"  style='filter:brightness(0) invert(1)'
+                    class="logo-display" alt="SDO | اس دو">
+                    <img src="{% static "intro/logo_white.png" %}"
+                     class="logo-scrolled" alt="SDO | اس دو">
+                </a>
+                <div class="mobile-menu-right">
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main_nav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-btn-icon"><i class="fas fa-bars"></i></span>
+                    </button>
+                </div>
+                <div class="collapse navbar-collapse" id="main_nav">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/">
+                            صفحه اصلی
+                            </a>
+                        </li>
+                        {% comment %} <li class="nav-item">
+                            <a class="nav-link" href="/products">
+                           محصولات
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/pricing">
+                           قیمت ها
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/questions">
+                           سوالات متداول
+                            </a>
+                        </li> {% endcomment %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/blog">
+                           مقالات و اخبار
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/about">
+                           درباره ما
+                            </a>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" href="/contact">تماس با ما</a></li>
+                    </ul>
+                    {% if request.path != '/' %}
+                    <div class="header-nav-right">
+                        <div class="header-btn">
+                            <a href="{% url "accounts:login" %}" class="theme-btn mt-2">
+                                ورود به حساب
+                                <i class="fa fa-arrow-left"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+            </div>
+        </nav>
+    </div>
+</header>

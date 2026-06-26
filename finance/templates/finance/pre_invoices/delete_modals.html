@@ -1,0 +1,37 @@
+{% for invoice in invoices %}
+<div class="modal fade" id="delete_invoice_{{ invoice.pk }}" tabindex="-1" role="dialog" aria-labelledby="deleteInvoiceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header delete-modal-header">
+                <h5 class="modal-title" id="deleteInvoiceModalLabel">حذف پیش فاکتور</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body delete-modal-body">
+                <div class="delete-modal-content">
+                    <div class="delete-icon-wrapper">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h5 class="delete-modal-title">آیا از حذف این پیش فاکتور اطمینان دارید؟</h5>
+                    <div class="delete-invoice-preview">
+                        <strong>{{ invoice.invoice_title }}</strong><br>
+                        <small class="text-muted">شماره پیش فاکتور: {{ invoice.proforma_invoice_number }}</small>
+                    </div>
+                    <p class="delete-modal-warning">
+                        این عمل غیرقابل بازگشت است و تمام اطلاعات مربوط به این پیش فاکتور حذف خواهد شد.
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                <button type="button" class="btn modern-btn-delete delete-invoice-confirm" data-invoice-id="{{ invoice.pk }}">
+                    <i class="fas fa-trash-alt ml-2"></i>
+                    حذف پیش فاکتور
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+

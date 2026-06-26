@@ -1,0 +1,105 @@
+
+
+Highcharts.chart('groups_posts_content_chart', {
+    chart: {
+      height: 600,
+    },
+    
+    title: {
+      text: 'گروه بندی محتوای پست ها',
+      y: 20,
+    },
+
+    xAxis: {
+      type: 'category',
+      title: {
+        text: null
+      }
+    },
+
+    yAxis: {
+      min: 0,
+      title: {
+        text: 'تعداد',
+        align: 'high'
+      },
+      labels: {
+        overflow: 'justify'
+      }
+    },
+    tooltip: {
+     
+  },
+    plotOptions: {
+      bar: {
+        dataLabels: {
+          enabled: true
+        }
+      }
+    },
+    legend: {
+      layout: 'vertical',
+      align: 'right',
+      verticalAlign: 'top',
+      x: -40,
+      y: 80,
+      floating: true,
+      borderWidth: 1,
+      backgroundColor:
+        Highcharts.defaultOptions.legend.backgroundColor || '#FFFFFF',
+      shadow: true
+    },
+    credits: {
+      enabled: false
+    },
+    series: [{
+      showInLegend: false, 
+      name: '',
+      data: [
+      
+      {
+        name: 'پست داغ',
+        y: 15625,
+        color:'#FF8000'
+      },
+      
+      {
+        name: 'پست کم بازدید',
+        y: 4620,
+        color:'#80FF00'
+      },
+      
+      {
+        name: 'پست میانه',
+        y: 10250,
+        color:'#00FF80'
+      },
+      
+      {
+        name: 'پست جدید',
+        y: 6520,
+        color:'#FFFF00'
+      },
+      
+      {
+        name: 'پست پر نظر',
+        y: 12530,
+        color:'#004C99'
+      },
+      
+      {
+        name: 'پست برتر',
+        y: 2150,
+        color:'#00FF00'
+      },
+      
+      {
+        name: 'پست پر اشتراک',
+        y: 7230,
+        color:'#000066'
+      },
+      
+      
+      ]
+    }]
+  });

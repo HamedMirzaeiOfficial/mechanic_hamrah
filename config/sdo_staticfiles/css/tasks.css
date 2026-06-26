@@ -1,0 +1,18 @@
+.select2-container--default .select2-selection--single {
+    height: 55px !important;
+    margin: 4px 0px;
+  }
+  
+  .select2-selection__clear {
+    display: none;
+  }
+  
+  
+  .custom-select, .form-control{
+    min-height: 55px;
+    margin: 4px 0px;
+  }
+  
+  .select2-container--default .select2-selection--single .select2-selection__rendered{
+    font-size: 12px ;
+  }

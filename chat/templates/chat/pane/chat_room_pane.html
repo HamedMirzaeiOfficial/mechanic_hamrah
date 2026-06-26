@@ -1,0 +1,3098 @@
+{% load static %}
+<div class="chat-pane-root">
+  <script>
+    (function () {
+      // Prevent multiple scripts from running when iframe reloads / duplicate template injection happens.
+      if (window.__chatPaneBooted) return;
+      window.__chatPaneBooted = true;
+
+      // Fix CSRF header mismatch on some POST requests by always using the csrftoken cookie.
+      if (window.__chatCsrfFetchGuardInstalled) return;
+      window.__chatCsrfFetchGuardInstalled = true;
+
+      function getCsrfFromCookie() {
+        var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : '';
+      }
+
+      function applyViewportHeight() {
+        var viewport = window.visualViewport;
+        var height = viewport ? viewport.height : window.innerHeight;
+        if (!height) return;
+        document.documentElement.style.setProperty('--chat-pane-vh', height + 'px');
+      }
+
+      applyViewportHeight();
+      window.addEventListener('resize', applyViewportHeight);
+      window.addEventListener('orientationchange', applyViewportHeight);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', applyViewportHeight);
+        window.visualViewport.addEventListener('scroll', applyViewportHeight);
+      }
+
+      var originalFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        var reqUrl = typeof input === 'string' ? input : (input && input.url) || '';
+        var options = init || {};
+        var method = (options.method || (input && input.method) || 'GET').toUpperCase();
+        var isChatAjaxPost = method === 'POST' && reqUrl.indexOf('/chat/ajax/room/') !== -1 && reqUrl.indexOf('/messages/') !== -1;
+
+        if (!isChatAjaxPost) return originalFetch(input, init);
+
+        var csrfToken = getCsrfFromCookie();
+        var headers = new Headers(options.headers || (input && input.headers) || {});
+        headers.set('X-Requested-With', 'XMLHttpRequest');
+        if (csrfToken) {
+          headers.set('X-CSRFToken', csrfToken);
+          headers.set('X-Csrftoken', csrfToken);
+        }
+
+        var nextInit = Object.assign({}, options, {
+          headers: headers,
+          credentials: options.credentials || 'same-origin'
+        });
+        return originalFetch(input, nextInit);
+      };
+    })();
+  </script>
+
+  <style>
+    @import url("{% static 'fonts/custom/iranSans/index.css' %}");
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      background: #0b1527;
+      font-family: 'IRANSans', Tahoma, sans-serif !important;
+    }
+    .chat-pane-root, .chat-pane-root * {
+      box-sizing: border-box;
+      font-family: 'IRANSans', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', Tahoma, sans-serif !important;
+    }
+    .chat-pane-root {
+      width: 100%;
+      min-width: 0;
+      height: var(--chat-pane-vh, 100dvh);
+      min-height: 100%;
+      min-height: -webkit-fill-available;
+      display: flex;
+      flex-direction: column;
+      background: #0b1527;
+      color: #dbe7f8;
+      overflow: hidden;
+    }
+
+    .tg-header {
+      min-height: 70px;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, .2);
+      background: linear-gradient(180deg, #1c1d20, #1a1b1e);
+      overflow: visible;
+      position: relative;
+      z-index: 20;
+    }
+    .tg-header-start,
+    .tg-header-search,
+    .tg-header-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      overflow: visible;
+      flex: 0 0 auto;
+    }
+    .tg-header-main {
+      min-width: 0;
+      flex: 1 1 auto;
+      display: flex;
+      justify-content: flex-end;
+      order: 3;
+    }
+    .tg-header-start {
+      order: 1;
+    }
+    .tg-header-search {
+      order: 2;
+    }
+    .tg-header-tools {
+      order: 4;
+    }
+    .tg-header-title strong {
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tg-header-title span {
+      color: #a5acb8;
+      font-size: 12px;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tg-header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      max-width: 100%;
+      flex-direction: row-reverse;
+    }
+    .tg-header-title-text {
+      min-width: 0;
+      display: block;
+      text-align: right;
+    }
+    .tg-header-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, .35);
+      object-fit: cover;
+      flex: 0 0 38px;
+      background: #0f1d33;
+    }
+    .tg-header-avatar-fallback {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, .35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 38px;
+      font-size: 16px;
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      color: #dbe7f8;
+    }
+    .tg-back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 18px;
+      border: 0;
+      background: transparent;
+      color: #f4f7fb;
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .tg-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 17px;
+      border: 0;
+      background: transparent;
+      color: #f4f7fb;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .tg-search-box {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      display: none;
+      gap: 4px;
+      align-items: center;
+      background: #12263f;
+      border: 1px solid rgba(148, 163, 184, .28);
+      border-radius: 10px;
+      padding: 6px;
+      z-index: 40;
+      box-shadow: 0 10px 24px rgba(2, 8, 20, .35);
+      transform: translateY(-50%);
+      max-width: min(280px, calc(100vw - 170px));
+    }
+    .tg-search-box.open { display: flex; }
+    .tg-search-input {
+      width: 160px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, .25);
+      background: #0f1d33;
+      color: #e7f0fe;
+      padding: 0 8px;
+      direction: rtl;
+      text-align: right;
+    }
+    .tg-search-count {
+      font-size: 11px;
+      color: #9db3cd;
+      min-width: 38px;
+      text-align: center;
+    }
+    .tg-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      left: auto;
+      min-width: 148px;
+      display: none;
+      background: #12263f;
+      border: 1px solid rgba(148, 163, 184, .28);
+      border-radius: 10px;
+      padding: 6px;
+      z-index: 31;
+      box-shadow: 0 10px 24px rgba(2, 8, 20, .35);
+    }
+    .tg-menu.open { display: block; }
+    .tg-menu button {
+      width: 100%;
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      background: rgba(220, 38, 38, .18);
+      color: #ffd7d7;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #chatMessages {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    #chatMessages .card-body {
+      height: 100%;
+      overflow-y: auto;
+      padding: 12px;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(255, 255, 255, .05) 0 1px, transparent 1px 100%),
+        radial-gradient(circle at 80% 42%, rgba(255, 255, 255, .04) 0 1px, transparent 1px 100%),
+        radial-gradient(circle at 34% 74%, rgba(255, 255, 255, .035) 0 1px, transparent 1px 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, .06), rgba(0, 0, 0, .06)),
+        #121314;
+      background-size: 220px 220px, 260px 260px, 180px 180px, auto, auto;
+    }
+    #chatBox {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .chat-history-loader {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #9eb4cd;
+      font-size: 12px;
+      padding: 6px 0 10px;
+      user-select: none;
+    }
+    .chat-history-loader.open { display: flex; }
+    .chat-history-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(125, 211, 252, .35);
+      border-top-color: #7dd3fc;
+      border-radius: 50%;
+      animation: chatSpin .8s linear infinite;
+    }
+    @keyframes chatSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .chat-date-chip {
+      align-self: center;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, .24);
+      font-size: 11px;
+      padding: 3px 10px;
+      color: #d0def0;
+      background: rgba(71, 85, 105, .3);
+    }
+
+    .chat-msg-wrap {
+      width: 100%;
+      display: flex;
+      cursor: pointer;
+    }
+    .chat-msg-wrap.with-avatar {
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .msg-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, .35);
+      object-fit: cover;
+      flex: 0 0 28px;
+      background: #0f1d33;
+    }
+    .msg-avatar-fallback {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, .35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 28px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #dbe7f8;
+      background: rgba(148, 163, 184, .16);
+      text-transform: uppercase;
+    }
+    .message {
+      max-width: 78%;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .message.self {
+      margin-left: auto;
+      align-items: flex-end;
+    }
+    .sender-name {
+      font-size: 11px;
+      color: #7fc2ff;
+      padding: 0 4px;
+    }
+    .message-content {
+      width: auto;
+      max-width: 100%;
+      padding: 8px 10px 6px;
+      border-radius: 14px;
+      background: #1a2c43;
+      border: 1px solid rgba(148, 163, 184, .18);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .message.self .message-content {
+      background: linear-gradient(180deg, #1f6aa7, #1a5a90);
+      border-color: rgba(125, 211, 252, .3);
+      align-items: stretch;
+    }
+    .message-content.has-reply {
+      min-width: min(220px, 100%);
+    }
+    .message-content p {
+      margin: 0 0 4px;
+      font-size: 13px;
+      color: #e7f0fe;
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: plaintext;
+      white-space: pre-wrap;
+      word-break: break-word;
+      width: 100%;
+    }
+    .chat-msg-wrap,
+    .chat-msg-wrap .message-content,
+    .chat-msg-wrap .message-content p,
+    .chat-msg-wrap .message-content a,
+    .chat-msg-wrap .message-image-btn,
+    .chat-msg-wrap .message-image {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .message-file-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #d8ebff;
+      text-decoration: none;
+      font-weight: 700;
+      direction: rtl;
+    }
+    .message-file-link:hover {
+      color: #ffffff;
+      text-decoration: none;
+    }
+    .message-audio {
+      display: none;
+    }
+    .voice-note {
+      width: min(300px, 100%);
+      max-width: 100%;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #18324a, #14293d);
+      border: 1px solid rgba(103, 191, 255, .14);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+      margin-bottom: 2px;
+      direction: ltr;
+    }
+    .message.self .voice-note {
+      background: linear-gradient(180deg, #183b57, #15354e);
+      border-color: rgba(103, 191, 255, .2);
+    }
+    .voice-note-play {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #67c0ff, #4aa8f5);
+      color: #ffffff;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      flex: 0 0 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px rgba(74, 168, 245, .22);
+      position: relative;
+      font-size: 0;
+    }
+    .voice-note-play::before {
+      content: "";
+      width: 0;
+      height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-left: 13px solid #ffffff;
+      margin-right: -3px;
+      filter: drop-shadow(0 1px 1px rgba(15, 23, 42, .18));
+    }
+    .voice-note-body {
+      min-width: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .voice-note-wave {
+      position: relative;
+      width: 100%;
+      height: 20px;
+      overflow: hidden;
+      border-radius: 8px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(87, 176, 255, .9) 0 2px,
+          transparent 2px 5px
+        );
+      mask-image:
+        radial-gradient(circle at 1px 50%, #000 0 1px, transparent 1px),
+        linear-gradient(#000, #000);
+    }
+    .voice-note-progress {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(195, 232, 255, .98) 0 2px,
+          transparent 2px 5px
+        );
+    }
+    .voice-note-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: rgba(196, 222, 247, .92);
+      font-size: 12px;
+      line-height: 1;
+    }
+    .voice-note-duration {
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+    .voice-note-chip {
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(87, 204, 57, .18);
+      color: #83ea47;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .voice-note.is-playing .voice-note-play {
+      background: linear-gradient(180deg, #ecf5ff, #dfefff);
+      color: #1d3551;
+      box-shadow: 0 10px 22px rgba(255,255,255,.08);
+    }
+    .voice-note.is-playing .voice-note-play::before {
+      content: "";
+      width: 14px;
+      height: 16px;
+      border: 0;
+      margin: 0;
+      background:
+        linear-gradient(90deg, #1d3551 0 4px, transparent 4px 10px, #1d3551 10px 14px);
+      filter: none;
+    }
+    .message-image-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .message-image {
+      display: block;
+      max-width: min(260px, 62vw);
+      max-height: 260px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid rgba(148, 163, 184, .24);
+      box-shadow: 0 10px 24px rgba(2, 8, 20, .2);
+    }
+    .message-meta {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: #abc0da;
+    }
+    .message-edited {
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, .35);
+      border-radius: 8px;
+      padding: 1px 5px;
+      line-height: 1.4;
+      cursor: help;
+    }
+    .message-ticks {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+    .message-ticks.seen { color: #7dd3fc; }
+
+    .message-reply {
+      border-right: 2px solid #38bdf8;
+      background: rgba(56, 189, 248, .08);
+      border-radius: 8px;
+      padding: 4px 6px;
+      margin-bottom: 6px;
+      width: 100%;
+      max-width: 100%;
+    }
+    .message-reply-author {
+      font-size: 10px;
+      color: #7fd2ff;
+      font-weight: 800;
+    }
+    .message-reply-text {
+      font-size: 11px;
+      color: #c7d7eb;
+      white-space: normal;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      line-clamp: 2;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      max-width: 100%;
+    }
+
+    .tg-footer {
+      border-top: 1px solid rgba(148, 163, 184, .2);
+      background: #1b1c1f;
+      flex: 0 0 auto;
+      width: 100%;
+      min-width: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .tg-reply-draft {
+      display: none;
+      border-top: 1px solid rgba(148, 163, 184, .2);
+      background: #12263f;
+      padding: 6px 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tg-reply-draft.open { display: flex; }
+    .tg-reply-info strong {
+      color: #7fd2ff;
+      font-size: 11px;
+      display: block;
+    }
+    .tg-reply-info span {
+      color: #c7d7eb;
+      font-size: 11px;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 280px;
+    }
+    .tg-reply-cancel {
+      border: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, .2);
+      color: #fecaca;
+      cursor: pointer;
+      font-weight: 900;
+    }
+    .tg-edit-draft {
+      display: none;
+      border-top: 1px solid rgba(148, 163, 184, .2);
+      background: #12263f;
+      padding: 6px 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tg-edit-draft.open { display: flex; }
+    .tg-edit-info strong {
+      color: #67e8f9;
+      font-size: 11px;
+      display: block;
+    }
+    .tg-edit-info span {
+      color: #c7d7eb;
+      font-size: 11px;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 320px;
+    }
+    .tg-voice-draft {
+      display: none;
+      border-top: 1px solid rgba(148, 163, 184, .2);
+      background: #12263f;
+      padding: 6px 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tg-voice-draft.open { display: flex; }
+    .tg-voice-info {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tg-voice-info span {
+      color: #c7d7eb;
+      font-size: 11px;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+    }
+
+    .tg-composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      width: 100%;
+      min-width: 0;
+      flex-wrap: nowrap;
+    }
+    #messageInput {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: auto;
+      height: 42px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(255, 255, 255, .08);
+      color: #e7f0fe;
+      padding: 0 16px;
+      direction: rtl;
+      text-align: right;
+      outline: none;
+    }
+    #messageInput::placeholder {
+      direction: rtl;
+      text-align: right;
+    }
+    .tg-send-btn, .tg-file-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 0;
+      flex: 0 0 auto;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .tg-emoji-btn {
+      width: 44px;
+      height: 32px;
+      border-radius: 10px;
+      border: 0;
+      background: rgba(255, 255, 255, .08);
+      color: #e6f0ff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      padding: 0 10px;
+      line-height: 0;
+      box-shadow: none;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .tg-emoji-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+    .tg-send-btn {
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 22px;
+    }
+    .tg-file-btn {
+      background: transparent;
+      color: #e6f0ff;
+      cursor: pointer;
+      font-size: 30px;
+      line-height: 1;
+    }
+    .tg-file-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+    @supports (-webkit-touch-callout: none) {
+      html, body {
+        min-height: -webkit-fill-available;
+      }
+      .chat-pane-root {
+        min-height: -webkit-fill-available;
+      }
+    }
+
+    .chat-context {
+      position: fixed;
+      display: none;
+      min-width: 210px;
+      background: #102238;
+      border: 1px solid rgba(148, 163, 184, .28);
+      border-radius: 14px;
+      z-index: 2000;
+      padding: 6px;
+      box-shadow: 0 18px 40px rgba(2, 8, 20, .5);
+    }
+    .chat-context.open { display: block; }
+    .chat-context button {
+      width: 100%;
+      height: 36px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: #e6f0ff;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 1px 0;
+      text-align: right;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .chat-context button:hover { background: rgba(148, 163, 184, .12); }
+    .chat-context button.chat-context-danger { color: #fecaca; }
+    .chat-context-divider { height: 1px; background: rgba(148, 163, 184, .2); margin: 6px 2px; }
+    .chat-context-meta {
+      font-size: 11px;
+      color: #93a8c2;
+      text-align: right;
+      padding: 4px 8px 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chat-context-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      direction: rtl;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .chat-context-meta-label {
+      color: #9fb5cf;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+    .chat-context-meta-value {
+      color: #d8e7fa;
+      flex: 1 1 auto;
+      text-align: left;
+      direction: ltr;
+      unicode-bidi: plaintext;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-msg-wrap.message-highlight .message-content {
+      outline: 2px solid rgba(56, 189, 248, .55);
+      outline-offset: 2px;
+      border-radius: 14px;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, .12);
+    }
+    .chat-confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 20, .58);
+      backdrop-filter: blur(2px);
+      z-index: 2100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .chat-confirm-backdrop.open { display: flex; }
+    .chat-confirm-modal {
+      width: min(420px, 95vw);
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, .28);
+      background: linear-gradient(180deg, #102238, #0f1d31);
+      box-shadow: 0 22px 46px rgba(2, 8, 20, .55);
+      color: #e6f0ff;
+      padding: 14px;
+    }
+    .chat-confirm-title {
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      text-align: right;
+    }
+    .chat-confirm-text {
+      font-size: 13px;
+      color: #b8c9de;
+      text-align: right;
+      margin-bottom: 12px;
+    }
+    .chat-confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .chat-confirm-btn {
+      height: 36px;
+      min-width: 92px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 12px;
+    }
+    .chat-confirm-cancel {
+      background: rgba(148, 163, 184, .2);
+      color: #dbe7f8;
+    }
+    .chat-confirm-delete {
+      background: rgba(220, 38, 38, .26);
+      color: #ffd7d7;
+      border: 1px solid rgba(248, 113, 113, .4);
+    }
+    .chat-lightbox {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(2, 8, 20, .88);
+      z-index: 2300;
+      touch-action: manipulation;
+    }
+    .chat-lightbox.open {
+      display: flex;
+    }
+    .chat-lightbox-content {
+      position: relative;
+      width: min(96vw, 900px);
+      max-height: 92vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .chat-lightbox-image {
+      max-width: 100%;
+      max-height: 92vh;
+      object-fit: contain;
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+      background: rgba(15, 29, 49, .5);
+    }
+    .chat-lightbox-close {
+      position: absolute;
+      top: -12px;
+      left: -12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, .28);
+      background: rgba(15, 23, 42, .9);
+      color: #f8fbff;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .tg-emoji-picker {
+      display: none;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      padding: 8px 12px 10px;
+      border-top: 1px solid rgba(148, 163, 184, .2);
+      background: #12263f;
+      max-height: 240px;
+      overflow-y: auto;
+      align-content: start;
+    }
+    .tg-emoji-picker.open { display: grid; }
+    .tg-emoji-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 800;
+      color: #9db3cd;
+      padding: 6px 4px 2px;
+      text-align: right;
+    }
+    .tg-emoji-item {
+      height: 30px;
+      border: 0;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, .16);
+      color: #f8fbff;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .tg-emoji-item:hover {
+      background: rgba(56, 189, 248, .25);
+    }
+
+    @media (max-width: 640px) {
+      .tg-header {
+        min-height: 72px;
+        flex: 0 0 auto;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 10px;
+      }
+
+      .tg-header-title {
+        gap: 10px;
+      }
+
+      .tg-header-title strong {
+        font-size: 16px;
+      }
+
+      .tg-header-title span {
+        font-size: 12px;
+      }
+
+      .message {
+        max-width: 86%;
+      }
+
+      .message-content {
+        border-radius: 16px;
+        padding: 8px 10px 7px;
+      }
+
+      #chatMessages .card-body {
+        padding: 10px;
+      }
+
+      .tg-composer {
+        gap: 8px;
+        padding:
+          10px
+          max(10px, env(safe-area-inset-right, 0px))
+          calc(10px + env(safe-area-inset-bottom, 0px))
+          max(10px, env(safe-area-inset-left, 0px));
+      }
+
+      #messageInput {
+        height: 44px;
+        font-size: 14px;
+        padding: 0 14px;
+      }
+
+      .tg-send-btn, .tg-file-btn, .tg-emoji-btn {
+        height: 40px;
+      }
+      .tg-send-btn, .tg-file-btn {
+        width: 40px;
+      }
+      .tg-emoji-btn {
+        width: 46px;
+      }
+
+      .tg-search-input {
+        width: 100%;
+      }
+      .tg-search-box {
+        left: 42px;
+        right: 42px;
+        top: 50%;
+        width: auto;
+        max-width: none;
+        padding: 5px 6px;
+        gap: 3px;
+      }
+      .tg-search-input {
+        width: 100%;
+        min-width: 0;
+      }
+      .tg-search-count {
+        min-width: 30px;
+        font-size: 10px;
+      }
+      .tg-menu {
+        top: calc(100% + 6px);
+        right: 0;
+        min-width: 136px;
+      }
+      .message-image {
+        max-width: min(220px, 68vw);
+        max-height: 220px;
+      }
+
+      .tg-emoji-picker {
+        grid-template-columns: repeat(6, 1fr);
+        max-height: 220px;
+      }
+    }
+  </style>
+
+  <div class="tg-header">
+    <div class="tg-header-start">
+      <button class="tg-back-btn" id="paneBackButton" type="button" aria-label="بازگشت">←</button>
+    </div>
+    <div class="tg-header-search">
+      <button class="tg-icon-btn" id="searchToggle" type="button">⌕</button>
+
+      <div class="tg-search-box" id="searchBox">
+        <input id="searchInput" class="tg-search-input" type="text" placeholder="جستجو..." />
+        <button class="tg-icon-btn" id="searchPrev" type="button">↑</button>
+        <button class="tg-icon-btn" id="searchNext" type="button">↓</button>
+        <span class="tg-search-count" id="searchCount">0/0</span>
+      </div>
+    </div>
+    <div class="tg-header-main">
+      <div class="tg-header-title">
+        {% if room_type == 'PRIVATE' and connect_user and connect_user.avatar %}
+          <img class="tg-header-avatar" src="{{ connect_user.avatar.url }}" alt="{{ room_name }}" loading="lazy" decoding="async">
+        {% elif room_type == 'GROUP' and room and room.creator and room.creator.avatar %}
+          <img class="tg-header-avatar" src="{{ room.creator.avatar.url }}" alt="{{ room_name }}" loading="lazy" decoding="async">
+        {% else %}
+          <span class="tg-header-avatar-fallback">{% if room_type == 'GROUP' %}👥{% else %}👤{% endif %}</span>
+        {% endif %}
+        <div class="tg-header-title-text">
+          <strong>{{ room_name }}</strong>
+          <span id="paneConnectionStatus">{{ pane_presence_text }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="tg-header-tools">
+      <button class="tg-icon-btn" id="paneMenuToggle" type="button">⋮</button>
+
+      <div class="tg-menu" id="paneMenu">
+        <button type="button" id="paneDeleteRoom">حذف گفتگو</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="chatMessages">
+    <div class="card-body">
+      <div class="chat-history-loader" id="chatHistoryLoader">
+        <span class="chat-history-spinner"></span>
+        <span>در حال بارگذاری پیام‌های قبلی...</span>
+      </div>
+      <div id="chatBox">
+        {% for message in chat_messages %}
+          {% ifchanged message.created_at|date:"Y-m-d" %}
+            <div class="chat-date-chip">{{ message.get_created_at__date }}</div>
+          {% endifchanged %}
+
+          <div class="chat-msg-wrap"
+               data-message-id="{{ message.id }}"
+               data-sender-username="{{ message.sender.username }}"
+               data-created-at="{{ message.get_created_at }}"
+               data-avatar-url="{% if message.sender.avatar %}{{ message.sender.avatar.url }}{% endif %}"
+               data-file-url="{% if message.file %}{{ message.file.url }}{% endif %}"
+               data-file-name="{% if message.file %}{{ message.get_file_name }}{% endif %}"
+               data-file-type="{% if message.file %}{{ message.file_data_type|default:'' }}{% endif %}"
+               data-is-deleted="{% if message.is_deleted %}1{% else %}0{% endif %}"
+               data-is-edited="{% if message.is_edited %}1{% else %}0{% endif %}"
+               data-edited-at="{% if message.is_edited %}{{ message.get_edited_at }}{% endif %}"
+               data-has-file="{% if message.file %}1{% else %}0{% endif %}"
+               data-message-text="{% if message.is_deleted %}این پیام حذف شده است{% else %}{{ message.message|default:'' }}{% endif %}">
+            {% if room_type == 'GROUP' and message.sender.username != current_user %}
+              {% if message.sender.avatar %}
+                <img class="msg-avatar" src="{{ message.sender.avatar.url }}" alt="{{ message.sender.username }}" loading="lazy" decoding="async">
+              {% else %}
+                <span class="msg-avatar-fallback">{{ message.sender.username|slice:":1" }}</span>
+              {% endif %}
+            {% endif %}
+            <div class="message {% if message.sender.username == current_user %}self{% endif %}">
+              {% if room_type != 'PRIVATE' %}
+                <div class="sender-name">{{ message.sender.username }}</div>
+              {% endif %}
+              <div class="message-content {% if message.reply_to %}has-reply{% endif %}">
+                {% if message.reply_to %}
+                  <div class="message-reply" data-reply-message-id="{{ message.reply_to.id }}">
+                    <div class="message-reply-author">{{ message.reply_to.sender.username }}</div>
+                    <div class="message-reply-text">
+                      {% if message.reply_to.is_deleted %}
+                        این پیام حذف شده است
+                      {% elif message.reply_to.message %}
+                        {{ message.reply_to.message|truncatechars:120 }}
+                      {% else %}
+                        📎 فایل
+                      {% endif %}
+                    </div>
+                  </div>
+                {% endif %}
+
+                {% if message.is_deleted %}
+                  <p>این پیام حذف شده است</p>
+                {% elif message.file %}
+                  {% if message.file_data_type == 'image' %}
+                    <button type="button"
+                            class="message-image-btn"
+                            data-gallery-src="{{ message.file.url }}"
+                            data-gallery-name="{{ message.get_file_name }}">
+                      <img class="message-image"
+                           src="{{ message.file.url }}"
+                           alt="{{ message.get_file_name }}"
+                           loading="lazy"
+                           decoding="async">
+                    </button>
+                  {% elif message.file_data_type == 'music' %}
+                    <div class="voice-note" data-audio-src="{{ message.file.url }}">
+                      <button type="button" class="voice-note-play" aria-label="پخش ویس"></button>
+                      <div class="voice-note-body">
+                        <div class="voice-note-wave"><div class="voice-note-progress"></div></div>
+                        <div class="voice-note-meta">
+                          <span class="voice-note-duration">0:00</span>
+                          <span class="voice-note-chip">ویس</span>
+                        </div>
+                      </div>
+                      <audio class="message-audio" preload="metadata">
+                        <source src="{{ message.file.url }}">
+                      </audio>
+                    </div>
+                  {% else %}
+                    <p>
+                      <a class="message-file-link" href="{{ message.file.url }}" target="_blank" rel="noopener">
+                        <span>📎</span>
+                        <span>{{ message.get_file_name }}</span>
+                      </a>
+                    </p>
+                  {% endif %}
+                {% else %}
+                  <p>{{ message.message }}</p>
+                {% endif %}
+
+                <div class="message-meta">
+                  {% if message.is_edited and not message.is_deleted %}
+                    <span class="message-edited" title="زمان ویرایش: {{ message.get_edited_at }}">ویرایش شده</span>
+                  {% endif %}
+                  <span>{{ message.get_created_at|slice:":5" }}</span>
+                  {% if message.sender_id == request.user.id %}
+                    <span class="message-ticks {% if message.seen_by.count > 1 %}seen{% endif %}">
+                      {% if message.seen_by.count > 1 %}✓✓{% else %}✓{% endif %}
+                    </span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="tg-footer">
+    <div class="tg-edit-draft" id="editDraft">
+      <div class="tg-edit-info">
+        <strong>در حال ویرایش پیام</strong>
+        <span id="editDraftText"></span>
+      </div>
+      <button class="tg-reply-cancel" id="editDraftCancel" type="button">×</button>
+    </div>
+    <div class="tg-voice-draft" id="voiceDraft">
+      <div class="tg-voice-info">
+        <span id="voiceDraftText">هنوز ویسی ضبط نشده است</span>
+      </div>
+      <button class="tg-reply-cancel" id="voiceDraftCancel" type="button">×</button>
+    </div>
+    <div class="tg-reply-draft" id="replyDraft">
+      <div class="tg-reply-info">
+        <strong id="replyDraftAuthor"></strong>
+        <span id="replyDraftText"></span>
+      </div>
+      <button class="tg-reply-cancel" id="replyDraftCancel" type="button">×</button>
+    </div>
+
+    <div class="tg-composer">
+      <input type="file" id="fileInput" style="display:none">
+      <button class="tg-file-btn" type="button" id="fileBtn">+</button>
+      <button class="tg-emoji-btn" type="button" id="emojiBtn">GIF</button>
+      <input type="text" id="messageInput" placeholder="پیام را بنویسید..." autocomplete="off">
+      <button class="tg-send-btn" type="button" id="sendButton">🎤</button>
+    </div>
+    <div class="tg-emoji-picker" id="emojiPicker"></div>
+  </div>
+
+  <div class="chat-context" id="chatContextMenu">
+    <button type="button" id="contextReply"><span>↩</span><span>Reply</span></button>
+    <button type="button" id="contextEdit"><span>✎</span><span>Edit</span></button>
+    <button type="button" id="contextPin"><span>📌</span><span>Pin</span></button>
+    <button type="button" id="contextCopyText"><span>⧉</span><span>Copy Text</span></button>
+    <button type="button" id="contextForward"><span>➜</span><span>Forward</span></button>
+    <button type="button" class="chat-context-danger" id="contextDelete"><span>🗑</span><span>Delete</span></button>
+    <button type="button" id="contextSelect"><span>✓</span><span>Select</span></button>
+    <div class="chat-context-divider"></div>
+    <div class="chat-context-meta" id="chatContextMeta"></div>
+  </div>
+
+  <div class="chat-confirm-backdrop" id="deleteConfirmBackdrop">
+    <div class="chat-confirm-modal" id="deleteConfirmModal">
+      <div class="chat-confirm-title">حذف پیام</div>
+      <div class="chat-confirm-text">آیا از حذف این پیام مطمئن هستید؟</div>
+      <div class="chat-confirm-actions">
+        <button type="button" class="chat-confirm-btn chat-confirm-cancel" id="deleteConfirmCancel">انصراف</button>
+        <button type="button" class="chat-confirm-btn chat-confirm-delete" id="deleteConfirmOk">حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-confirm-backdrop" id="editConfirmBackdrop">
+    <div class="chat-confirm-modal" id="editConfirmModal">
+      <div class="chat-confirm-title">ویرایش پیام</div>
+      <div class="chat-confirm-text">متن جدید پیام را وارد کنید.</div>
+      <div style="margin-bottom: 12px;">
+        <textarea id="editMessageInput"
+          style="width:100%; min-height:86px; border-radius:10px; border:1px solid rgba(148,163,184,.28); background:#0f1d31; color:#e6f0ff; padding:8px 10px; resize:vertical;"
+          placeholder="متن پیام"></textarea>
+      </div>
+      <div class="chat-confirm-actions">
+        <button type="button" class="chat-confirm-btn chat-confirm-cancel" id="editConfirmCancel">انصراف</button>
+        <button type="button" class="chat-confirm-btn chat-confirm-delete" id="editConfirmOk">ثبت ویرایش</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-lightbox" id="chatLightbox">
+    <div class="chat-lightbox-content">
+      <button type="button" class="chat-lightbox-close" id="chatLightboxClose">×</button>
+      <img class="chat-lightbox-image" id="chatLightboxImage" alt="">
+    </div>
+  </div>
+
+  {{ request.user.username|json_script:"pane-user-username" }}
+  {{ room_slug|json_script:"pane-room-slug" }}
+  {{ room_type|json_script:"pane-room-type" }}
+  {{ chat_force_http_fallback|json_script:"pane-force-http-fallback" }}
+  {{ csrf_token_value|json_script:"pane-csrf-token" }}
+  {{ chat_has_older_messages|json_script:"pane-has-older-messages" }}
+
+  <script>
+    (function () {
+      var userUsername = JSON.parse(document.getElementById('pane-user-username').textContent);
+      var roomSlug = JSON.parse(document.getElementById('pane-room-slug').textContent);
+      var roomType = JSON.parse(document.getElementById('pane-room-type').textContent);
+      var paneCsrfToken = JSON.parse(document.getElementById('pane-csrf-token').textContent);
+      var initialHasOlderMessages = JSON.parse(document.getElementById('pane-has-older-messages').textContent);
+
+      var chatBox = document.getElementById('chatBox');
+      var messagesBody = document.querySelector('#chatMessages .card-body');
+      var chatHistoryLoader = document.getElementById('chatHistoryLoader');
+
+      var messageInput = document.getElementById('messageInput');
+      var sendButton = document.getElementById('sendButton');
+      var fileInput = document.getElementById('fileInput');
+      var fileBtn = document.getElementById('fileBtn');
+      var emojiBtn = document.getElementById('emojiBtn');
+      var emojiPicker = document.getElementById('emojiPicker');
+      var paneBackButton = document.getElementById('paneBackButton');
+
+      var searchToggle = document.getElementById('searchToggle');
+      var searchBox = document.getElementById('searchBox');
+      var searchInput = document.getElementById('searchInput');
+      var searchPrev = document.getElementById('searchPrev');
+      var searchNext = document.getElementById('searchNext');
+      var searchCount = document.getElementById('searchCount');
+
+      var paneMenuToggle = document.getElementById('paneMenuToggle');
+      var paneMenu = document.getElementById('paneMenu');
+      var paneDeleteRoom = document.getElementById('paneDeleteRoom');
+
+      var replyDraft = document.getElementById('replyDraft');
+      var replyDraftAuthor = document.getElementById('replyDraftAuthor');
+      var replyDraftText = document.getElementById('replyDraftText');
+      var replyDraftCancel = document.getElementById('replyDraftCancel');
+      var editDraft = document.getElementById('editDraft');
+      var editDraftText = document.getElementById('editDraftText');
+      var editDraftCancel = document.getElementById('editDraftCancel');
+      var voiceDraft = document.getElementById('voiceDraft');
+      var voiceDraftText = document.getElementById('voiceDraftText');
+      var voiceDraftCancel = document.getElementById('voiceDraftCancel');
+
+      var contextMenu = document.getElementById('chatContextMenu');
+      var contextMessageEl = null;
+      var contextMeta = document.getElementById('chatContextMeta');
+
+      var contextReply = document.getElementById('contextReply');
+      var contextEdit = document.getElementById('contextEdit');
+      var contextPin = document.getElementById('contextPin');
+      var contextCopyText = document.getElementById('contextCopyText');
+      var contextForward = document.getElementById('contextForward');
+      var contextDelete = document.getElementById('contextDelete');
+      var contextSelect = document.getElementById('contextSelect');
+      var chatLightbox = document.getElementById('chatLightbox');
+      var chatLightboxImage = document.getElementById('chatLightboxImage');
+      var chatLightboxClose = document.getElementById('chatLightboxClose');
+      var deleteConfirmBackdrop = document.getElementById('deleteConfirmBackdrop');
+      var deleteConfirmModal = document.getElementById('deleteConfirmModal');
+      var deleteConfirmCancel = document.getElementById('deleteConfirmCancel');
+      var deleteConfirmOk = document.getElementById('deleteConfirmOk');
+      var pendingDeleteMessageId = null;
+      var editConfirmBackdrop = document.getElementById('editConfirmBackdrop');
+      var editConfirmModal = document.getElementById('editConfirmModal');
+      var editConfirmCancel = document.getElementById('editConfirmCancel');
+      var editConfirmOk = document.getElementById('editConfirmOk');
+      var editMessageInput = document.getElementById('editMessageInput');
+      var pendingEditMessageId = null;
+      var editingMessageId = null;
+      var editingOriginalText = '';
+
+      var roomMessagesAjaxUrl = '/chat/ajax/room/' + roomSlug + '/messages/';
+      var roomMarkSeenAjaxUrl = '/chat/ajax/room/' + roomSlug + '/mark-seen/';
+
+      var chatSocket = null;
+      var usingHttpFallback = false;
+      var wsReconnectTimer = null;
+      var wsReconnectAttempt = 0;
+      var httpPollTimer = null;
+      var wsPermanentlyDisabledUntilReload = false;
+      var forceHttpFallbackHost = JSON.parse(document.getElementById('pane-force-http-fallback').textContent);
+
+      var lastMessageId = 0;
+      var oldestMessageId = 0;
+      var renderedMessageIds = {};
+      var hasOlderMessages = !!initialHasOlderMessages;
+      var isLoadingOlderMessages = false;
+
+      var searchMatches = [];
+      var searchIndex = -1;
+      var searchRunToken = 0;
+      var searchDebounceTimer = null;
+      var longPressTimer = null;
+      var longPressRow = null;
+      var longPressTriggered = false;
+      var longPressPoint = { x: 0, y: 0 };
+      var lastSendFingerprint = '';
+      var lastSendAt = 0;
+      var isSendingText = false;
+
+      var replyToId = null;
+      var seenObserver = null;
+      var seenQueue = {};
+      var seenInFlight = false;
+      var locallySeenMessageIds = {};
+      var mediaRecorder = null;
+      var voiceStream = null;
+      var voiceChunks = [];
+      var voiceDraftFile = null;
+      var voiceDraftDurationSec = 0;
+      var voiceRecordingTimer = null;
+      var voiceRecordingStartedAt = 0;
+      var isRecordingVoice = false;
+      var activeVoiceAudio = null;
+      var emojiGroups = [
+        {
+          title: 'پرکاربرد',
+          items: ['😂','❤️','😍','🔥','👍','🙏','😁','🤩','😎','🤔','😭','👏','👌','😊','😉','🤣','😘','💙','💚','💛','💯','✅','🎉','🚀']
+        },
+        {
+          title: 'لبخند و احساسات',
+          items: ['😀','😃','😄','😁','😆','😅','😂','🤣','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','😋','😎','🤓','🧐','🤠','🥳','😏','😶','😐','🙄','😴','🤤','🤗','🤔','🫡','🤭','🫠','🤐','🤨','😑','😬','😔','😌','😢','😭','😤','😠','😡','🤯']
+        },
+        {
+          title: 'آدم‌ها و ژست‌ها',
+          items: ['👋','🤚','🖐','✋','🫶','👌','🤌','🤏','✌️','🤞','🫰','🤟','🤘','🤙','👈','👉','👆','👇','👍','👎','✊','👊','👏','🙌','👐','🤲','🙏','💪','🫂','🤝','🤷','🙋','🙇','💁','🙆','🙅','🙎','🙍']
+        },
+        {
+          title: 'قلب‌ها و نمادها',
+          items: ['❤️','🩷','🧡','💛','💚','💙','🩵','💜','🤎','🖤','🩶','🤍','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','⭐','🌟','✨','⚡','💥','🔥','✅','❌','❗','❓','💯','📌']
+        },
+        {
+          title: 'اشیا و کارها',
+          items: ['📎','📌','✏️','📝','💼','📱','💻','⌚','📷','🎧','🎤','🔔','🎁','💡','🧠','🧭','🗂️','📅','📍','🔒','🔑','💳','🛒','⚙️']
+        },
+        {
+          title: 'طبیعت و سفر',
+          items: ['☀️','🌤️','⛅','🌧️','⛈️','❄️','🌈','🌙','⭐','🌍','🌸','🌷','🌹','🌻','🌴','🍀','🌵','🐱','🐶','🐼','🦁','🐥','🦋','🚗','🚕','🚌','✈️','🚆','🚀','⛵']
+        },
+        {
+          title: 'خوراکی‌ها',
+          items: ['☕','🫖','🥤','🧃','🍎','🍉','🍓','🍇','🍒','🍍','🥑','🍕','🍔','🌭','🍟','🥪','🍜','🍣','🍩','🍪','🎂','🍫']
+        },
+        {
+          title: 'پرچم‌ها',
+          items: ['🇮🇷','🇺🇸','🇬🇧','🇩🇪','🇫🇷','🇮🇹','🇪🇸','🇹🇷','🇦🇪','🇸🇦','🇮🇶','🇨🇦','🇦🇺','🇯🇵','🇰🇷','🇨🇳']
+        }
+      ];
+
+      function esc(v) {
+        return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function getCookie(n) {
+        var m = document.cookie.match(new RegExp('(^| )' + n + '=([^;]+)'));
+        return m ? decodeURIComponent(m[2]) : '';
+      }
+      function getBestCsrfToken() {
+        return getCookie('csrftoken') || paneCsrfToken || '';
+      }
+
+      function parseTime(v) {
+        var t = String(v || '');
+        var i = t.indexOf('-');
+        return i > 0 ? t.slice(0, i).trim() : t.slice(0, 5);
+      }
+
+      function parseDate(v) {
+        var t = String(v || '');
+        var i = t.indexOf('-');
+        return i > 0 ? t.slice(i + 1).trim() : '';
+      }
+
+      function renderContextMetaHtml(createdAt, isEdited, editedAt) {
+        var createdAtText = String(createdAt || '').trim() || 'نامشخص';
+        var rows = [
+          '<div class="chat-context-meta-row">' +
+            '<span class="chat-context-meta-label">تاریخ ارسال</span>' +
+            '<span class="chat-context-meta-value">' + esc(createdAtText) + '</span>' +
+          '</div>'
+        ];
+        if (isEdited) {
+          var editedAtText = String(editedAt || '').trim() || 'نامشخص';
+          rows.push(
+            '<div class="chat-context-meta-row">' +
+              '<span class="chat-context-meta-label">ویرایش شده</span>' +
+              '<span class="chat-context-meta-value">' + esc(editedAtText) + '</span>' +
+            '</div>'
+          );
+        }
+        return rows.join('');
+      }
+
+      function ensureDateChip(payloadOrCreatedAt) {
+        var d = '';
+        if (payloadOrCreatedAt && typeof payloadOrCreatedAt === 'object') {
+          d = String(payloadOrCreatedAt.created_at_date || '').trim();
+          if (!d) d = parseDate(payloadOrCreatedAt.created_at);
+        } else {
+          d = parseDate(payloadOrCreatedAt);
+        }
+        if (!d) return;
+        var chips = chatBox.querySelectorAll('.chat-date-chip');
+        var last = chips.length ? chips[chips.length - 1] : null;
+        if (!last || last.textContent !== d) {
+          var chip = document.createElement('div');
+          chip.className = 'chat-date-chip';
+          chip.textContent = d;
+          chatBox.appendChild(chip);
+        }
+      }
+
+      function rebuildDateChips() {
+        chatBox.querySelectorAll('.chat-date-chip').forEach(function (chip) { chip.remove(); });
+        var currentDateLabel = null;
+        chatBox.querySelectorAll('.chat-msg-wrap').forEach(function (row) {
+          var createdAt = row.getAttribute('data-created-at') || '';
+          var d = parseDate(createdAt);
+          if (!d) return;
+          if (d !== currentDateLabel) {
+            var chip = document.createElement('div');
+            chip.className = 'chat-date-chip';
+            chip.textContent = d;
+            chatBox.insertBefore(chip, row);
+            currentDateLabel = d;
+          }
+        });
+      }
+
+      function renderReplyBlock(reply) {
+        if (!reply) return '';
+        return '<div class="message-reply" data-reply-message-id="' + esc(reply.id || '') + '"><div class="message-reply-author">' +
+          esc(reply.sender_username || '') +
+          '</div><div class="message-reply-text">' +
+          esc(reply.text || '') +
+          '</div></div>';
+      }
+
+      function renderVoiceNoteHtml(audioUrl) {
+        var safeUrl = esc(audioUrl || '');
+        return '<div class="voice-note" data-audio-src="' + safeUrl + '">' +
+          '<button type="button" class="voice-note-play" aria-label="Play voice"></button>' +
+          '<div class="voice-note-body">' +
+            '<div class="voice-note-wave"><div class="voice-note-progress"></div></div>' +
+            '<div class="voice-note-meta">' +
+              '<span class="voice-note-duration">0:00</span>' +
+              '<span class="voice-note-chip">Voice</span>' +
+            '</div>' +
+          '</div>' +
+          '<audio class="message-audio" preload="metadata"><source src="' + safeUrl + '"></audio>' +
+        '</div>';
+      }
+
+      function renderMessageBodyHtml(payload) {
+        if (payload.is_deleted) {
+          return '<p>این پیام حذف شده است</p>';
+        }
+        if (payload.file_url) {
+          var safeUrl = esc(payload.file_url);
+          var safeName = esc(String(payload.file_name || payload.file_url).split('/').pop());
+          if (String(payload.file_data_type || '').toLowerCase() === 'image') {
+            return '<button type="button" class="message-image-btn" data-gallery-src="' + safeUrl +
+              '" data-gallery-name="' + safeName + '"><img class="message-image" src="' + safeUrl +
+              '" alt="' + safeName + '" loading="lazy" decoding="async"></button>';
+          }
+          if (String(payload.file_data_type || '').toLowerCase() === 'music') {
+            return renderVoiceNoteHtml(safeUrl);
+          }
+          return '<p><a class="message-file-link" href="' + safeUrl + '" target="_blank" rel="noopener">' +
+            '<span>📎</span><span>' + safeName + '</span></a></p>';
+        }
+        return '<p>' + esc(payload.message || '') + '</p>';
+      }
+
+      function renderSenderAvatarHtml(payload, isSelf) {
+        if (roomType !== 'GROUP' || isSelf) return '';
+        var avatarUrl = String(payload.avatar_url || '').trim();
+        if (avatarUrl) {
+          return '<img class="msg-avatar" src="' + esc(avatarUrl) + '" alt="' + esc(payload.username || '') + '" loading="lazy" decoding="async">';
+        }
+        var initial = String(payload.username || '').trim();
+        initial = initial ? initial.charAt(0) : '👤';
+        return '<span class="msg-avatar-fallback">' + esc(initial) + '</span>';
+      }
+
+      function markSeen(messageId, seenIds) {
+        var el = chatBox.querySelector('.chat-msg-wrap[data-message-id="' + messageId + '"] .message-ticks');
+        if (!el) return;
+        var seen = Array.isArray(seenIds) && seenIds.length > 0;
+        if (seen) {
+          locallySeenMessageIds[String(messageId)] = true;
+        }
+        el.textContent = seen ? '✓✓' : '✓';
+        el.classList.toggle('seen', seen);
+      }
+
+      function applySeenStateToRow(row, seenIds) {
+        if (!row) return;
+        var el = row.querySelector('.message-ticks');
+        if (!el) return;
+        var seen = Array.isArray(seenIds) && seenIds.length > 0;
+        var messageId = row.getAttribute('data-message-id') || '';
+        if (seen && messageId) {
+          locallySeenMessageIds[String(messageId)] = true;
+        }
+        el.textContent = seen ? '✓✓' : '✓';
+        el.classList.toggle('seen', seen);
+      }
+
+      function markMessageDeleted(messageId) {
+        var row = chatBox.querySelector('.chat-msg-wrap[data-message-id="' + messageId + '"]');
+        if (row) {
+          row.setAttribute('data-message-text', 'این پیام حذف شده است');
+          row.setAttribute('data-is-deleted', '1');
+          row.setAttribute('data-is-edited', '0');
+          row.setAttribute('data-edited-at', '');
+          row.setAttribute('data-has-file', '0');
+          row.setAttribute('data-file-url', '');
+          row.setAttribute('data-file-name', '');
+          row.setAttribute('data-file-type', '');
+          var p = row.querySelector('.message-content p');
+          var imageBtn = row.querySelector('.message-image-btn');
+          var fileLink = row.querySelector('.message-file-link');
+          if (imageBtn) {
+            imageBtn.outerHTML = '<p>این پیام حذف شده است</p>';
+          } else if (fileLink && fileLink.parentNode) {
+            fileLink.parentNode.outerHTML = '<p>این پیام حذف شده است</p>';
+          } else if (p) {
+            p.textContent = 'این پیام حذف شده است';
+          }
+          var editedTag = row.querySelector('.message-edited');
+          if (editedTag) editedTag.remove();
+        }
+
+        // Realtime fix: update all reply previews that point to this deleted message.
+        var replyBlocks = chatBox.querySelectorAll('.message-reply[data-reply-message-id="' + messageId + '"] .message-reply-text');
+        replyBlocks.forEach(function (el) {
+          el.textContent = 'این پیام حذف شده است';
+        });
+      }
+
+      function renderEditedBadge(editedAt) {
+        var tooltip = editedAt ? ('زمان ویرایش: ' + editedAt) : 'ویرایش شده';
+        return '<span class="message-edited" title="' + esc(tooltip) + '">ویرایش شده</span>';
+      }
+
+      function markMessageEdited(messageId, newText, editedAt) {
+        var row = chatBox.querySelector('.chat-msg-wrap[data-message-id="' + messageId + '"]');
+        if (!row) return;
+        if (row.getAttribute('data-is-deleted') === '1') return;
+        row.setAttribute('data-message-text', newText || '');
+        row.setAttribute('data-is-edited', '1');
+        row.setAttribute('data-edited-at', editedAt || '');
+        var p = row.querySelector('.message-content p');
+        if (!p) return;
+        p.textContent = newText || '';
+        var meta = row.querySelector('.message-meta');
+        if (!meta) return;
+        var editedTag = meta.querySelector('.message-edited');
+        if (editedTag) {
+          editedTag.title = editedAt ? ('زمان ویرایش: ' + editedAt) : 'ویرایش شده';
+        } else {
+          meta.insertAdjacentHTML('afterbegin', renderEditedBadge(editedAt || ''));
+        }
+        if (contextMessageEl && String(contextMessageEl.getAttribute('data-message-id') || '') === String(messageId)) {
+          contextMeta.innerHTML = renderContextMetaHtml(
+            row.getAttribute('data-created-at') || '',
+            true,
+            editedAt || ''
+          );
+        }
+      }
+
+      function appendMessage(payload) {
+        var id = parseInt(payload.id || payload.message_id || payload.file_id || '0', 10);
+        if (id && renderedMessageIds[id]) return;
+
+        if (id) {
+          renderedMessageIds[id] = true;
+          if (id > lastMessageId) lastMessageId = id;
+        }
+
+        ensureDateChip(payload);
+
+        var isSelf = payload.username === userUsername;
+        var avatarHtml = renderSenderAvatarHtml(payload, isSelf);
+        var bodyHtml = renderMessageBodyHtml(payload);
+
+        var w = document.createElement('div');
+        w.className = 'chat-msg-wrap';
+        if (roomType === 'GROUP' && !isSelf) w.classList.add('with-avatar');
+        w.setAttribute('data-message-id', String(id || ''));
+        w.setAttribute('data-sender-username', payload.username || '');
+        w.setAttribute('data-message-text', payload.is_deleted ? 'این پیام حذف شده است' : (payload.message || ''));
+        w.setAttribute('data-created-at', String(payload.created_at || ''));
+        w.setAttribute('data-avatar-url', String(payload.avatar_url || ''));
+        w.setAttribute('data-file-url', String(payload.file_url || ''));
+        w.setAttribute('data-file-name', String(payload.file_name || ''));
+        w.setAttribute('data-file-type', String(payload.file_data_type || ''));
+        w.setAttribute('data-is-deleted', payload.is_deleted ? '1' : '0');
+        w.setAttribute('data-is-edited', payload.is_edited ? '1' : '0');
+        w.setAttribute('data-edited-at', String(payload.edited_at || ''));
+        w.setAttribute('data-has-file', payload.file_url ? '1' : '0');
+        w.innerHTML =
+          avatarHtml +
+          '<div class="message ' + (isSelf ? 'self' : '') + '">' +
+          '<div class="message-content' + (payload.reply_to ? ' has-reply' : '') + '">' +
+          renderReplyBlock(payload.reply_to) +
+          bodyHtml +
+          '<div class="message-meta">' +
+          ((!payload.is_deleted && payload.is_edited) ? renderEditedBadge(payload.edited_at || '') : '') +
+          '<span>' + esc(parseTime(payload.created_at)) + '</span>' +
+          (isSelf ? '<span class="message-ticks">✓</span>' : '') +
+          '</div></div></div>';
+
+        chatBox.appendChild(w);
+        bindAllVoiceNotes(w);
+        if (isSelf) {
+          applySeenStateToRow(w, payload.seen_by_others_ids || []);
+        } else {
+          observeRowForSeen(w);
+        }
+        messagesBody.scrollTop = messagesBody.scrollHeight;
+      }
+
+      function prependOlderMessages(messages) {
+        if (!Array.isArray(messages) || !messages.length) return;
+        for (var i = messages.length - 1; i >= 0; i--) {
+          var payload = messages[i];
+          var id = parseInt(payload.id || payload.message_id || payload.file_id || '0', 10);
+          if (id && renderedMessageIds[id]) continue;
+          if (id) {
+            renderedMessageIds[id] = true;
+            if (!oldestMessageId || id < oldestMessageId) oldestMessageId = id;
+            if (!lastMessageId || id > lastMessageId) lastMessageId = id;
+          }
+
+          var isSelf = payload.username === userUsername;
+          var avatarHtml = renderSenderAvatarHtml(payload, isSelf);
+          var bodyHtml = renderMessageBodyHtml(payload);
+
+          var w = document.createElement('div');
+          w.className = 'chat-msg-wrap';
+          if (roomType === 'GROUP' && !isSelf) w.classList.add('with-avatar');
+          w.setAttribute('data-message-id', String(id || ''));
+          w.setAttribute('data-sender-username', payload.username || '');
+          w.setAttribute('data-message-text', payload.is_deleted ? 'این پیام حذف شده است' : (payload.message || ''));
+          w.setAttribute('data-created-at', String(payload.created_at || ''));
+          w.setAttribute('data-avatar-url', String(payload.avatar_url || ''));
+          w.setAttribute('data-file-url', String(payload.file_url || ''));
+          w.setAttribute('data-file-name', String(payload.file_name || ''));
+          w.setAttribute('data-file-type', String(payload.file_data_type || ''));
+          w.setAttribute('data-is-deleted', payload.is_deleted ? '1' : '0');
+          w.setAttribute('data-is-edited', payload.is_edited ? '1' : '0');
+          w.setAttribute('data-edited-at', String(payload.edited_at || ''));
+          w.setAttribute('data-has-file', payload.file_url ? '1' : '0');
+          w.innerHTML =
+            avatarHtml +
+            '<div class="message ' + (isSelf ? 'self' : '') + '">' +
+            '<div class="message-content' + (payload.reply_to ? ' has-reply' : '') + '">' +
+            renderReplyBlock(payload.reply_to) +
+            bodyHtml +
+            '<div class="message-meta">' +
+            ((!payload.is_deleted && payload.is_edited) ? renderEditedBadge(payload.edited_at || '') : '') +
+            '<span>' + esc(parseTime(payload.created_at)) + '</span>' +
+            (isSelf ? '<span class="message-ticks">✓</span>' : '') +
+            '</div></div></div>';
+          if (isSelf) {
+            applySeenStateToRow(w, payload.seen_by_others_ids || []);
+          } else {
+            observeRowForSeen(w);
+          }
+          bindAllVoiceNotes(w);
+          chatBox.insertBefore(w, chatBox.firstChild);
+        }
+        rebuildDateChips();
+      }
+
+      function setOlderLoaderVisible(visible) {
+        if (!chatHistoryLoader) return;
+        chatHistoryLoader.classList.toggle('open', !!visible);
+      }
+
+      function loadOlderMessages() {
+        if (!hasOlderMessages || isLoadingOlderMessages || !oldestMessageId) {
+          return Promise.resolve({ loadedCount: 0 });
+        }
+        isLoadingOlderMessages = true;
+        setOlderLoaderVisible(true);
+        var beforeId = oldestMessageId;
+        var previousHeight = messagesBody.scrollHeight;
+        var previousTop = messagesBody.scrollTop;
+        return fetch(roomMessagesAjaxUrl + '?before_id=' + encodeURIComponent(String(beforeId)) + '&limit=40', {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        }).then(function (r) {
+          return r.json().catch(function () { return null; });
+        }).then(function (d) {
+          if (!(d && d.success && Array.isArray(d.messages))) return { loadedCount: 0 };
+          var loadedCount = d.messages.length;
+          prependOlderMessages(d.messages);
+          hasOlderMessages = !!d.has_more;
+          if (!hasOlderMessages) {
+            setOlderLoaderVisible(false);
+          }
+          var newHeight = messagesBody.scrollHeight;
+          messagesBody.scrollTop = newHeight - previousHeight + previousTop;
+          return { loadedCount: loadedCount };
+        }).catch(function () {
+          // keep silent on unstable network
+          return { loadedCount: 0 };
+        }).finally(function () {
+          isLoadingOlderMessages = false;
+          if (hasOlderMessages) {
+            setOlderLoaderVisible(false);
+          }
+        });
+      }
+
+      function setReplyDraft(row) {
+        if (!row) return;
+        replyToId = row.getAttribute('data-message-id');
+        var author = row.getAttribute('data-sender-username') || '';
+        var text = row.getAttribute('data-message-text') || '';
+        replyDraftAuthor.textContent = author;
+        replyDraftText.textContent = text;
+        replyDraft.classList.add('open');
+        messageInput.focus();
+      }
+
+      function clearReplyDraft() {
+        replyToId = null;
+        replyDraft.classList.remove('open');
+      }
+
+      function formatVoiceDuration(totalSec) {
+        var sec = Math.max(0, parseInt(totalSec || 0, 10));
+        var mins = Math.floor(sec / 60);
+        var rem = sec % 60;
+        return mins + ':' + String(rem).padStart(2, '0');
+      }
+
+      function stopVoiceStream() {
+        if (voiceStream) {
+          voiceStream.getTracks().forEach(function (track) {
+            track.stop();
+          });
+        }
+        voiceStream = null;
+      }
+
+      function clearVoiceRecordingTimer() {
+        if (voiceRecordingTimer) {
+          clearInterval(voiceRecordingTimer);
+          voiceRecordingTimer = null;
+        }
+      }
+
+      function clearVoiceDraft() {
+        voiceDraftFile = null;
+        voiceDraftDurationSec = 0;
+        isRecordingVoice = false;
+        voiceChunks = [];
+        clearVoiceRecordingTimer();
+        if (voiceDraft) voiceDraft.classList.remove('open');
+        if (voiceDraftText) voiceDraftText.textContent = 'هنوز ویسی ضبط نشده است';
+        messageInput.disabled = false;
+        stopVoiceStream();
+        updateSendButtonState();
+      }
+
+      function setVoiceDraftStatus(title, text, keepOpen) {
+        if (voiceDraftText) voiceDraftText.textContent = text || '';
+        if (voiceDraft) voiceDraft.classList.toggle('open', keepOpen !== false);
+      }
+
+      function stopActiveVoicePlayback(exceptAudio) {
+        chatBox.querySelectorAll('.voice-note.is-playing').forEach(function (noteEl) {
+          var audioEl = noteEl.querySelector('.message-audio');
+          if (!audioEl || audioEl === exceptAudio) return;
+          audioEl.pause();
+          noteEl.classList.remove('is-playing');
+          var playBtn = noteEl.querySelector('.voice-note-play');
+          if (playBtn) playBtn.setAttribute('aria-label', 'Play voice');
+        });
+      }
+
+      function bindVoiceNote(noteEl) {
+        if (!noteEl || noteEl.__voiceBound) return;
+        var audioEl = noteEl.querySelector('.message-audio');
+        var playBtn = noteEl.querySelector('.voice-note-play');
+        var progressEl = noteEl.querySelector('.voice-note-progress');
+        var durationEl = noteEl.querySelector('.voice-note-duration');
+        if (!audioEl || !playBtn || !progressEl || !durationEl) return;
+
+        noteEl.__voiceBound = true;
+
+        function refreshProgress() {
+          var duration = audioEl.duration || 0;
+          var current = audioEl.currentTime || 0;
+          if (duration > 0) {
+            progressEl.style.width = Math.max(0, Math.min(100, (current / duration) * 100)) + '%';
+            durationEl.textContent = formatVoiceDuration(current);
+          } else {
+            progressEl.style.width = '0%';
+            durationEl.textContent = '0:00';
+          }
+        }
+
+        audioEl.addEventListener('loadedmetadata', function () {
+          durationEl.textContent = formatVoiceDuration(audioEl.duration || 0);
+        });
+        audioEl.addEventListener('timeupdate', refreshProgress);
+        audioEl.addEventListener('ended', function () {
+          noteEl.classList.remove('is-playing');
+          playBtn.setAttribute('aria-label', 'Play voice');
+          progressEl.style.width = '0%';
+          durationEl.textContent = formatVoiceDuration(audioEl.duration || 0);
+          audioEl.currentTime = 0;
+          if (activeVoiceAudio === audioEl) activeVoiceAudio = null;
+        });
+        audioEl.addEventListener('pause', function () {
+          if (audioEl.ended) return;
+          noteEl.classList.remove('is-playing');
+          playBtn.setAttribute('aria-label', 'Play voice');
+        });
+        audioEl.addEventListener('play', function () {
+          noteEl.classList.add('is-playing');
+          playBtn.setAttribute('aria-label', 'Pause voice');
+          activeVoiceAudio = audioEl;
+        });
+
+        playBtn.addEventListener('click', function () {
+          if (audioEl.paused) {
+            stopActiveVoicePlayback(audioEl);
+            audioEl.play().catch(function () {});
+          } else {
+            audioEl.pause();
+          }
+        });
+      }
+
+      function bindAllVoiceNotes(scope) {
+        var root = scope || chatBox;
+        if (!root || !root.querySelectorAll) return;
+        root.querySelectorAll('.voice-note').forEach(bindVoiceNote);
+      }
+
+      function getSupportedVoiceMimeType() {
+        if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) {
+          return '';
+        }
+        var candidates = [
+          'audio/webm;codecs=opus',
+          'audio/ogg;codecs=opus',
+          'audio/webm',
+          'audio/ogg',
+          'audio/mp4'
+        ];
+        for (var i = 0; i < candidates.length; i++) {
+          if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
+        }
+        return '';
+      }
+
+      function mimeTypeToExtension(mimeType) {
+        var mime = String(mimeType || '').toLowerCase();
+        if (mime.indexOf('ogg') >= 0 || mime.indexOf('opus') >= 0) return 'ogg';
+        if (mime.indexOf('mp4') >= 0 || mime.indexOf('m4a') >= 0) return 'm4a';
+        return 'webm';
+      }
+
+      function updateRecordingUi() {
+        if (!isRecordingVoice) return;
+        var elapsed = Math.max(0, Math.round((Date.now() - voiceRecordingStartedAt) / 1000));
+        voiceDraftDurationSec = elapsed;
+        setVoiceDraftStatus('', 'در حال ضبط • ' + formatVoiceDuration(elapsed));
+        messageInput.disabled = true;
+        messageInput.value = '';
+        sendButton.textContent = '■';
+      }
+
+      async function startVoiceRecording() {
+        if (isRecordingVoice || voiceDraftFile) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          quickToast('مرورگر از ضبط ویس پشتیبانی نمی‌کند');
+          return;
+        }
+        try {
+          voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          voiceChunks = [];
+          var mimeType = getSupportedVoiceMimeType();
+          mediaRecorder = mimeType ? new MediaRecorder(voiceStream, { mimeType: mimeType }) : new MediaRecorder(voiceStream);
+          mediaRecorder.ondataavailable = function (event) {
+            if (event.data && event.data.size > 0) {
+              voiceChunks.push(event.data);
+            }
+          };
+          mediaRecorder.onstop = function () {
+            clearVoiceRecordingTimer();
+            var actualMime = mediaRecorder && mediaRecorder.mimeType ? mediaRecorder.mimeType : mimeType;
+            var blob = new Blob(voiceChunks, { type: actualMime || 'audio/webm' });
+            if (!blob.size) {
+              clearVoiceDraft();
+              quickToast('ویسی ضبط نشد');
+              return;
+            }
+            var ext = mimeTypeToExtension(actualMime);
+            voiceDraftFile = new File([blob], 'voice-' + Date.now() + '.' + ext, {
+              type: actualMime || 'audio/webm'
+            });
+            isRecordingVoice = false;
+            stopVoiceStream();
+            messageInput.disabled = true;
+            messageInput.value = '';
+            setVoiceDraftStatus('', 'آماده ارسال • ' + formatVoiceDuration(voiceDraftDurationSec));
+            updateSendButtonState();
+          };
+          mediaRecorder.onerror = function () {
+            clearVoiceDraft();
+            quickToast('خطا در ضبط ویس');
+          };
+          mediaRecorder.start();
+          isRecordingVoice = true;
+          voiceRecordingStartedAt = Date.now();
+          updateRecordingUi();
+          clearVoiceRecordingTimer();
+          voiceRecordingTimer = setInterval(updateRecordingUi, 500);
+        } catch (err) {
+          clearVoiceDraft();
+          quickToast('اجازه دسترسی به میکروفن داده نشده است');
+        }
+      }
+
+      function stopVoiceRecording() {
+        if (!isRecordingVoice || !mediaRecorder) return;
+        if (mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+      }
+
+      function enterEditMode(messageId, currentText) {
+        editingMessageId = messageId ? String(messageId) : null;
+        editingOriginalText = currentText || '';
+        if (!editingMessageId) return;
+        editDraftText.textContent = editingOriginalText || '...';
+        editDraft.classList.add('open');
+        clearReplyDraft();
+        clearVoiceDraft();
+        messageInput.value = editingOriginalText || '';
+        messageInput.focus();
+        updateSendButtonState();
+      }
+
+      function exitEditMode() {
+        editingMessageId = null;
+        editingOriginalText = '';
+        editDraft.classList.remove('open');
+        updateSendButtonState();
+      }
+
+      function insertAtCursor(input, text) {
+        var start = input.selectionStart || 0;
+        var end = input.selectionEnd || 0;
+        var current = input.value || '';
+        input.value = current.slice(0, start) + text + current.slice(end);
+        var nextPos = start + text.length;
+        input.selectionStart = nextPos;
+        input.selectionEnd = nextPos;
+        input.focus();
+      }
+
+      function closeEmojiPicker() {
+        emojiPicker.classList.remove('open');
+      }
+
+      function updateSendButtonState() {
+        if (!sendButton || !messageInput) return;
+        if (isRecordingVoice) {
+          sendButton.textContent = '■';
+          return;
+        }
+        if (voiceDraftFile) {
+          sendButton.textContent = '➤';
+          return;
+        }
+        var hasText = !!String(messageInput.value || '').trim();
+        sendButton.textContent = (hasText || editingMessageId) ? '➤' : '🎤';
+      }
+
+      function flushSeenQueue() {
+        if (seenInFlight) return;
+        var ids = Object.keys(seenQueue);
+        if (!ids.length) return;
+        if (document.visibilityState !== 'visible') return;
+
+        seenInFlight = true;
+        var csrf = getBestCsrfToken();
+        var body = new URLSearchParams();
+        body.set('csrfmiddlewaretoken', csrf);
+        body.set('message_ids', ids.join(','));
+
+        fetch(roomMarkSeenAjaxUrl, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': csrf,
+            'X-Csrftoken': csrf
+          },
+          body: body.toString()
+        }).then(function (r) {
+          return r.json().catch(function () { return null; });
+        }).then(function (d) {
+          ids.forEach(function (id) {
+            delete seenQueue[id];
+          });
+          if (d && d.success && Array.isArray(d.updated_ids)) {
+            d.updated_ids.forEach(function (id) {
+              locallySeenMessageIds[String(id)] = true;
+            });
+          }
+        }).catch(function () {
+          // Keep queued ids for retry.
+        }).finally(function () {
+          seenInFlight = false;
+          if (Object.keys(seenQueue).length) {
+            setTimeout(flushSeenQueue, 400);
+          }
+        });
+      }
+
+      function queueSeenMessage(rowOrId) {
+        var messageId = '';
+        var sender = '';
+        if (typeof rowOrId === 'string' || typeof rowOrId === 'number') {
+          messageId = String(rowOrId || '');
+        } else if (rowOrId) {
+          messageId = String(rowOrId.getAttribute('data-message-id') || '');
+          sender = String(rowOrId.getAttribute('data-sender-username') || '');
+        }
+        if (!messageId) return;
+        if (sender && sender === userUsername) return;
+        if (locallySeenMessageIds[messageId]) return;
+        seenQueue[messageId] = true;
+        flushSeenQueue();
+      }
+
+      function observeRowForSeen(row) {
+        if (!row) return;
+        var sender = String(row.getAttribute('data-sender-username') || '');
+        if (!sender || sender === userUsername) return;
+        if (!seenObserver) {
+          queueSeenMessage(row);
+          return;
+        }
+        seenObserver.observe(row);
+      }
+
+      function observeExistingRowsForSeen() {
+        chatBox.querySelectorAll('.chat-msg-wrap').forEach(function (row) {
+          observeRowForSeen(row);
+        });
+      }
+
+      function goBackToChatList() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'chat-pane-back' }, window.location.origin);
+            var parentDoc = window.parent.document;
+            if (parentDoc) {
+              var root = parentDoc.querySelector('.chat-telegram-root');
+              if (root) root.classList.remove('chat-mobile-room-open');
+              var fab = parentDoc.getElementById('chatFab');
+              if (fab) fab.classList.remove('chat-fab-hidden');
+            }
+            return;
+          }
+        } catch (e) {}
+        window.location.href = "{% url 'chat:home' %}";
+      }
+
+      function renderEmojiPicker() {
+        if (!emojiPicker) return;
+        emojiPicker.innerHTML = '';
+        emojiGroups.forEach(function (group) {
+          var title = document.createElement('div');
+          title.className = 'tg-emoji-section-title';
+          title.textContent = group.title;
+          emojiPicker.appendChild(title);
+
+          group.items.forEach(function (emojiChar) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tg-emoji-item';
+            btn.textContent = emojiChar;
+            btn.addEventListener('click', function () {
+              insertAtCursor(messageInput, emojiChar);
+            });
+            emojiPicker.appendChild(btn);
+          });
+        });
+      }
+
+      function sendText() {
+        var m = (messageInput.value || '').trim();
+        if (!m && voiceDraftFile) {
+          sendFile(voiceDraftFile);
+          return;
+        }
+        if (!m && isRecordingVoice) {
+          stopVoiceRecording();
+          return;
+        }
+        if (!m && !editingMessageId) {
+          startVoiceRecording();
+          return;
+        }
+        if (!m) return;
+        if (isSendingText) return;
+
+        var now = Date.now();
+        var fingerprint = [
+          editingMessageId ? 'edit' : 'new',
+          replyToId || '',
+          m
+        ].join('||');
+        if (lastSendFingerprint === fingerprint && (now - lastSendAt) < 500) {
+          return;
+        }
+        lastSendFingerprint = fingerprint;
+        lastSendAt = now;
+
+        if (editingMessageId) {
+          isSendingText = true;
+          var csrfEdit = getBestCsrfToken();
+          var bodyEdit = new URLSearchParams();
+          bodyEdit.set('csrfmiddlewaretoken', csrfEdit);
+          bodyEdit.set('message', m);
+
+          fetch('/chat/edit_message/' + encodeURIComponent(String(editingMessageId)) + '/', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+              'X-Requested-With': 'XMLHttpRequest',
+              'X-CSRFToken': csrfEdit,
+              'X-Csrftoken': csrfEdit
+            },
+            body: bodyEdit.toString()
+          }).then(function (r) {
+            return r.json().catch(function () { return null; });
+          }).then(function (d) {
+            if (d && d.success) {
+              markMessageEdited(editingMessageId, d.message || m);
+              messageInput.value = '';
+              exitEditMode();
+              updateSendButtonState();
+              return;
+            }
+            quickToast((d && d.message) ? d.message : 'ویرایش پیام ناموفق بود');
+          }).catch(function () {
+            quickToast('خطا در ویرایش پیام');
+          }).finally(function () {
+            isSendingText = false;
+          });
+          return;
+        }
+
+        var payload = { message: m };
+        if (replyToId) payload.reply_to_id = replyToId;
+
+        if (chatSocket && chatSocket.readyState === WebSocket.OPEN && !usingHttpFallback) {
+          isSendingText = true;
+          chatSocket.send(JSON.stringify(payload));
+          messageInput.value = '';
+          clearReplyDraft();
+          updateSendButtonState();
+          messageInput.focus();
+          setTimeout(function () {
+            isSendingText = false;
+          }, 220);
+          return;
+        }
+
+        isSendingText = true;
+        var csrf = getBestCsrfToken();
+        var body = new URLSearchParams();
+        body.set('csrfmiddlewaretoken', csrf);
+        body.set('message', m);
+        if (replyToId) body.set('reply_to_id', String(replyToId));
+
+        fetch(roomMessagesAjaxUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': csrf
+          },
+          body: body.toString()
+        }).then(function (r) {
+          return r.json().catch(function () { return null; });
+        }).then(function (d) {
+          if (d && d.success && d.message) {
+            appendMessage(d.message);
+            messageInput.value = '';
+            clearReplyDraft();
+            updateSendButtonState();
+            messageInput.focus();
+          }
+        }).catch(function () {
+          // Silent network fail in fallback mode.
+        }).finally(function () {
+          isSendingText = false;
+        });
+      }
+
+      function sendFile(f) {
+        if (!f) return;
+
+        if (chatSocket && chatSocket.readyState === WebSocket.OPEN && !usingHttpFallback) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            var payload = {
+              file_data: {
+                name: f.name,
+                content: String(reader.result || '').split(',')[1] || ''
+              }
+            };
+            if (replyToId) payload.reply_to_id = replyToId;
+            chatSocket.send(JSON.stringify(payload));
+            clearReplyDraft();
+            clearVoiceDraft();
+            messageInput.focus();
+          };
+          reader.readAsDataURL(f);
+          return;
+        }
+
+        var csrf = getBestCsrfToken();
+        var fd = new FormData();
+        fd.append('csrfmiddlewaretoken', csrf);
+        fd.append('file', f);
+        if (replyToId) fd.append('reply_to_id', String(replyToId));
+
+        fetch(roomMessagesAjaxUrl, {
+          method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': csrf
+          },
+          body: fd
+        }).then(function (r) {
+          return r.json().catch(function () { return null; });
+        }).then(function (d) {
+          if (d && d.success && d.message) {
+            appendMessage(d.message);
+            clearReplyDraft();
+            clearVoiceDraft();
+            messageInput.focus();
+          }
+        }).catch(function () {
+          // Silent network fail in fallback mode.
+        });
+      }
+
+      function scheduleHttpPoll(delayMs) {
+        if (httpPollTimer) clearTimeout(httpPollTimer);
+        httpPollTimer = setTimeout(pollHttp, delayMs || 2500);
+      }
+
+      function pollHttp() {
+        if (!usingHttpFallback) return;
+        if (!navigator.onLine) {
+          scheduleHttpPoll(5000);
+          return;
+        }
+        fetch(roomMessagesAjaxUrl + '?after_id=' + encodeURIComponent(String(lastMessageId)), {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        }).then(function (r) {
+          return r.json().catch(function () { return null; });
+        }).then(function (d) {
+          if (d && d.success && Array.isArray(d.messages)) {
+            d.messages.forEach(appendMessage);
+          }
+        }).catch(function () {
+          // Network can be unstable on production; keep fallback alive quietly.
+        }).finally(function () {
+          if (usingHttpFallback) scheduleHttpPoll(2500);
+        });
+      }
+
+      function scheduleSocketReconnect() {
+        if (!usingHttpFallback || wsPermanentlyDisabledUntilReload) return;
+        if (!navigator.onLine) return;
+        if (wsReconnectTimer) clearTimeout(wsReconnectTimer);
+
+        wsReconnectAttempt += 1;
+        var delay = Math.min(30000, 2000 * Math.pow(1.8, Math.max(0, wsReconnectAttempt - 1)));
+        wsReconnectTimer = setTimeout(function () {
+          connectSocket();
+        }, delay);
+      }
+
+      function connectSocket() {
+        if (wsPermanentlyDisabledUntilReload) return;
+        if (!navigator.onLine) {
+          usingHttpFallback = true;
+          scheduleHttpPoll(3000);
+          return;
+        }
+        if (chatSocket && (chatSocket.readyState === WebSocket.OPEN || chatSocket.readyState === WebSocket.CONNECTING)) {
+          return;
+        }
+
+        var wsScheme = (window.location.protocol === 'https:') ? 'wss' : 'ws';
+        // Important: connect only once per iframe boot.
+        try {
+          chatSocket = new WebSocket(wsScheme + '://' + window.location.host + '/ws/chat/' + roomSlug + '/');
+        } catch (e) {
+          usingHttpFallback = true;
+          scheduleHttpPoll(1500);
+          scheduleSocketReconnect();
+          return;
+        }
+
+        chatSocket.onopen = function () {
+          usingHttpFallback = false;
+          wsReconnectAttempt = 0;
+          if (wsReconnectTimer) {
+            clearTimeout(wsReconnectTimer);
+            wsReconnectTimer = null;
+          }
+          if (httpPollTimer) {
+            clearTimeout(httpPollTimer);
+            httpPollTimer = null;
+          }
+        };
+
+        chatSocket.onmessage = function (e) {
+          var d = {};
+          try { d = JSON.parse(e.data); } catch (_) { return; }
+          if (d.type === 'message_deleted' && d.message_id) {
+            markMessageDeleted(d.message_id);
+            return;
+          }
+          if (d.type === 'message_edited' && d.message_id) {
+            markMessageEdited(d.message_id, d.message || '', d.edited_at || '');
+          if (editingMessageId && String(editingMessageId) === String(d.message_id)) {
+            messageInput.value = '';
+            exitEditMode();
+            updateSendButtonState();
+          }
+            return;
+          }
+          if (d.message || d.file_url) {
+            appendMessage(d);
+            return;
+          }
+          if (d.message_id && d.seen_by_others_ids !== undefined) {
+            markSeen(d.message_id, d.seen_by_others_ids);
+          }
+        };
+
+        chatSocket.onclose = function () {
+          usingHttpFallback = true;
+          scheduleHttpPoll(500);
+          scheduleSocketReconnect();
+        };
+      }
+
+      function focusSearchMatch() {
+        if (searchIndex < 0 || searchIndex >= searchMatches.length) return;
+        searchMatches.forEach(function (el) { el.classList.remove('message-highlight'); });
+        var el = searchMatches[searchIndex];
+        el.classList.add('message-highlight');
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        searchCount.textContent = (searchIndex + 1) + '/' + searchMatches.length;
+      }
+
+      async function updateSearch() {
+        var currentToken = ++searchRunToken;
+        searchMatches.forEach(function (el) { el.classList.remove('message-highlight'); });
+        searchMatches = [];
+        searchIndex = -1;
+
+        var q = (searchInput.value || '').trim().toLowerCase();
+        if (!q) {
+          searchCount.textContent = '0/0';
+          return;
+        }
+
+        function collectMatches() {
+          var found = [];
+          chatBox.querySelectorAll('.chat-msg-wrap .message-content p').forEach(function (p) {
+            var t = (p.textContent || '').toLowerCase();
+            if (t.indexOf(q) >= 0) found.push(p.closest('.chat-msg-wrap'));
+          });
+          return found;
+        }
+
+        searchMatches = collectMatches();
+        if (!searchMatches.length && hasOlderMessages) {
+          searchCount.textContent = '...';
+          var pageLoads = 0;
+          while (currentToken === searchRunToken && hasOlderMessages && !searchMatches.length && pageLoads < 20) {
+            var res = await loadOlderMessages();
+            pageLoads += 1;
+            if (!res || !res.loadedCount) break;
+            searchMatches = collectMatches();
+          }
+        }
+
+        if (currentToken !== searchRunToken) return;
+        if (searchMatches.length) {
+          searchIndex = 0;
+          focusSearchMatch();
+          return;
+        }
+        searchCount.textContent = '0/0';
+      }
+
+      function openContextMenu(x, y, row) {
+        contextMessageEl = row;
+        var createdAt = row.getAttribute('data-created-at') || '';
+        var isEdited = row.getAttribute('data-is-edited') === '1';
+        var editedAt = row.getAttribute('data-edited-at') || '';
+        contextMeta.innerHTML = renderContextMetaHtml(createdAt, isEdited, editedAt);
+        var rowSender = row.getAttribute('data-sender-username') || '';
+        var isDeleted = row.getAttribute('data-is-deleted') === '1';
+        var hasFile = row.getAttribute('data-has-file') === '1';
+        var canDelete = rowSender === userUsername;
+        var canEdit = rowSender === userUsername && !isDeleted && !hasFile;
+        contextDelete.disabled = !canDelete;
+        contextDelete.style.opacity = canDelete ? '1' : '.45';
+        contextDelete.style.cursor = canDelete ? 'pointer' : 'not-allowed';
+        contextDelete.style.display = canDelete ? 'flex' : 'none';
+        contextEdit.style.display = canEdit ? 'flex' : 'none';
+
+        contextMenu.style.left = '0px';
+        contextMenu.style.top = '0px';
+        contextMenu.style.transform = 'none';
+        contextMenu.classList.add('open');
+
+        var messageEl = row.querySelector('.message');
+        var anchorRect = messageEl ? messageEl.getBoundingClientRect() : row.getBoundingClientRect();
+        var menuRect = contextMenu.getBoundingClientRect();
+        var margin = 10;
+        var gap = 8;
+
+        var isSelf = messageEl ? messageEl.classList.contains('self') : false;
+
+        // Prefer opening near message edge:
+        // - self message: open to left of bubble
+        // - other message: open to right of bubble
+        var left = isSelf
+          ? (anchorRect.left - menuRect.width - gap)
+          : (anchorRect.right + gap);
+        var top = anchorRect.top + (anchorRect.height / 2) - (menuRect.height / 2);
+
+        // If preferred side overflows, flip side.
+        if (left + menuRect.width > window.innerWidth - margin) {
+          left = anchorRect.left - menuRect.width - gap;
+        }
+        if (left < margin) {
+          left = anchorRect.right + gap;
+        }
+
+        // Final clamp in viewport.
+        left = Math.max(margin, Math.min(left, window.innerWidth - menuRect.width - margin));
+        top = Math.max(margin, Math.min(top, window.innerHeight - menuRect.height - margin));
+
+        contextMenu.style.left = left + 'px';
+        contextMenu.style.top = top + 'px';
+      }
+
+      function closeContextMenu() {
+        contextMenu.classList.remove('open');
+        contextMenu.style.transform = '';
+      }
+
+      function openDeleteConfirm(messageId) {
+        pendingDeleteMessageId = messageId ? String(messageId) : null;
+        if (!pendingDeleteMessageId) return;
+        deleteConfirmBackdrop.classList.add('open');
+      }
+
+      function closeDeleteConfirm() {
+        pendingDeleteMessageId = null;
+        deleteConfirmBackdrop.classList.remove('open');
+      }
+
+      function openEditConfirm(messageId, currentText) {
+        pendingEditMessageId = messageId ? String(messageId) : null;
+        if (!pendingEditMessageId) return;
+        editMessageInput.value = currentText || '';
+        editConfirmBackdrop.classList.add('open');
+        setTimeout(function () {
+          editMessageInput.focus();
+          editMessageInput.selectionStart = editMessageInput.value.length;
+          editMessageInput.selectionEnd = editMessageInput.value.length;
+        }, 0);
+      }
+
+      function closeEditConfirm() {
+        pendingEditMessageId = null;
+        editConfirmBackdrop.classList.remove('open');
+      }
+
+      function quickToast(msg) {
+        var id = 'chatCtxToast';
+        var el = document.getElementById(id);
+        if (!el) {
+          el = document.createElement('div');
+          el.id = id;
+          el.style.position = 'fixed';
+          el.style.bottom = '18px';
+          el.style.right = '18px';
+          el.style.background = '#0f172a';
+          el.style.color = '#e2e8f0';
+          el.style.border = '1px solid rgba(148,163,184,.25)';
+          el.style.borderRadius = '10px';
+          el.style.padding = '8px 10px';
+          el.style.fontSize = '12px';
+          el.style.zIndex = '90';
+          document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(window.__chatCtxToastTimer);
+        window.__chatCtxToastTimer = setTimeout(function () { el.style.display = 'none'; }, 1500);
+      }
+
+      function openLightbox(src, alt) {
+        if (!src || !chatLightbox || !chatLightboxImage) return;
+        chatLightboxImage.src = src;
+        chatLightboxImage.alt = alt || '';
+        chatLightbox.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        if (!chatLightbox || !chatLightboxImage) return;
+        chatLightbox.classList.remove('open');
+        chatLightboxImage.removeAttribute('src');
+        chatLightboxImage.alt = '';
+        document.body.style.overflow = '';
+      }
+
+      function clearLongPressTimer() {
+        if (longPressTimer) {
+          clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }
+      }
+
+      function beginLongPress(row, clientX, clientY) {
+        clearLongPressTimer();
+        longPressRow = row || null;
+        longPressTriggered = false;
+        longPressPoint.x = clientX || 0;
+        longPressPoint.y = clientY || 0;
+        if (!longPressRow) return;
+        longPressTimer = setTimeout(function () {
+          if (!longPressRow) return;
+          longPressTriggered = true;
+          var rect = longPressRow.getBoundingClientRect();
+          openContextMenu(
+            longPressPoint.x || (rect.left + rect.width / 2),
+            longPressPoint.y || (rect.top + rect.height / 2),
+            longPressRow
+          );
+        }, 420);
+      }
+
+      function jumpToMessageById(messageId) {
+        var targetId = String(messageId || '').trim();
+        if (!targetId) return false;
+        var row = chatBox.querySelector('.chat-msg-wrap[data-message-id="' + targetId + '"]');
+        if (!row) return false;
+        row.classList.add('message-highlight');
+        row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        setTimeout(function () {
+          row.classList.remove('message-highlight');
+        }, 1800);
+        return true;
+      }
+
+      function bootstrap() {
+        if (forceHttpFallbackHost) {
+          wsPermanentlyDisabledUntilReload = true;
+          usingHttpFallback = true;
+          scheduleHttpPoll(200);
+        }
+
+        if ('IntersectionObserver' in window) {
+          seenObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting || entry.intersectionRatio < 0.6) return;
+              if (document.visibilityState !== 'visible') return;
+              queueSeenMessage(entry.target);
+            });
+          }, {
+            root: messagesBody,
+            threshold: [0.6]
+          });
+        }
+
+        // Init rendered ids / last id
+        chatBox.querySelectorAll('.chat-msg-wrap').forEach(function (r) {
+          var id = parseInt(r.getAttribute('data-message-id') || '0', 10);
+          if (id) {
+            renderedMessageIds[id] = true;
+            if (id > lastMessageId) lastMessageId = id;
+            if (!oldestMessageId || id < oldestMessageId) oldestMessageId = id;
+          }
+        });
+
+        chatBox.querySelectorAll('.chat-msg-wrap').forEach(function (r) {
+          var ticks = r.querySelector('.message-ticks');
+          if (!ticks) return;
+          if (ticks.classList.contains('seen')) {
+            ticks.textContent = '✓✓';
+          } else if (!ticks.textContent.trim()) {
+            ticks.textContent = '✓';
+          }
+        });
+        bindAllVoiceNotes();
+        observeExistingRowsForSeen();
+
+        if (!hasOlderMessages) {
+          setOlderLoaderVisible(false);
+        }
+
+        messagesBody.addEventListener('scroll', function () {
+          if (messagesBody.scrollTop <= 80) {
+            loadOlderMessages();
+          }
+          flushSeenQueue();
+        });
+
+        sendButton.addEventListener('click', sendText);
+        messageInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendText();
+          }
+        });
+        messageInput.addEventListener('input', updateSendButtonState);
+        if (paneBackButton) {
+          paneBackButton.addEventListener('click', goBackToChatList);
+        }
+
+        fileBtn.addEventListener('click', function () { fileInput.click(); });
+        fileInput.addEventListener('change', function () {
+          if (fileInput.files && fileInput.files[0]) sendFile(fileInput.files[0]);
+          fileInput.value = '';
+        });
+
+        renderEmojiPicker();
+        emojiBtn.addEventListener('click', function () {
+          paneMenu.classList.remove('open');
+          searchBox.classList.remove('open');
+          emojiPicker.classList.toggle('open');
+        });
+
+        replyDraftCancel.addEventListener('click', clearReplyDraft);
+        editDraftCancel.addEventListener('click', function () {
+          exitEditMode();
+        });
+        if (voiceDraftCancel) {
+          voiceDraftCancel.addEventListener('click', function () {
+            if (isRecordingVoice) {
+              stopVoiceRecording();
+            }
+            clearVoiceDraft();
+          });
+        }
+
+        searchToggle.addEventListener('click', function () {
+          paneMenu.classList.remove('open');
+          searchBox.classList.toggle('open');
+          if (searchBox.classList.contains('open')) searchInput.focus();
+        });
+        searchInput.addEventListener('input', function () {
+          if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+          searchDebounceTimer = setTimeout(function () {
+            updateSearch();
+          }, 160);
+        });
+        searchPrev.addEventListener('click', function () {
+          if (!searchMatches.length) return;
+          searchIndex = (searchIndex - 1 + searchMatches.length) % searchMatches.length;
+          focusSearchMatch();
+        });
+        searchNext.addEventListener('click', function () {
+          if (!searchMatches.length) return;
+          searchIndex = (searchIndex + 1) % searchMatches.length;
+          focusSearchMatch();
+        });
+
+        paneMenuToggle.addEventListener('click', function () {
+          searchBox.classList.remove('open');
+          paneMenu.classList.toggle('open');
+        });
+
+        paneDeleteRoom.addEventListener('click', function () {
+          window.parent.postMessage({
+            type: 'chat-open-delete-modal',
+            deleteUrl: '/chat/delete/{{ room.id|default:"0" }}/',
+            roomName: '{{ room_name }}',
+            roomHref: '/chat/' + roomSlug + '/'
+          }, window.location.origin);
+          paneMenu.classList.remove('open');
+        });
+
+        chatBox.addEventListener('click', function (e) {
+          var imageBtn = e.target.closest('.message-image-btn');
+          if (imageBtn) {
+            e.preventDefault();
+            openLightbox(
+              imageBtn.getAttribute('data-gallery-src') || '',
+              imageBtn.getAttribute('data-gallery-name') || ''
+            );
+            return;
+          }
+          var replyBlock = e.target.closest('.message-reply');
+          if (replyBlock) {
+            var replyMessageId = replyBlock.getAttribute('data-reply-message-id');
+            if (jumpToMessageById(replyMessageId)) {
+              closeContextMenu();
+            }
+            return;
+          }
+          var row = e.target.closest('.chat-msg-wrap');
+          if (!row) { closeContextMenu(); return; }
+          if (e.target.closest('a')) return;
+          var isDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+          if (!isDesktop) {
+            if (longPressTriggered) {
+              longPressTriggered = false;
+            }
+            return;
+          }
+        });
+        chatBox.addEventListener('touchstart', function (e) {
+          var isDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+          if (isDesktop) return;
+          var row = e.target.closest('.chat-msg-wrap');
+          if (!row) return;
+          if (e.target.closest('a, .message-image-btn, .message-reply')) return;
+          var touch = e.touches && e.touches[0];
+          beginLongPress(row, touch ? touch.clientX : 0, touch ? touch.clientY : 0);
+        }, { passive: true });
+        chatBox.addEventListener('touchmove', function () {
+          clearLongPressTimer();
+        }, { passive: true });
+        chatBox.addEventListener('touchend', function (e) {
+          clearLongPressTimer();
+          if (longPressTriggered) {
+            e.preventDefault();
+            longPressTriggered = false;
+          }
+          longPressRow = null;
+        }, { passive: false });
+        chatBox.addEventListener('touchcancel', function () {
+          clearLongPressTimer();
+          longPressRow = null;
+          longPressTriggered = false;
+        }, { passive: true });
+        chatBox.addEventListener('contextmenu', function (e) {
+          var row = e.target.closest('.chat-msg-wrap');
+          if (!row) return;
+          e.preventDefault();
+          openContextMenu(e.clientX, e.clientY, row);
+        });
+        chatBox.addEventListener('selectstart', function (e) {
+          if (e.target.closest('.chat-msg-wrap')) {
+            e.preventDefault();
+          }
+        });
+        document.addEventListener('click', function (e) {
+          if (!e.target.closest('#searchBox') && !e.target.closest('#searchToggle')) {
+            searchBox.classList.remove('open');
+          }
+          if (!e.target.closest('#paneMenu') && !e.target.closest('#paneMenuToggle')) {
+            paneMenu.classList.remove('open');
+          }
+          if (!e.target.closest('#emojiPicker') && !e.target.closest('#emojiBtn')) {
+            closeEmojiPicker();
+          }
+          if (!e.target.closest('#chatContextMenu')) closeContextMenu();
+        });
+        deleteConfirmBackdrop.addEventListener('click', function (e) {
+          if (!e.target.closest('#deleteConfirmModal')) {
+            closeDeleteConfirm();
+          }
+        });
+        deleteConfirmCancel.addEventListener('click', function () {
+          closeDeleteConfirm();
+        });
+        deleteConfirmOk.addEventListener('click', function () {
+          var messageId = pendingDeleteMessageId;
+          if (!messageId) { closeDeleteConfirm(); return; }
+
+          var csrf = getBestCsrfToken();
+          var body = new URLSearchParams();
+          body.set('csrfmiddlewaretoken', csrf);
+          deleteConfirmOk.disabled = true;
+
+          fetch('/chat/delete_message/' + encodeURIComponent(String(messageId)) + '/', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+              'X-Requested-With': 'XMLHttpRequest',
+              'X-CSRFToken': csrf,
+              'X-Csrftoken': csrf
+            },
+            body: body.toString()
+          }).then(function (r) {
+            return r.json().catch(function () { return null; });
+          }).then(function (d) {
+            if (d && d.success) {
+              markMessageDeleted(messageId);
+              closeDeleteConfirm();
+              closeContextMenu();
+              return;
+            }
+            quickToast('حذف پیام ناموفق بود');
+            closeDeleteConfirm();
+          }).catch(function () {
+            quickToast('خطا در حذف پیام');
+            closeDeleteConfirm();
+          }).finally(function () {
+            deleteConfirmOk.disabled = false;
+          });
+        });
+        editConfirmBackdrop.addEventListener('click', function (e) {
+          if (!e.target.closest('#editConfirmModal')) {
+            closeEditConfirm();
+          }
+        });
+        editConfirmCancel.addEventListener('click', function () {
+          closeEditConfirm();
+        });
+        editConfirmOk.addEventListener('click', function () {
+          var messageId = pendingEditMessageId;
+          var newText = (editMessageInput.value || '').trim();
+          if (!messageId) { closeEditConfirm(); return; }
+          if (!newText) {
+            quickToast('متن پیام نمی‌تواند خالی باشد');
+            return;
+          }
+
+          var csrf = getBestCsrfToken();
+          var body = new URLSearchParams();
+          body.set('csrfmiddlewaretoken', csrf);
+          body.set('message', newText);
+          editConfirmOk.disabled = true;
+
+          fetch('/chat/edit_message/' + encodeURIComponent(String(messageId)) + '/', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+              'X-Requested-With': 'XMLHttpRequest',
+              'X-CSRFToken': csrf,
+              'X-Csrftoken': csrf
+            },
+            body: body.toString()
+          }).then(function (r) {
+            return r.json().catch(function () { return null; });
+          }).then(function (d) {
+            if (d && d.success) {
+              markMessageEdited(messageId, d.message || newText, d.edited_at || '');
+              closeEditConfirm();
+              closeContextMenu();
+              return;
+            }
+            quickToast((d && d.message) ? d.message : 'ویرایش پیام ناموفق بود');
+          }).catch(function () {
+            quickToast('خطا در ویرایش پیام');
+          }).finally(function () {
+            editConfirmOk.disabled = false;
+          });
+        });
+
+        contextReply.addEventListener('click', function () {
+          if (!contextMessageEl) return;
+          setReplyDraft(contextMessageEl);
+          closeContextMenu();
+        });
+        contextCopyText.addEventListener('click', function () {
+          if (!contextMessageEl) return;
+          var p = contextMessageEl.querySelector('.message-content p');
+          var txt = p ? String(p.textContent || '').trim() : '';
+          if (!txt) { closeContextMenu(); return; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).finally(closeContextMenu);
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            closeContextMenu();
+          }
+        });
+        contextEdit.addEventListener('click', function () {
+          if (!contextMessageEl) return;
+          if (contextEdit.style.display === 'none') { closeContextMenu(); return; }
+          var messageId = contextMessageEl.getAttribute('data-message-id');
+          var currentText = contextMessageEl.getAttribute('data-message-text') || '';
+          if (!messageId) { closeContextMenu(); return; }
+          enterEditMode(messageId, currentText);
+          closeContextMenu();
+        });
+        contextPin.addEventListener('click', function () { quickToast('Pin به زودی'); closeContextMenu(); });
+        contextForward.addEventListener('click', function () { quickToast('Forward به زودی'); closeContextMenu(); });
+        contextDelete.addEventListener('click', function () {
+          if (!contextMessageEl) return;
+          if (contextDelete.disabled) { closeContextMenu(); return; }
+          var messageId = contextMessageEl.getAttribute('data-message-id');
+          if (!messageId) { closeContextMenu(); return; }
+          openDeleteConfirm(messageId);
+        });
+        contextSelect.addEventListener('click', function () { quickToast('Select به زودی'); closeContextMenu(); });
+        if (chatLightboxClose) {
+          chatLightboxClose.addEventListener('click', closeLightbox);
+        }
+        if (chatLightbox) {
+          chatLightbox.addEventListener('click', function (e) {
+            if (!e.target.closest('.chat-lightbox-content') || e.target === chatLightbox) {
+              closeLightbox();
+            }
+          });
+        }
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeLightbox();
+          }
+        });
+
+        window.addEventListener('offline', function () {
+          usingHttpFallback = true;
+          if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+            try { chatSocket.close(); } catch (e) {}
+          }
+        });
+        window.addEventListener('online', function () {
+          if (wsPermanentlyDisabledUntilReload) return;
+          if (usingHttpFallback) {
+            connectSocket();
+            scheduleHttpPoll(400);
+          }
+          flushSeenQueue();
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') {
+            flushSeenQueue();
+          }
+        });
+        window.addEventListener('beforeunload', function () {
+          if (isRecordingVoice) {
+            stopVoiceRecording();
+          }
+          stopVoiceStream();
+        });
+
+        if (!wsPermanentlyDisabledUntilReload) {
+          connectSocket();
+        }
+        messagesBody.scrollTop = messagesBody.scrollHeight;
+        setTimeout(flushSeenQueue, 120);
+        updateSendButtonState();
+      }
+
+      bootstrap();
+    })();
+  </script>
+</div>

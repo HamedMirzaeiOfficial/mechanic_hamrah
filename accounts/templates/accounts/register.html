@@ -1,0 +1,247 @@
+{% extends 'accounts/base_auth.html' %}
+
+{% block title %}ثبت‌نام — همراه مکانیک{% endblock %}
+
+{% block subtitle %}
+    {% if user_type == 'workshop' %}
+        ثبت‌نام صاحب کسب‌وکار
+    {% else %}
+        ثبت‌نام مشتری
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div x-data="registerForm()" x-init="init()">
+
+    {% if error %}
+    <div class="alert-error" role="alert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: middle; margin-left: 6px;">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+        </svg>
+        {{ error }}
+    </div>
+    {% endif %}
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert-{% if message.tags == 'error' %}error{% else %}success{% endif %}" role="alert">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" action="" @submit="handleSubmit">
+        {% csrf_token %}
+
+        <!-- Phone Number -->
+        <div class="mb-3">
+            <label for="phone" class="form-label">
+                شماره موبایل
+                <span class="text-danger">*</span>
+            </label>
+            <input
+                type="tel"
+                id="phone"
+                name="phone"
+                class="form-control{% if form.phone.errors %} is-invalid{% endif %}"
+                placeholder="مثال: ۰۹۱۲۱۲۳۴۵۶۷"
+                value="{{ form.phone.value|default:'' }}"
+                maxlength="11"
+                inputmode="numeric"
+                autocomplete="tel"
+                required
+                dir="ltr"
+                x-model="phone"
+                @input="validatePhone"
+            >
+            {% if form.phone.errors %}
+                <div class="invalid-feedback d-block">
+                    {% for error in form.phone.errors %}{{ error }}{% endfor %}
+                </div>
+            {% endif %}
+            <div class="form-text text-danger" x-show="phoneError" x-text="phoneError" style="font-size:0.8rem;"></div>
+        </div>
+
+        <!-- National ID -->
+        <div class="mb-3">
+            <label for="national_id" class="form-label">
+                کد ملی
+                <span class="text-danger">*</span>
+            </label>
+            <input
+                type="text"
+                id="national_id"
+                name="national_id"
+                class="form-control{% if form.national_id.errors %} is-invalid{% endif %}"
+                placeholder="مثال: ۰۰۱۲۳۴۵۶۷۸"
+                value="{{ form.national_id.value|default:'' }}"
+                maxlength="10"
+                inputmode="numeric"
+                autocomplete="off"
+                required
+                dir="ltr"
+                x-model="nationalId"
+                @input="validateNationalId"
+            >
+            {% if form.national_id.errors %}
+                <div class="invalid-feedback d-block">
+                    {% for error in form.national_id.errors %}{{ error }}{% endfor %}
+                </div>
+            {% endif %}
+            <div class="form-text text-danger" x-show="nationalIdError" x-text="nationalIdError" style="font-size:0.8rem;"></div>
+        </div>
+
+        {% if user_type == 'workshop' %}
+        <!-- Business Name (Workshop Owner only) -->
+        <div class="mb-3">
+            <label for="business_name" class="form-label">
+                نام کسب‌وکار
+                <span class="text-danger">*</span>
+            </label>
+            <input
+                type="text"
+                id="business_name"
+                name="business_name"
+                class="form-control{% if form.business_name.errors %} is-invalid{% endif %}"
+                placeholder="مثال: تعویض‌روغنی رضایی"
+                value="{{ form.business_name.value|default:'' }}"
+                maxlength="200"
+                autocomplete="organization"
+                required
+            >
+            {% if form.business_name.errors %}
+                <div class="invalid-feedback d-block">
+                    {% for error in form.business_name.errors %}{{ error }}{% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Hidden user_type field -->
+        <input type="hidden" name="user_type" value="{{ user_type|default:'customer' }}">
+
+        <!-- Submit Button -->
+        <div class="mt-4">
+            <button
+                type="submit"
+                class="btn-primary-auth"
+                :disabled="loading || !!phoneError || !!nationalIdError"
+            >
+                <span x-show="!loading">
+                    دریافت کد تأیید
+                </span>
+                <span x-show="loading" style="display:none;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         style="animation: spin 1s linear infinite; vertical-align: middle; margin-left: 6px;">
+                        <path d="M21 12a9 9 0 11-6.219-8.56"/>
+                    </svg>
+                    در حال ارسال...
+                </span>
+            </button>
+        </div>
+    </form>
+
+    <div class="divider">یا</div>
+
+    <div class="auth-footer-link">
+        {% if user_type == 'workshop' %}
+            قبلاً ثبت‌نام کرده‌اید؟
+            <a href="{% url 'accounts:workshop-login' %}">ورود به حساب</a>
+        {% else %}
+            قبلاً ثبت‌نام کرده‌اید؟
+            <a href="{% url 'accounts:customer-login' %}">ورود به حساب</a>
+        {% endif %}
+    </div>
+
+    {% if user_type == 'workshop' %}
+    <div class="auth-footer-link mt-2">
+        <a href="{% url 'accounts:customer-register' %}">ثبت‌نام به‌عنوان مشتری</a>
+    </div>
+    {% else %}
+    <div class="auth-footer-link mt-2">
+        <a href="{% url 'accounts:workshop-register' %}">ثبت‌نام به‌عنوان صاحب کسب‌وکار</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function registerForm() {
+    return {
+        phone: '{{ form.phone.value|default:"" }}',
+        nationalId: '{{ form.national_id.value|default:"" }}',
+        phoneError: '',
+        nationalIdError: '',
+        loading: false,
+
+        init() {
+            // Convert Persian/Arabic digits to English on load
+            this.phone = this.toEnglishDigits(this.phone);
+            this.nationalId = this.toEnglishDigits(this.nationalId);
+        },
+
+        toEnglishDigits(str) {
+            return str
+                .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776)
+                .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632);
+        },
+
+        validatePhone() {
+            const val = this.toEnglishDigits(this.phone.trim());
+            this.phone = val;
+            if (!val) {
+                this.phoneError = 'شماره موبایل الزامی است.';
+            } else if (!/^09[0-9]{9}$/.test(val)) {
+                this.phoneError = 'شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.';
+            } else {
+                this.phoneError = '';
+            }
+        },
+
+        validateNationalId() {
+            const val = this.toEnglishDigits(this.nationalId.trim());
+            this.nationalId = val;
+            if (!val) {
+                this.nationalIdError = 'کد ملی الزامی است.';
+            } else if (!/^[0-9]{10}$/.test(val)) {
+                this.nationalIdError = 'کد ملی باید دقیقاً ۱۰ رقم باشد.';
+            } else if (!this.isValidNationalId(val)) {
+                this.nationalIdError = 'کد ملی وارد‌شده معتبر نیست.';
+            } else {
+                this.nationalIdError = '';
+            }
+        },
+
+        isValidNationalId(code) {
+            // Iranian national ID checksum validation
+            if (/^(.)\1{9}$/.test(code)) return false;
+            let sum = 0;
+            for (let i = 0; i < 9; i++) {
+                sum += parseInt(code[i]) * (10 - i);
+            }
+            const remainder = sum % 11;
+            const check = parseInt(code[9]);
+            return remainder < 2 ? check === remainder : check === (11 - remainder);
+        },
+
+        handleSubmit(e) {
+            this.validatePhone();
+            this.validateNationalId();
+            if (this.phoneError || this.nationalIdError) {
+                e.preventDefault();
+                return;
+            }
+            this.loading = true;
+        }
+    };
+}
+</script>
+<style>
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+</style>
+{% endblock %}

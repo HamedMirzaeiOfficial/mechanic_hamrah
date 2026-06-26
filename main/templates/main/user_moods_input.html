@@ -1,0 +1,41 @@
+{% load static %}
+
+<div class="custom-image-input col-12 pt-2">
+    <input type="radio" id="myCheckbox1" name="mood" value='5'/>
+    <label for="myCheckbox1">
+        <span class="mood-label">عالی</span>
+        <img src="{% static 'img/moods/happy.png' %}">
+    </label>
+</div>
+
+<div class="custom-image-input col-12">
+    <input type="radio" id="myCheckbox2" name="mood" value='4' />
+    <label for="myCheckbox2">
+        <span class="mood-label">خوب</span>
+        <img src="{% static 'img/moods/good.png' %}">
+    </label>
+</div>
+
+<div class="custom-image-input col-12">
+    <input type="radio" id="myCheckbox3" name="mood" value='3' />
+    <label for="myCheckbox3">
+        <span class="mood-label">عادی</span>
+        <img src="{% static 'img/moods/poker.png' %}">
+    </label>
+</div>
+
+<div class="custom-image-input col-12">
+    <input type="radio" id="myCheckbox4" name="mood" value='2' />
+    <label for="myCheckbox4">
+        <span class="mood-label">خوب نیستم</span>
+        <img src="{% static 'img/moods/not_good.png' %}">
+    </label>
+</div>
+
+<div class="custom-image-input col-12">
+    <input type="radio" id="myCheckbox5" name="mood" value='1' />
+    <label for="myCheckbox5">
+        <span class="mood-label">اصلا خوب نیستم</span>
+        <img src="{% static 'img/moods/sad.png' %}">
+    </label>
+</div>

@@ -1,0 +1,112 @@
+{% extends "layouts/base.html" %}
+{% load humanize %}
+
+{% block title %}مدیریت سکه ها{% endblock %}
+
+{% load static %}
+
+{% block stylesheets %}
+    <style>
+
+    </style>
+{% endblock stylesheets %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+	<li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+	<li class="breadcrumb-item"><a href="#">مدیریت سکه ها</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<div class="main-body">
+	<div class="page-wrapper">
+		<div class="row">
+			<div class="col-sm-12">
+                <div class="row align-items-center justify-content-between bg-light rounded shadow-sm py-2" style="margin: 0 1px">
+                    <div class="col-lg-6 mt-1">
+                        <p class="alert alert-info"> 
+                            <i class="fas fa-coins px-2"></i>
+                            تعداد کل سکه ها : 
+                            <span style="float: left; direction: ltr; font-weight: bold; cursor:default">{{ sum_of_all_coins|intcomma:False }}</span>
+                        </p>
+                    </div>
+                    <div class="col-lg-6 my-lg-0">
+                        <p class="alert alert-info"> 
+                            <i class="fas fa-gift px-2"></i>
+                            تعداد کل سکه های قابل هدیه این ماه : 
+                            <span style="float: left; direction: ltr; font-weight: bold; cursor: default;">{{ sum_of_all_teammate_gifts|intcomma:False }}</span>
+                        </p>
+                    </div>
+                </div>
+
+                <br>
+				<div class="card">
+                    <div class="card-header d-flex py-2">
+                        <div class="row w-100 mx-auto" style="line-height:3.5">
+                            <div class="col-lg-auto col-12 mr-auto align-self-center p-0">
+                                <h5>جزئیات سکه های کاربران</h5>
+                            </div>
+                        </div>
+					</div>
+					<div class="card-block pt-2">
+						<div class="table-responsive">
+							<div id="responsive-table-model_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
+								<div class="row">
+									<div class="col-sm-12">
+                                        <div class="table-responsive tableFixHead">
+                                            <table class="table" class="display table dt-responsive nowrap dataTable no-footer dtr-inline" style="width: 100%;" role="grid" aria-describedby="responsive-table-model_info">
+                                                <thead>
+                                                    <tr role="row">
+                                                        <th class="sorting text-center" tabindex="0" aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            کاربر
+                                                        </th>
+                                                            
+                                                        <th class="sorting text-center" tabindex="0" aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            تعداد سکه ها
+                                                        </th>
+
+                                                        <th class="sorting text-center" tabindex="0" aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            تعداد سکه های قابل هدیه این ماه
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+                                                    {% for object in objects %}
+                                                        <tr role="row" class="{% cycle 'odd' 'even' %}">
+                                                            <td class="text-center">{{ object.username }} - {{ object.get_full_name }}</td>
+                                                            <td class="text-center" style="text-align: right;">
+                                                                {% if object.coins > 0 %}
+                                                                    <span class="badge badge-success font-14">
+                                                                        <i class="fas fa-coins font-13"></i>
+                                                                        {{ object.coins|intcomma:False }}
+                                                                    </span> 
+                                                                {% else %}
+                                                                    <span class="badge badge-danger font-14">
+                                                                        <i class="fas fa-coins font-13"></i>
+                                                                        <span style="float: left; direction: ltr; padding-right: 5px;">{{ object.coins|intcomma:False }}</span>
+                                                                    </span>
+                                                                {% endif %}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                <i class="fas fa-gift font-13"></i>
+                                                                {{ object.teammate_gifts|intcomma:False }}
+                                                            </td>
+                                                        </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock content %}

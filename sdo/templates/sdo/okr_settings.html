@@ -1,0 +1,232 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}لیست شاخص کلیدی عملکرد{% endblock %}
+
+{% load static %}
+
+{% block stylesheets %}
+    <style>
+
+    </style>
+{% endblock stylesheets %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+	<li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+	<li class="breadcrumb-item">
+        <a href="#">لیست شاخص کلیدی عملکرد | 
+        {% if last_okr_settings %}
+            {{ selected_okr_title|default:last_okr_settings.title }}
+        {% else %}
+            -
+        {% endif %}
+        </a>
+    </li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<!-- [ list name ] end -->
+<div class="main-body">
+	<div class="page-wrapper">
+		<!-- [ Main Content ] start -->
+		<div class="row">
+			<!-- [ configuration table ] start -->
+			<div class="col-sm-12">
+                <div class="row align-items-center justify-content-between bg-light rounded shadow-sm py-2" style="margin: 0 1px">
+                    <!-- <div class="col-lg-auto my-3 my-md-0 align-self-center d-flex">
+                        <div class="form-group m-0 mx-auto">
+                            <button class="btn btn-dark mt-1" data-toggle="modal" data-target="#add_task" style='height:42px;width:100px;'>+</button>
+                        </div>
+                    </div> -->
+
+                    <!-- filter by okr -->
+                    <div class="col-lg-3 my-lg-0">
+                        <select class="form-control okr_or_user_filter" name="selected_okr_id" id="okr_id">
+                            {% for okr in all_okrs %}
+                            <option value="{{ okr.id }}"
+                                {% if okr.id|stringformat:"i" == request.GET.selected_okr_id %}selected{% endif %}>
+                                {{ okr.title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- filter by user -->
+                    <div class="col-lg-3 my-3">
+                        <select class="form-control okr_or_user_filter" name="selected_user_id" id="user_id">
+                            <option value='all' {% if not request.GET.selected_user_id %} a {% endif %} >همه کاربران</option>
+                            {% for user in all_users %}
+                                <option value="{{ user.id }}"
+                                    {% if user.id|stringformat:"i" == request.GET.selected_user_id %}selected{% endif %}>
+                                    {{ user.get_full_name }} ~ {{ user.username }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- filter by deadline start -->
+                    <div class="col-lg-3 my-lg-0">
+                        <input type="text" name="deadline_start" class="form-control okr_or_user_filter" autocomplete="off"
+                            id="deadline_start" data-jdp placeholder="تاریخ شروع ددلاین ..." value="{{ request.GET.deadline_start }}">
+                    </div>
+
+                    <!-- filter by deadline end -->
+                    <div class="col-lg-3 my-lg-0">
+                        <input type="text" name="deadline_end" class="form-control okr_or_user_filter" autocomplete="off"
+                            id="deadline_end" data-jdp placeholder="تاریخ پایان ددلاین...", value="{{ request.GET.deadline_end }}">
+                    </div>
+                </div>
+
+                <br>
+				<div class="card">
+                    <div class="card-header d-flex py-2">
+                        <div class="row w-100 mx-auto" style="line-height:3.5">
+                            <div class="col-lg-auto col-12 mr-auto align-self-center p-0">
+                                <h5>لیست شاخص کلیدی عملکرد | 
+                                    {% if last_okr_settings %}
+                                        {{ selected_okr_title|default:last_okr_settings.title }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </h5>
+                            </div>
+                        </div>
+					</div>
+					<div class="card-block pt-2">
+						<div class="table-responsive">
+							<div id="responsive-table-model_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
+								<div class="row">
+									<div class="col-sm-12">
+                                        <div class="table-responsive tableFixHead">
+                                            <table class="table"
+                                            class="display table dt-responsive nowrap dataTable no-footer dtr-inline"
+                                            style="width: 100%;" role="grid"
+                                            aria-describedby="responsive-table-model_info">
+                                                <thead>
+                                                    <tr role="row">
+                                                        <th class="sorting" tabindex="0"
+                                                            aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            کاربر
+                                                        </th>
+                                                            
+                                                        <th class="sorting" tabindex="0"
+                                                            aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            شاخص کلیدی عملکرد(KIP)
+                                                        </th>
+
+                                                        <th class="sorting" tabindex="0"
+                                                            aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            هدف
+                                                        </th>
+                                                        
+                                                        <th class="sorting" tabindex="0"
+                                                            aria-controls="responsive-table-model" rowspan="1" colspan="1">
+                                                            مهلت
+                                                        </th>
+
+                                                        <th class="sorting" tabindex="0"
+                                                            aria-controls="responsive-table-model" rowspan="1" colspan="1"
+                                                            style="width: 150px;"
+                                                            >
+                                                            وزن(WF)
+                                                        </th>
+
+                                                        <th class="sorting" tabindex="0"
+                                                            aria-controls="responsive-table-model" rowspan="1" colspan="1"
+                                                            style="width: 150px;"
+                                                            >
+                                                            پیشرفت(%)
+                                                        </th>
+
+                                                        <th class="sorting" tabindex="0"
+                                                            aria-controls="responsive-table-model" rowspan="1" colspan="1"
+                                                            style="width: 150px;"
+                                                            >
+                                                            میزان دستیابی
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+                                                    {% for object in objects %}
+                                                        <tr role="row" class="{% cycle 'odd' 'even' %}">
+                                                            <td>{{ object.user }}</td>
+                                                            <td>{{ object.kpi }}</td>
+                                                            <td>{{ object.target }}</td>
+                                                            <td>{{ object.get_deadline }}</td>
+                                                            <td>
+                                                                <div class="progress" style="height: 20px!important; background-color: #f2f2f2; border-radius: 5px;">
+                                                                    <div class="progress-bar {% if object.wf < 50 %}bg-danger{% elif object.wf >= 50 and object.wf < 100 %}bg-info{% else %}bg-success{% endif %} font-12" 
+                                                                         role="progressbar" 
+                                                                         style="height: 20px!important; width: {{ object.wf }}%; color: black; font-weight: bold; border-radius: 5px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;" 
+                                                                         aria-valuenow="{{ object.wf }}" 
+                                                                         aria-valuemin="0" 
+                                                                         aria-valuemax="100">
+                                                                        {{ object.wf }}%
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                <div class="progress" style="height: 20px!important; background-color: #f2f2f2; border-radius: 5px;">
+                                                                    <div class="progress-bar {% if object.progress < 50 %}bg-danger{% elif object.progress >= 50 and object.progress < 100 %}bg-info{% else %}bg-success{% endif %} font-12" 
+                                                                         role="progressbar" 
+                                                                         style="height: 20px!important; width: {{ object.progress }}%; color: black; font-weight: bold; border-radius: 5px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;" 
+                                                                         aria-valuenow="{{ object.progress }}" 
+                                                                         aria-valuemin="0" 
+                                                                         aria-valuemax="100">
+                                                                        {% if object.progress != 0 %}
+                                                                            {{ object.progress }}%
+                                                                        {% endif %}
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                <div class="progress" style="height: 20px!important; background-color: #f2f2f2; border-radius: 5px;">
+                                                                    <div class="progress-bar {% if object.achievment < 50 %}bg-danger{% elif object.achievment >= 50 and object.achievment < 100 %}bg-info{% else %}bg-success{% endif %} font-12" 
+                                                                         role="progressbar" 
+                                                                         style="height: 20px!important; width: {{ object.achievment }}%; color: black; font-weight: bold; border-radius: 5px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;" 
+                                                                         aria-valuenow="{{ object.achievment }}" 
+                                                                         aria-valuemin="0" 
+                                                                         aria-valuemax="100">
+                                                                        {% if object.achievment != 0 %}
+                                                                            {{ object.achievment }}%
+                                                                        {% endif %}
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- [ Responsive table ] end -->
+		</div>
+		<!-- [Content Page] end -->
+	</div>
+	<!-- [ Main Content ] end -->
+</div>
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+    $('.okr_or_user_filter').on('change', function(e) {
+        const urlParams = new URLSearchParams(window.location.search);
+        var field_name = this.name
+        var field_value = $(this).val()
+        if (field_value == null || field_value == 0 || field_value == 'all')
+            urlParams.delete(field_name);
+        else
+            urlParams.set(field_name, field_value);
+        window.location.search = urlParams;
+    });
+</script>
+{% endblock %}

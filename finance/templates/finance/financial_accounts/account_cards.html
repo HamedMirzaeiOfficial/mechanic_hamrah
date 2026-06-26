@@ -1,0 +1,9 @@
+{% for account in accounts %}
+    {% include "finance/financial_accounts/account_card.html" %}
+{% empty %}
+    <div class="empty-state">
+        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+        <h5 class="text-muted">هیچ حسابی ثبت نشده است</h5>
+        <p class="text-muted">با دکمه «افزودن حساب» اولین حساب را ایجاد کنید.</p>
+    </div>
+{% endfor %}

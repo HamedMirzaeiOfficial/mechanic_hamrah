@@ -1,0 +1,36 @@
+<a data-toggle="tooltip" data-placement="bottom" title="" data-original-title="فیلتر">
+    <button class="btn btn-secondary pro_filter_btn
+    collapsed mb-0 d-inline-block circle_btn" type="button" data-toggle="collapse" data-target="#ProFilter"
+        aria-expanded="false" aria-controls="ProFilter">
+        <i class="feather icon-filter icon_padding m-0"></i>
+    </button>
+</a>
+
+{% comment %} <a data-toggle="tooltip" data-placement="bottom" title="" data-original-title="جست‌وجو">
+    <button class="btn btn-success pro_filter_btn
+    collapsed mb-0 d-inline-block circle_btn" type="button" data-toggle="collapse" data-target="#ProSearch"
+        aria-expanded="false" aria-controls="ProSearch">
+        <i class="feather icon-search icon_padding m-0"></i>
+    </button>
+</a> {% endcomment %}
+
+<a id="export_download"
+href = "?export=1{% for key, value in request.GET.items %}{% if key != 'export' %}{% endif %}&{{key}}={{value}}{% endfor %}"
+data-toggle="tooltip"
+    data-placement="bottom" title="" data-original-title="دانلود جدول">
+    <button class="btn purple-btn download_btn collapsed mb-0 d-inline-block circle_btn">
+        <i class="feather icon-download m-0"></i>
+    </button>
+</a>
+
+{% comment %} <div class="btn-group card-option">
+    <button type="button" class="btn dropdown-toggle btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <i class="feather icon-more-horizontal"></i>
+    </button>
+    <ul class="list-unstyled card-option dropdown-menu dropdown-menu-right" x-placement="bottom-end" style="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(45px, 45px, 0px);">
+        <li class="dropdown-item full-card"><a href="#!"><span style=""><i class="feather icon-maximize"></i> maximize</span><span style="display: none;"><i class="feather icon-minimize"></i> Restore</span></a></li>
+        <li class="dropdown-item minimize-card"><a href="#!"><span><i class="feather icon-minus"></i> collapse</span><span style="display:none"><i class="feather icon-plus"></i> expand</span></a></li>
+        <li class="dropdown-item reload-card"><a href="#!"><i class="feather icon-refresh-cw"></i> reload</a></li>
+        <li class="dropdown-item close-card"><a href="#!"><i class="feather icon-trash"></i> remove</a></li>
+    </ul>
+</div> {% endcomment %}

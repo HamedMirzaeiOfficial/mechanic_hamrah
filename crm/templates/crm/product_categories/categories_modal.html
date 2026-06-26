@@ -1,0 +1,50 @@
+<form action="{% url 'crm:products-categories-update' object.pk %}" method="POST">
+    {% csrf_token %}
+    <div class="modal fade" id="modal_edit_product_category_{{ object.pk }}" tabindex="-1" 
+        aria-labelledby="modal_edit_product_category"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal_edit_product_category">
+                        ویرایش دسته محصول
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <input class="form-control" placeholder="عنوان دسته محصول" name="title"
+                        value="{{ request.POST.title|default:object.title }}" title="" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">ثبت تغییرات</button>
+                    <button type="button" class="btn btn-secondary ml-1" data-dismiss="modal">انصراف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+
+<form action="{% url 'crm:products-categories-delete' object.pk %}" method='POST'>
+    {% csrf_token %}
+    <div class="modal fade" id="modal_remove_product_category_{{ object.pk }}" tabindex="-1"
+        aria-labelledby="modal_remove_product_category" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal_remove_product_category">
+                        آیا این دسته محصول را حذف میکنید؟
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <span class="text-danger">
+                        {{ object.title }}
+                    </span>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">حذف دسته محصول</button>
+                    <button type="button" class="btn btn-secondary ml-1" data-dismiss="modal">انصراف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

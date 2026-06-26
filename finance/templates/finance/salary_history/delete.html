@@ -1,0 +1,49 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load jalali_tags %}
+
+{% block title %}حذف تاریخچه حقوق{% endblock %}
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                        <h5>
+                            <i class="feather icon-alert-triangle"></i>
+                            تایید حذف تاریخچه حقوق
+                        </h5>
+                    </div>
+                    <div class="card-body text-center" style="padding: 3rem;">
+                        <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="feather icon-trash-2" style="font-size: 2.5rem; color: white;"></i>
+                        </div>
+                        <h4>آیا از حذف این تاریخچه مطمئن هستید؟</h4>
+                        <p class="text-muted mt-3">
+                            کاربر: <strong>{{ object.user.get_full_name|default:object.user.username }}</strong><br>
+                            حقوق: <strong>{{ object.get_salary_formatted }} ریال</strong><br>
+                            بیمه ماهانه: <strong>{{ object.get_monthly_insurance_formatted }} ریال</strong><br>
+                            از تاریخ: <strong>{{ object.date_from|to_jalali:'%Y/%m/%d' }}</strong>
+                            {% if object.date_to %}
+                            <br>تا تاریخ: <strong>{{ object.date_to|to_jalali:'%Y/%m/%d' }}</strong>
+                            {% else %}
+                            <br>وضعیت: <span class="badge badge-success">فعلی</span>
+                            {% endif %}
+                        </p>
+                        <p class="text-danger mt-3">این عملیات غیرقابل بازگشت است.</p>
+                        
+                        <form method="post" class="mt-4">
+                            {% csrf_token %}
+                            <button type="button" class="btn btn-secondary" onclick="window.history.back();">انصراف</button>
+                            <button type="submit" class="btn app-btn-danger">بله، حذف شود</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+

@@ -1,0 +1,237 @@
+<style>
+    .dashboard-top-widget .card {
+        border-radius: 14px;
+        min-height: 80px;
+    }
+
+    .dashboard-top-widget .card-block {
+        padding: 14px 12px !important;
+    }
+
+    .dashboard-top-widget .row {
+        width: 100%;
+        margin: 0;
+        align-items: center;
+    }
+
+    .dashboard-top-widget .col {
+        min-width: 0;
+    }
+
+    .dashboard-top-widget .widget-icon {
+        font-size: 24px;
+        line-height: 1;
+    }
+
+    .dashboard-top-widget .widget-value,
+    .dashboard-top-widget .widget-title,
+    .dashboard-top-widget .widget-subtitle {
+        margin-bottom: 0;
+        color: #fff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .dashboard-top-widget .widget-value {
+        font-size: 0.74rem;
+        font-weight: 400;
+        padding-top: 6px;
+        line-height: 1.2;
+    }
+
+    .dashboard-top-widget .widget-title {
+        margin-top: 2px;
+        font-size: 0.92rem;
+        font-weight: 400;
+    }
+
+    .dashboard-top-widget .widget-subtitle {
+        margin-top: 2px;
+        font-size: 0.78rem;
+        opacity: 0.95;
+    }
+
+    @media (max-width: 767.98px) {
+        .dashboard-top-widget {
+            padding-right: 5px;
+            padding-left: 5px;
+        }
+
+        .dashboard-top-widget:nth-child(odd) {
+            padding-right: 5px;
+            padding-left: 15px;
+        }
+
+        .dashboard-top-widget:nth-child(even) {
+            padding-right: 15px;
+            padding-left: 5px;
+        }
+
+        .dashboard-top-widget .card {
+            min-height: 60px;
+            margin-bottom: 6px !important;
+            border-radius: 12px;
+        }
+
+        .dashboard-top-widget .card-block {
+            padding: 3px 9px !important;
+            padding-right: 0px;
+        }
+
+        .dashboard-top-widget .col-auto {
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        .dashboard-top-widget .widget-icon {
+            font-size: 20px;
+        }
+
+        .dashboard-top-widget .widget-value {
+            font-size: 0.68rem;
+        }
+
+        .dashboard-top-widget .widget-title {
+            font-size: 0.8rem;
+            margin-top: 1px;
+            padding-right: 0px;
+        }
+
+        .dashboard-top-widget .widget-subtitle {
+            font-size: 0.72rem;
+        }
+    }
+</style>
+
+<div class="col-xl-3 col-md-4 col-6 dashboard-top-widget">
+    <a href="{% url 'chat:home' %}">
+        <div class="card theme-bg4 mb-3">
+            <div class="card-block py-3 h-100 d-flex align-items-center">
+                <div class="row align-items-center justify-content-center">
+                    <div class="col-auto mr-2">
+                        <i class="feather icon-message-square text-white d-flex widget-icon"></i>
+                    </div>
+                    <div class="col">
+                        <div class="widget-title">گفتگو آنلاین</div>
+                        {% if unread_messages %}
+                        <div class="widget-value">{{ unread_messages }} پیام جدید</div>
+                        {% else %}
+                        <div class="widget-value">{{ unread_messages }} پیام جدید</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </a>
+</div>
+
+<div class="col-xl-3 col-md-4 col-6 dashboard-top-widget">
+    <a href="{% url 'work:tasks' %}">
+        <div class="card theme-bg4 mb-3">
+            <div class="card-block py-3 h-100 d-flex align-items-center">
+                <div class="row align-items-center justify-content-center">
+                    <div class="col-auto mr-2">
+                        <i class="feather icon-calendar text-white d-flex widget-icon"></i>
+                    </div>
+                    <div class="col">
+                        <div class="widget-title">کارهای امروز من</div>
+                        <div class="widget-value">{{ self_tasks_count|default:"0" }} کار</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </a>
+</div>
+
+<div class="col-xl-3 col-md-4 col-6 dashboard-top-widget">
+    <a href="{% url 'work:work-days' %}">
+        <div class="card theme-bg4 mb-3">
+            <div class="card-block py-3 h-100 d-flex align-items-center">
+                <div class="row align-items-center justify-content-center">
+                    <div class="col-auto mr-2">
+                        <i class="feather icon-watch text-white d-flex widget-icon"></i>
+                    </div>
+                    <div class="col">
+                        <div class="widget-title">ساعت آزاد هفته</div>
+                        <div class="widget-value">{{ free_time_for_7_days|default:"0" }} از {{ total_work_time|default:"0" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </a>
+</div>
+
+<div class="col-xl-3 col-md-4 col-6 dashboard-top-widget widget-role">
+    <a href="{% url 'accounts:profile' %}">
+        <div class="card theme-bg4 mb-3">
+            <div class="card-block py-3 h-100 d-flex align-items-center">
+                <div class="row align-items-center justify-content-center">
+                    <div class="col-auto mr-2">
+                        <i class="feather icon-award text-white d-flex widget-icon"></i>
+                    </div>
+                    <div class="col">
+                        <div class="widget-title">نقش شما</div>
+                        <div class="widget-value">{{ request.user.role|default:"کاربر ساده" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </a>
+</div>
+<!-- end of widgets -->
+
+{% if dashboard_role != 'main_manager' %}
+<div class="col-lg-3 col-md-12 col-12 align-self-center mt-2 d-flex">
+    <div class="card mb-3 h-100 w-100 dashboard-equal-stat-card">
+        <div class="card-header">
+            <h5 class="font-15">ساعت کاری {{ current_month_year }}</h5>
+        </div>
+        <div class="card-body">
+            <a href="{% url 'reports:users' %}">
+                <div id="chart_1"></div>
+            </a>
+            <span class="text-center d-block font-14 fw-bold text-dark">هدف {{ user_month_work_time }} ساعت کاری می‌باشد.</span>
+        </div>
+    </div>
+</div>
+
+<div class="col-lg-3 col-md-12 col-12 align-self-center mt-2 d-flex">
+    <div class="card mb-3 h-100 w-100 dashboard-equal-stat-card">
+        <div class="card-header">
+            <h5 class="font-15">تخمین ساعت کاری {{ current_month_year }}</h5>
+        </div>
+        <div class="card-body">
+            <a href="{% url 'reports:users' %}">
+                <div id="chart_2"></div>
+            </a>
+            <span class="text-center d-block font-14 fw-bold text-dark">هدف {{ user_month_work_time }} ساعت کاری می‌باشد.</span>
+        </div>
+    </div>
+</div>
+
+{% if all_tasks_data or done_tasks_data %}
+
+<div class="col-lg-6 col-md-12 col-12 align-self-center mt-2 d-flex">
+    <div class="card mb-3 h-100 w-100 dashboard-equal-stat-card">
+        <div class="card-header">
+            <h5>روند ساعت کاری در هفته جاری</h5>
+        </div>
+        <div class="card-body">
+            <div id="user_priority_chart"></div>
+        </div>
+    </div>
+</div>
+
+{% comment %} <div class="col-lg-3 col-md-12 col-12 align-self-center mt-2">
+    <div class="card mb-3">
+        <div class="card-header">
+            <h5>روند ساعت کاری پروژه‌ها در هفته جاری</h5>
+        </div>
+        <div class="card-body">
+            <div id="user_projects_pie_chart"></div>
+        </div>
+    </div>
+</div> {% endcomment %}
+{% endif %}
+{% endif %}

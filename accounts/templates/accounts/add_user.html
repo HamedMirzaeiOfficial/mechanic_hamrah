@@ -1,0 +1,160 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}ایجاد کاربر جدید{% endblock %}
+
+{% load static %}
+{% load crispy_forms_tags %}
+{% load widget_tweaks %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+<link rel="stylesheet" href="{% static 'plugins/select2/select2.min.css' %}">
+<link rel="stylesheet" href="{% static 'plugins/select2/multi-select.css' %}">
+{% endblock stylesheets %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+	<li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+	<li class="breadcrumb-item"><a href="{% url 'accounts:users' %}">مدیریت کاربران</a></li>
+	<li class="breadcrumb-item"><a href="{% url 'accounts:add-user' %}">ایجاد کاربر جدید</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<!-- [ list name ] end -->
+<div class="main-body">
+	<div class="page-wrapper">
+		<!-- [ Main Content ] start -->
+		<div class="row">
+			<!-- [ configuration table ] start -->
+			<div class="col-sm-12">
+				<div class="card">
+					<div class="card-header d-flex">
+						<h5 class="mr-auto align-self-center">ایجاد کاربر جدید</h5>
+					</div>
+					<div class="card-block">
+						<div class="row px-3">
+							<div class="col-md-12">
+								<form action="." method="POST" autocomplete="off">
+									{% csrf_token %}
+									<input autocomplete="false" name="hidden" type="text" style="display:none;">
+									<div class="row">
+										<div class="col-lg-3 col-md-6 col-12 form-group mb-4">
+											{{ form.username|as_crispy_field }}
+										</div>
+
+										<div class="col-lg-3 col-md-6 col-12 form-group mb-4">
+											{{ form.first_name|as_crispy_field }}
+										</div>
+
+										<div class="col-lg-3 col-md-6 col-12 form-group mb-4">
+											{{ form.last_name|as_crispy_field }}
+										</div>
+
+										<div class="col-lg-3 col-md-6 col-12 form-group mb-4">
+											{{ form.phone|as_crispy_field }}
+										</div>
+
+										<div class="col-lg-3 col-md-6 col-12 form-group mb-4">
+											{{ form.email|as_crispy_field }}
+										</div>
+
+									<div class="col-lg-3 col-md-6 col-12 form-group mb-4">
+										<label class="">
+											سازمان
+										</label>
+										{% if form.fields.org.disabled %}
+											<div class="form-control" style="display:flex; align-items:center;">
+												{{ request.user.org }}
+											</div>
+											{{ form.org.as_hidden }}
+										{% else %}
+											{% render_field form.org class='form-control js-example-basic-single' %}
+										{% endif %}
+									</div>
+
+										<div class="col-lg-3 col-md-6 col-12 form-group mb-4">
+											<div id="div_id_password" class="form-group">
+
+												<label for="id_password" class=" requiredField">
+													کلمه عبور<span class="asteriskField">*</span>
+												</label>
+												{% render_field form.password type="password" name="password" maxlength="128" class="textinput textInput form-control" required="" id="id_password" %}
+											</div>
+										</div>
+
+										{% comment %} <div class="col-lg-9 col-md-6 col-12 form-group mb-4">
+											<div id="div_id_password" class="form-group">
+
+												<label for="id_password" class=" requiredField">
+													دسترسی به داشبوردها<span class="asteriskField">*</span>
+												</label>
+												{% render_field form.dashboards class="js-example-basic-multiple col-sm-12 select2-hidden-accessible" multiple="" data-select2-id="4" tabindex="-1" aria-hidden="true" %}
+											</div>
+										</div> {% endcomment %}
+
+										<div class="col-lg-5 col-md-6 col-12 form-group mb-4 mb-md-4 align-self-center">
+											<div class="switch switch-primary d-inline m-r-10">
+												{% render_field form.is_active %}
+												<label for="id_is_active" class="cr"></label>
+												<label class="ml-2 mb-0">وضعیت کاربر (درصورتیکه فعال نباشد،
+													کاربر
+													نمیتواند از سایت استفاده کند)</label>
+											</div>
+										</div>
+
+										<div class="col-lg-4 col-md-6 col-12 form-group mb-4 mb-md-4 align-self-center">
+											<div class="switch switch-primary d-inline m-r-10">
+												{% render_field form.is_manager %}
+												<label for="id_is_manager" class="cr"></label>
+												<label class="ml-2 mb-0">مدیر (دسترسی کامل به سایت)</label>
+											</div>
+										</div>
+
+									</div>
+									<br>
+									<center>
+										<input type="submit" name="submit" value="ثبت" class="btn btn-success" />
+										<input type="submit" name="submit" value="ثبت و ایجاد یکی دیگر"
+											class="btn btn-dark" />
+									</center>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- [ Responsive table ] end -->
+		</div>
+		<!-- [Content Page] end -->
+	</div>
+	<!-- [ Main Content ] end -->
+</div>
+{% endblock content %}
+
+<!-- Specific Page JS goes HERE  -->
+{% block javascripts %}
+<script src="{% static 'plugins/select2/select2.full.min.js' %}"></script>
+<script src="{% static 'plugins/select2/jquery.quicksearch.js' %}"></script>
+<script src="{% static 'plugins/select2/jquery.multi-select.js' %}"></script>
+<script src="{% static 'plugins/select2/form-select-custom.js' %}"></script>
+
+<script>
+	
+{% comment %} Disable HTML Form Input Autocomplete and Autofill {% endcomment %}
+jQuery(document).ready(function() { 
+	jQuery('input').each( function() { 
+
+			// Add your read only attribute and remove it onClick/focus
+			jQuery(this).attr('readonly', 'true').attr('onClick', "this.removeAttribute('readonly');"); 
+
+			// Reintroduce the readonly attribute on mouseleave
+			jQuery(this).on('mouseleave', function() {
+					jQuery(this).attr('readonly', 'true')
+			});
+	});
+});
+</script>
+{% endblock javascripts %}

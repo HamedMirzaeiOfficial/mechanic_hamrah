@@ -1,0 +1,391 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load humanize %}
+{% load dashboard_index %}
+
+{% block title %}اس دو{% endblock %}
+
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/management/style.css' %}">
+<style>
+    :root {
+        --dash-bg: #f4f7fb;
+        --dash-surface: #ffffff;
+        --dash-text: #0f172a;
+        --dash-muted: #64748b;
+        --dash-border: #d9e2ec;
+        --dash-primary: #1d4ed8;
+        --dash-accent: #2563eb;
+        --dash-soft: #e8f0ff;
+        --dash-shadow: 0 14px 40px rgba(2, 6, 23, 0.08);
+        --dash-radius: 18px;
+    }
+
+    .pcoded-main-container,
+    .main-body {
+        background:
+            radial-gradient(circle at 8% 0%, #dbe7ff 0, transparent 30%),
+            radial-gradient(circle at 96% 8%, #dbeafe 0, transparent 32%),
+            var(--dash-bg);
+    }
+
+    .dashboard-shell {
+        font-family: 'IRANSans', Tahoma, sans-serif;
+        color: var(--dash-text);
+    }
+
+
+    .dashboard-shell .card {
+        border-radius: var(--dash-radius);
+        border: 1px solid var(--dash-border);
+        box-shadow: var(--dash-shadow);
+        background: var(--dash-surface);
+        overflow: hidden;
+        transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .dashboard-shell .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 36px rgba(2, 6, 23, 0.12);
+    }
+
+    .dashboard-shell .card-header {
+        background: transparent;
+        border-bottom: 1px solid var(--dash-border);
+        padding: 14px 16px;
+    }
+
+    .dashboard-shell .card-block,
+    .dashboard-shell .card-body {
+        padding: 14px 16px;
+    }
+
+    .dashboard-shell .theme-bg,
+    .dashboard-shell .theme-bg3,
+    .dashboard-shell .theme-bg4,
+    .dashboard-shell .bg-secondary {
+        border: 0;
+        color: #fff;
+    }
+
+    .dashboard-shell .theme-bg {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    }
+
+    .dashboard-shell .theme-bg3 {
+        background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+    }
+
+    .dashboard-shell .theme-bg4 {
+        background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+    }
+
+    .dashboard-shell .bg-secondary {
+        background: linear-gradient(135deg, #334155 0%, #1e293b 100%) !important;
+    }
+
+    .dashboard-shell .tab-content.card {
+        border-top-right-radius: 0 !important;
+        border-top-left-radius: 0 !important;
+    }
+
+    .dashboard-shell .nav.nav-tabs#myTab {
+        border: 0;
+        gap: 0;
+        margin-bottom: -1px;
+        display: flex;
+        flex-wrap: nowrap;
+    }
+
+    .dashboard-shell .nav.nav-tabs#myTab .nav-item {
+        margin-bottom: 0;
+    }
+
+    .dashboard-shell .nav.nav-tabs#myTab .nav-link {
+        border-bottom: 0 !important;
+        border-radius: 14px 14px 0 0 !important;
+        margin: 0;
+        margin-bottom: -1px;
+    }
+
+    .dashboard-shell .nav.nav-tabs#myTab .nav-link.active {
+        position: relative;
+        z-index: 2;
+    }
+
+    .dashboard-shell .nav.nav-tabs#myTab + .tab-content {
+        margin-top: 0 !important;
+        border-top-left-radius: 0 !important;
+        border-top-right-radius: 0 !important;
+    }
+
+    .dashboard-shell .text-muted {
+        color: var(--dash-muted) !important;
+    }
+
+    .dashboard-shell .progress {
+        background: #edf2f7;
+        border-radius: 999px;
+        height: 7px;
+    }
+
+    .dashboard-section {
+        margin-bottom: 14px;
+    }
+
+    .dashboard-shell .dashboard-top-widget > a {
+        display: block;
+        height: 100%;
+    }
+
+    .dashboard-shell .dashboard-top-widget .card {
+        height: 96px;
+    }
+
+    .dashboard-shell .dashboard-top-widget .card .row {
+        width: 100%;
+    }
+
+    .dashboard-shell .dashboard-top-widget .col {
+        min-width: 0;
+    }
+
+    .dashboard-shell .dashboard-top-widget .widget-title,
+    .dashboard-shell .dashboard-top-widget .widget-subtitle,
+    .dashboard-shell .dashboard-top-widget .widget-value {
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .dashboard-shell .dashboard-top-widget .widget-title {
+        font-size: 1.05rem;
+        line-height: 1.25;
+    }
+
+    .dashboard-shell .dashboard-top-widget .widget-subtitle {
+        font-size: 0.82rem;
+        line-height: 1.2;
+        margin-top: 2px;
+    }
+
+    .dashboard-shell .dashboard-top-widget .widget-value {
+        font-size: 0.86rem;
+        line-height: 1.15;
+    }
+
+    .dashboard-shell .dashboard-equal-stat-card {
+        min-height: 330px;
+    }
+
+    .dashboard-shell .dashboard-equal-stat-card .card-body {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .dashboard-shell .dashboard-equal-stat-card .card-body > a {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        direction: ltr;
+    }
+
+    .dashboard-shell #chart_1,
+    .dashboard-shell #chart_2 {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        direction: ltr;
+    }
+
+    .dashboard-shell #chart_1 .apexcharts-canvas,
+    .dashboard-shell #chart_2 .apexcharts-canvas,
+    .dashboard-shell #chart_1 .apexcharts-svg,
+    .dashboard-shell #chart_2 .apexcharts-svg {
+        margin-right: auto !important;
+        margin-left: auto !important;
+    }
+
+    .dashboard-shell #chart_1,
+    .dashboard-shell #chart_2,
+    .dashboard-shell #user_priority_chart {
+        min-height: 185px;
+    }
+
+    .dashboard-shell .main-body .row > [class*="col-"] {
+        animation: fadeInUp 380ms ease both;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 576px) {
+        .dashboard-shell .card-header,
+        .dashboard-shell .card-block,
+        .dashboard-shell .card-body {
+            padding: 12px;
+        }
+
+        .dashboard-shell .dashboard-top-widget .card {
+            height: 92px;
+        }
+
+        .dashboard-shell .dashboard-top-widget .card-block {
+            padding: 10px !important;
+        }
+
+        .dashboard-shell .dashboard-top-widget .widget-title {
+            font-size: 0.92rem;
+        }
+
+        .dashboard-shell .dashboard-top-widget .widget-subtitle {
+            font-size: 0.7rem;
+        }
+
+        .dashboard-shell .dashboard-top-widget .font-30 {
+            font-size: 20px !important;
+        }
+
+        .dashboard-shell .dashboard-top-widget .widget-value {
+            font-size: 0.72rem;
+        }
+
+        .dashboard-shell .dashboard-top-widget.widget-role .widget-subtitle {
+            display: none;
+        }
+
+        .dashboard-shell .dashboard-equal-stat-card {
+            min-height: 300px;
+        }
+
+        .dashboard-shell #chart_1,
+        .dashboard-shell #chart_2,
+        .dashboard-shell #user_priority_chart {
+            min-height: 165px;
+        }
+
+        .dashboard-shell #chart_1 .apexcharts-inner,
+        .dashboard-shell #chart_2 .apexcharts-inner {
+            transform: translateX(0) !important;
+        }
+    }
+
+    .tab-content {
+        border-top-left-radius: 0 !important;
+        border-top-right-radius: 0 !important;
+    }
+</style>
+{% endblock stylesheets %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/dashboard/"><i class="feather icon-home ml-1"></i>میز کار</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<div class="main-body dashboard-shell">
+    <div class="page-wrapper">
+        <div class="row">
+            <div class="col-12">
+                <div class="rounded">
+                    <section class="dashboard-section">
+                    <div class="row">
+                        {% include 'main/widgets.html' %}
+                    </div>
+                    </section>
+
+                    <section class="dashboard-section">
+                    {% block after_widgets %}{% endblock after_widgets %}
+                    </section>
+
+                    <section class="dashboard-section">
+                    {% include 'main/rules.html' %}
+                    </section>
+
+                    <section class="dashboard-section">
+                    {% include 'main/free_times_of_week.html' %}
+                    </section>
+
+                    <section class="dashboard-section">
+                    <div class="row">
+                        {% include 'main/users_statistics.html' %}
+                        {% include 'main/last_coins_history.html' %}
+                        {% include 'main/user_moods.html' %}
+                    </div>
+                    </section>
+
+                    <section class="dashboard-section">
+                    {% block role_statistics %}{% endblock role_statistics %}
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
+
+{% block javascripts %}
+
+<script src="{% static 'js/load_ajax/load_users_of_org.js' %}"></script>
+<script src="{% static 'js/load_ajax/load_projects_of_user.js' %}"></script>
+
+<script src="{% static 'plugins/apexcharts.js' %}"></script>
+
+
+<script>
+    {% if all_tasks_data or done_tasks_data %}
+        {% include 'charts/user_priority_chart.html' %}
+    {% endif %}
+
+    {% if user_projects_data %}
+        {% comment %} {% include 'charts/user_projects_pie_chart.html' %}  {% endcomment %}
+    {% endif %}
+
+
+    $("input[name='mood']").change(function(){
+        $('.mood_input_box').hide();
+        $('.mood_input_box_success').hide();
+        $('.mood_input_box_success').removeClass('d-none')
+        $('.mood_input_box_success').fadeIn(2000).delay(500)
+
+        $.ajax({
+            url: '/mood/add/today/',
+            type: 'POST',
+            data: {
+                'mood': $(this).val(),
+                'csrfmiddlewaretoken': "{{ csrf_token }}"
+            },
+
+            success: function (response){
+                console.log('mood ajax sent successfuly')
+            },
+            error: function(rs, e){
+                console.log('mood ajax failed')
+                console.log(rs.response)
+                console.log(e)
+            }
+        })
+
+    });
+
+    {% include "main/charts/chart_1.html" %}
+    {% include "main/charts/chart_2.html" %}
+</script>
+
+{% endblock javascripts %}

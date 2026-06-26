@@ -1,0 +1,31 @@
+{% comment %} remove task modals {% endcomment %}
+<div class="modal fade" id="remove_task_{{ task.pk }}" tabindex="-1"
+    aria-labelledby="remove_task_{{ task.pk }}_label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="row">
+                    <div class="col-12">
+                        <h5 class="modal-title font-20" id="remove_task_{{ task.pk }}_label">آیا از
+                            حذف کار مطمئن هستید؟</h5>
+                    </div>
+
+                    <div class="col-12">
+                        <h6 class="d-block font-14 text-muted pt-2 m-0">
+                            با حذف کار، تمامی موارد مربوط به آن از جمله زیرمجموعه کارها، دیدگاه‌ها و فایل‌های آپلود شده نیز حذف می‌شوند.
+                        </h6>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body">
+                <span class="text-dark">
+                    {{ task.pk }} - {{ task.title|truncatechars:50 }}
+                </span>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary ml-1" data-dismiss="modal">خیر</button>
+                <a href="{% url 'sdo:task-delete' task.pk %}" class="btn btn-danger">بله حذف شود</a>
+            </div>
+        </div>
+    </div>
+</div>

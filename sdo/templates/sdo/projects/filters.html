@@ -1,0 +1,94 @@
+<div class="card">
+    <h5 class="card-header">
+        <i class="feather icon-filter"></i>
+        فیلترها
+        {% if request.GET.filtering %}
+        <a href="{% url 'sdo:projects' %}" class="badge badge-light mr-1 font-weight-normal font-12">
+            حذف فیلترها
+            <i class="feather icon-x"></i>
+        </a>
+        {% endif %}
+        <span class="float-right">{{ objects_count }}</span>
+    </h5>
+    <div class="card-body">
+        <input type="hidden" name="filtering" value=1>
+        {% if request.has_admin_access %}
+        <div class="form-group">
+            <label for="the_users">مدیران پروژه</label>
+            <select class="js-example-basic-single" id="the_users" name="users" multiple="multiple" dir="rtl">
+                <option></option>
+                {% for the_user in project_manager_users %}
+                <option value="{{ the_user.pk }}"
+                    {% if the_user.pk|stringformat:"i" in filtered_users %}selected{% endif %}>
+                    {{ the_user.first_name }} {{ the_user.last_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+
+            <div class="row">
+                <div class="col-lg-12 col-12">
+                    <div class="form-group mb-lg-1">
+                        <div class="switch switch-info d-inline m-r-5">
+                            <input type="checkbox" id="self_projects" 
+                            {% if  request.GET.self_projects %}
+                            checked=""{% endif %} name="self_projects">
+                            <label for="self_projects" class="cr"></label>
+                        </div>
+                        <label>پروژه‌های من</label>
+                    </div>
+                </div>
+
+                <div class="col-lg-12 col-12">
+                    <div class="form-group mb-lg-1">
+                        <div class="switch switch-info d-inline m-r-5">
+                            <input type="checkbox" id="completed_projects" 
+                            {% if request.GET.completed_projects %}
+                            checked=""{% endif %} name="completed_projects">
+                            <label for="completed_projects" class="cr"></label>
+                        </div>
+                        <label>پروژه‌های تکمیل شده</label>
+                    </div>
+                </div>
+
+                <div class="col-lg-12 col-12">
+                    <div class="form-group mb-lg-1">
+                        <div class="switch switch-info d-inline m-r-5">
+                            <input type="checkbox" id="developing_projects" 
+                            {% if request.GET.developing_projects %}
+                            checked=""{% endif %} name="developing_projects">
+                            <label for="developing_projects" class="cr"></label>
+                        </div>
+                        <label>پروژه‌های در حال توسعه</label>
+                </div>
+
+                <div class="form-group mb-lg-1">
+                    <div class="switch switch-info d-inline m-r-5">
+                        <input type="checkbox" id="null_projects" 
+                        {% if request.GET.null_projects %}
+                        checked=""{% endif %} name="null_projects">
+                        <label for="null_projects" class="cr"></label>
+                    </div>
+                    <label>پروژه‌های بدون کار</label>
+                </div>
+            </div>
+
+        </div>
+            <div class="form-group mt-3">
+                <label for="paginate_by">نمایش در هر صفحه</label>
+                <select class="js-example-basic-single" id="paginate_by" name="paginate_by">
+                    <option></option>
+                    <option {% if request.GET.paginate_by == "5" %}selected{% endif %} value=5>5</option>
+                    <option {% if request.GET.paginate_by == "10" or not request.GET.filtering %}selected{% endif %} value=10>10</option>
+                    <option {% if request.GET.paginate_by == "20" %}selected{% endif %} value=20>20</option>
+                    <option {% if request.GET.paginate_by == "50" %}selected{% endif %} value=50>50</option>
+                    <option {% if request.GET.paginate_by == "100" %}selected{% endif %} value=100>100</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-dark d-flex mx-auto w-100 justify-content-center submit-btn">
+                فیلتر کنید
+            </button>
+    </div>
+</div>

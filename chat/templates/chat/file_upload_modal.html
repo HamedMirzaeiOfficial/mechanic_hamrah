@@ -1,0 +1,34 @@
+{% comment %} File Upload Modal {% endcomment %}
+<div class="modal fade" id="file_upload" aria-labelledby="file_upload_Label" aria-hidden="true">
+    <div class="modal-dialog task-edit-modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body pt-4">
+                <div class="row">
+                    <div class="col-md-6 col-12 form-group mb-4">
+                        <label for="id_avatar" class=" requiredField">
+                            فایل مورد نظر خود را انتخاب کنید
+                        </label>
+                        <div class="input-group mb-1 base-file-input-div">
+                            <div class="custom-file file-input-div">
+                                <input id="fileInput" type="file" accept="." id="avatar_upload"
+                                    class="e_upload_file custom-file-input" name="avatar">
+                                <label class="custom-file-label" for="avatar_upload"></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <span class="d-block">
+                            <i class="feather icon-info"></i>
+                            حداکثر حجم مجاز: 20 مگابایت
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button id="file_upload_submit" class="btn btn-success" data-dismiss="modal">آپلود کنید</button>
+                <button type="button" class="btn btn-secondary ml-auto" data-dismiss="modal">انصراف</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,152 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% load widget_tweaks %}
+{% load jalali_tags %}
+
+{% block title %}مشخصات فردی{% endblock %}
+
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+	<li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+	<li class="breadcrumb-item"><a href="">مشخصات فردی</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+
+{% block content %}
+<!-- [ list name ] end -->
+<div class="main-body">
+	<div class="page-wrapper">
+		<!-- [ Main Content ] start -->
+		<div class="row">
+			<!-- [ configuration table ] start -->
+			<div class="col-sm-12">
+				<div class="card">
+					<div class="card-block">
+						<div class="row px-3">
+							{% if form.errors %}
+								{% for field in form %}
+									{% for error in field.errors %}
+										<div class="alert alert-danger">
+											<strong>{{ field.label }}:&nbsp;</strong><span>{{ error|escape }}</strong>
+										</div>
+									{% endfor %}
+								{% endfor %}
+								{% for error in form.non_field_errors %}
+									<div class="alert alert-danger">
+										<strong>{{ error|escape }}</strong>
+									</div>
+								{% endfor %}
+							{% endif %}
+							<div class="col-md-12">
+								<form action="." method="POST" enctype="multipart/form-data">
+									{% csrf_token %}
+									<div class="row">
+										<div class="col-lg-12 col-md-12 col-12 form-group mb-4">
+											{% if request.user.avatar %}
+												<img src="{{ user.avatar.url }}" class="rounded-circle shadow-sm d-flex mx-auto" width="200px" height="200px" alt="" loading="lazy">
+											{% endif %}
+										</div>
+
+										<div class="col-lg-2 col-md-4 col-12 form-group mb-4">
+											{{ form.username|as_crispy_field }}
+										</div>
+
+										<div class="col-lg-2 col-md-4 col-12 form-group mb-4">
+											{{ form.first_name|as_crispy_field }}
+										</div>
+
+										<div class="col-lg-2 col-md-4 col-12 form-group mb-4">
+											{{ form.last_name|as_crispy_field }}
+										</div>
+
+                                        <div class="col-lg-2 col-md-4 col-12 form-group mb-4">
+											<label for="id_last_name" class="">
+												جنسیت
+											</label>
+											{% render_field form.gender class='form-control js-example-basic-single' %}
+										</div>
+
+										<div class="col-lg-2 col-md-4 col-12 form-group mb-4">
+											<label for="id_birth_date" class="">
+												تاریخ تولد
+											</label>
+											{% render_field form.birth_date class='form-control' data-jdp='data-jdp' %}
+										</div>
+
+										<div class="col-lg-2 col-md-4 col-12 form-group mb-4">
+											<label for="id_last_name" class="">
+												سمت
+											</label>
+											{% render_field form.role class='form-control js-example-basic-single' %}
+										</div>
+
+                                        <div class="col-lg-2 col-md-4 col-12 form-group mb-4">
+											{{ form.phone|as_crispy_field }}
+											{% if request.user.valid_phone %}
+											<span class="text-success d-flex" style="margin-top:-8px">تایید شده</span>
+											{% endif %}
+										</div>
+
+                                        <div class="col-lg-3 col-md-4 col-12 form-group mb-4">
+											{{ form.email|as_crispy_field }}
+											{% if request.user.valid_email %}
+											<span class="text-success d-flex" style="margin-top:-8px">تایید شده</span>
+											{% endif %}
+										</div>
+
+										<div class="col-lg-4 col-md-4 col-12 form-group mb-4">
+											<label for="id_avatar" class=" requiredField">
+												عکس پروفایل
+											</label>
+											<div class="input-group mb-3">
+												<div class="custom-file">
+													<input type="file" accept=".png, .jpg, .jpeg" id="avatar_upload"
+													class="e_upload_file custom-file-input" name="avatar">
+													<label class="custom-file-label" for="avatar_upload"></label>
+												</div>
+											</div>
+											<span class="d-block">
+												<i class="feather icon-info"></i>
+												ابعاد عکس 1x1 (مربعی) و حجم آن کمتر از 2 مگابایت باشد.</span>
+
+											{% if form.errors %}
+												{% for field in form %}
+													{% if field.name == 'avatar' %}
+														{% for error in field.errors %}
+															<span class="text-danger">
+																{{ error|escape }}
+															</span>
+														{% endfor %}
+													{% endif %}
+												{% endfor %}
+											{% endif %}
+
+										</div>
+									</div>
+									<span class="font-15">
+										<i class="feather icon-calendar"></i>
+										تاریخ عضویت: 
+									</span>
+									<span>{{ request.user.date_joined|date:"Y/m/d ساعت H:i" }} </span>
+									<br>
+									<center>
+                                        <button type="submit" class="btn btn-success">ثبت تغییرات</button>
+									</center>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- [ Responsive table ] end -->
+		</div>
+		<!-- [Content Page] end -->
+	</div>
+	<!-- [ Main Content ] end -->
+</div>
+
+
+{% endblock content %}

@@ -1,0 +1,179 @@
+<style id="app-unified-buttons">
+/* Unified button semantics: finance + tasks (primary / filter / danger / approve) */
+:root {
+    --app-btn-cta-from: #ffbd47;
+    --app-btn-cta-to: #ff7b61;
+    --app-btn-cta-text: #212529;
+    --app-btn-cta-shadow: rgba(255, 123, 97, 0.35);
+    --app-btn-cta-shadow-hover: rgba(255, 123, 97, 0.45);
+    --app-btn-filter-bg: #f7fafc;
+    --app-btn-filter-text: #4a5568;
+    --app-btn-filter-border: #e2e8f0;
+    --app-btn-danger-from: #f87171;
+    --app-btn-danger-to: #dc2626;
+    --app-btn-danger-hover-shadow: rgba(220, 38, 38, 0.4);
+    --app-btn-approve: #16a34a;
+    --app-btn-approve-hover: #15803d;
+    --app-btn-reject: #dc2626;
+    --app-btn-reject-hover: #b91c1c;
+}
+
+/* --- Primary: submit / save / add / apply filter --- */
+.btn.app-btn-submit,
+.finance-form-modal .finance-form-btn-submit,
+.finance-form-modal .btn.finance-form-btn-submit,
+.modern-btn-submit,
+.task-work-modal .modern-btn-submit,
+.account-modal .modern-btn-submit,
+.btn-filter-apply,
+.btn-add-entry,
+.tag-action-btn.btn-edit {
+    background: linear-gradient(to left, var(--app-btn-cta-from) 0%, var(--app-btn-cta-to) 100%) !important;
+    color: var(--app-btn-cta-text) !important;
+    border: none !important;
+    box-shadow: 0 4px 15px var(--app-btn-cta-shadow) !important;
+}
+
+.btn.app-btn-submit:hover,
+.finance-form-modal .finance-form-btn-submit:hover,
+.finance-form-modal .btn.finance-form-btn-submit:hover,
+.modern-btn-submit:hover,
+.task-work-modal .modern-btn-submit:hover,
+.account-modal .modern-btn-submit:hover,
+.btn-filter-apply:hover,
+.btn-add-entry:hover,
+.tag-action-btn.btn-edit:hover {
+    color: var(--app-btn-cta-text) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--app-btn-cta-shadow-hover) !important;
+}
+
+/* shared_styles modern-btn-submit (finance pages) */
+.modern-btn.modern-btn-submit {
+    background: linear-gradient(to left, var(--app-btn-cta-from) 0%, var(--app-btn-cta-to) 100%) !important;
+    color: var(--app-btn-cta-text) !important;
+    border: none !important;
+    box-shadow: 0 4px 15px var(--app-btn-cta-shadow) !important;
+}
+
+.modern-btn.modern-btn-submit:hover {
+    color: var(--app-btn-cta-text) !important;
+    box-shadow: 0 6px 20px var(--app-btn-cta-shadow-hover) !important;
+}
+
+/* --- Filter / secondary: toolbar filters, excel, reset, chips --- */
+.btn.app-btn-filter-neutral,
+.btn-filter-toggle,
+.btn-export-excel,
+.btn-filter-reset,
+.submit-btn.btn.app-btn-filter-neutral,
+a.btn.app-btn-filter-neutral {
+    background: var(--app-btn-filter-bg) !important;
+    color: var(--app-btn-filter-text) !important;
+    border: 2px solid var(--app-btn-filter-border) !important;
+    box-shadow: none !important;
+}
+
+.btn.app-btn-filter-neutral:hover,
+.btn-filter-toggle:hover,
+.btn-export-excel:hover,
+.btn-filter-reset:hover,
+.submit-btn.btn.app-btn-filter-neutral:hover,
+a.btn.app-btn-filter-neutral:hover {
+    background: #edf2f7 !important;
+    border-color: #cbd5e0 !important;
+    color: var(--app-btn-filter-text) !important;
+    transform: translateY(-2px);
+}
+
+a.btn.btn-light.task-filters,
+button.btn.btn-light.task-filters {
+    background: var(--app-btn-filter-bg) !important;
+    color: var(--app-btn-filter-text) !important;
+    border: 2px solid var(--app-btn-filter-border) !important;
+}
+
+a.btn.btn-light.task-filters:hover,
+button.btn.btn-light.task-filters:hover {
+    background: #edf2f7 !important;
+    border-color: #cbd5e0 !important;
+    color: var(--app-btn-filter-text) !important;
+}
+
+/* --- Danger: delete --- */
+.btn.app-btn-danger,
+.modern-btn-danger,
+.task-work-modal .modern-btn-danger,
+.modern-btn-delete,
+.btn.modern-btn-delete,
+.finance-form-modal .finance-form-btn-danger.btn-danger,
+.account-delete-modal .modern-btn-delete,
+.tag-action-btn.btn-delete {
+    background: linear-gradient(135deg, var(--app-btn-danger-from) 0%, var(--app-btn-danger-to) 100%) !important;
+    color: #fff !important;
+    border: none !important;
+    box-shadow: 0 4px 12px var(--app-btn-danger-hover-shadow) !important;
+}
+
+.btn.app-btn-danger:hover,
+.modern-btn-danger:hover,
+.task-work-modal .modern-btn-danger:hover,
+.modern-btn-delete:hover,
+.btn.modern-btn-delete:hover,
+.finance-form-modal .finance-form-btn-danger.btn-danger:hover,
+.account-delete-modal .modern-btn-delete:hover,
+.tag-action-btn.btn-delete:hover {
+    color: #fff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px var(--app-btn-danger-hover-shadow) !important;
+}
+
+/* --- Approve / reject (cards) --- */
+.btn-approve,
+.approve-task.btn-success,
+.approve-task-admin.btn-success {
+    background: var(--app-btn-approve) !important;
+    color: #fff !important;
+    border: none !important;
+}
+
+.btn-approve:hover,
+.approve-task.btn-success:hover,
+.approve-task-admin.btn-success:hover {
+    background: var(--app-btn-approve-hover) !important;
+    color: #fff !important;
+}
+
+.btn-reject,
+.reject-task.btn-danger,
+.reject-task-admin.btn-danger {
+    background: var(--app-btn-reject) !important;
+    color: #fff !important;
+    border: none !important;
+}
+
+.btn-reject:hover,
+.reject-task.btn-danger:hover,
+.reject-task-admin.btn-danger:hover {
+    background: var(--app-btn-reject-hover) !important;
+    color: #fff !important;
+}
+
+a.btn.app-btn-submit,
+a.btn.app-btn-filter-neutral,
+a.btn.app-btn-danger {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none !important;
+}
+
+/* Tasks toolbar: add task (+) */
+.tasks-top-filters .btn.app-btn-submit {
+    height: 42px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+</style>

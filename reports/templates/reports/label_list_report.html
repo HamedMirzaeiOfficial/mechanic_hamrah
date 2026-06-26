@@ -1,0 +1,113 @@
+{% extends "layouts/base.html" %}
+{% load humanize %}
+
+{% block title %}گزارش لیبل‌ها{% endblock %}
+
+{% block breadcrumb %}
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/"><i class="feather icon-home"></i></a></li>
+    <li class="breadcrumb-item"><a href="#">گزارش لیبل‌ها</a></li>
+</ul>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="main-body">
+    <div class="page-wrapper">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-header d-flex py-2">
+                        <div class="row w-100 mx-auto" style="line-height:3.5">
+                            <div class="col-lg-auto col-12 mr-auto align-self-center p-0">
+                                <h5>گزارش بر اساس لیبل‌ها</h5>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3 pr-md-5 pr-0">
+                        <div class="card-body pt-3">
+                            <form method="get" class="row g-2 align-items-end">
+                                <div class="col-md-5">
+                                    <label for="start_date" class="form-label">تاریخ شروع تسک‌ ها</label>
+                                    <input type="text" name="start_date" id="start_date" class="form-control text-center" data-jdp autocomplete="off" value="{{ request.GET.start_date|default:'' }}" placeholder="تاریخ شروع تسک ها را انتخاب کنید . . .">
+                                </div>
+                                <div class="col-md-5">
+                                    <label for="end_date" class="form-label">تاریخ پایان تسک ‌ها</label>
+                                    <input type="text" name="end_date" id="end_date" class="form-control text-center" data-jdp autocomplete="off"  value="{{ request.GET.end_date|default:'' }}" placeholder="تاریخ پایان تسک ها را انتخاب کنید . . .">
+                                </div>
+                                <div class="col-md-2 d-grid">
+                                    <button type="submit" class="btn btn-primary mt-4">
+                                        <i class="feather icon-filter"></i> فیلتر کردن
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    
+                    <div class="card-block pt-2">
+                        
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">نام لیبل</th>
+                                        <th class="text-center">تعداد تسک‌های انجام‌شده</th>
+                                        <th class="text-center">ارزش تسک‌های انجام‌شده</th>
+                                        <th class="text-center">سکه های مثبت</th>
+                                        <th class="text-center">سکه های منفی</th>
+                                        <th class="text-center">مشاهده جزئیات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for label in labels %}
+                                    <tr>
+                                        <td class="text-center">
+                                            <span>
+                                                {{ label.title }}
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge badge-success font-14">
+                                                {{ label.done_tasks_count|intcomma:False|default:"0" }} تسک 
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge badge-info font-14">
+                                                {{ label.done_tasks_priority|default:"0"|intcomma:False }} ساعت
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            {{ label.positive_coins_sum|default:"0"|intcomma:False }} <i class="fas fa-coins text-success"></i>
+                                        </td>
+                                        <td class="text-center">
+                                            {{ label.negative_coins_sum|default:"0"|intcomma:False }} <i class="fas fa-coins text-danger"></i>
+                                        </td>
+                                        <td class="text-center">
+                                            {% if request.GET.start_date or request.GET.end_date %}
+                                                <a href="{% url 'reports:label-detail-report' label.id %}?start_date={{ request.GET.start_date }}&end_date={{ request.GET.end_date }}" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-chart-bar"></i> جزئیات
+                                                </a>
+                                            {% else %}
+                                                <a href="{% url 'reports:label-detail-report' label.id %}" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-chart-bar"></i> جزئیات
+                                                </a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted">لیبلی یافت نشد.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

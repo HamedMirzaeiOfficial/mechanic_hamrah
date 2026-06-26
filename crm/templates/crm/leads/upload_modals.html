@@ -1,0 +1,26 @@
+<!-- Start of item add model -->
+<div class="modal fade upload_file_modal" id="upload_file_{{ activity.pk }}" tabindex="-1"
+ aria-labelledby="item_add_title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="age_add_title">آپلود فایل‌ها</h5>
+            </div>
+            
+           <div class="modal-body">
+            <form class="uploadForm py-2" enctype="multipart/form-data">
+                {% csrf_token %}
+                <label for="">یک یا چند فایل را انتخاب کنید</label>
+                <input type="file"  name="file" multiple>
+                <input type="hidden" name="activity" value="{{ activity.pk }}">
+                <hr>
+                <button type='submit' class="btn btn-success d-block">آپلود کنید</button>
+            </form>
+            <div class="progress">
+                <div class="progress-bar" style="width: 0%">0%</div>
+            </div>
+           </div>
+        </div>
+    </div>
+</div>
+<!-- End of item add modal -->
