@@ -75,6 +75,7 @@ LOCAL_APPS = [
     'tools',
     'tracking',
     'api',
+    'notifications',
 ]
 
 INSTALLED_APPS = THIRD_PARTY_APPS + DEFAULT_DJANGO_APPS + LOCAL_APPS

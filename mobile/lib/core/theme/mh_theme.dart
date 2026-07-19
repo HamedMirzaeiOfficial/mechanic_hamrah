@@ -14,6 +14,7 @@ class MhColors {
   static const dark = Color(0xFF0F172A);
   static const text = Color(0xFF475569);
   static const textLight = Color(0xFF94A3B8);
+  static const textMuted = textLight;
   static const background = Color(0xFFF8FAFC);
   static const surface = Color(0xFFFFFFFF);
   static const border = Color(0xFFE2E8F0);

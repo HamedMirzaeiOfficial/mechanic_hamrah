@@ -401,6 +401,24 @@ def get_warning_lights():
     ]
 
 
+MAINTENANCE_CHECKLIST_ITEMS = [
+    {'id': 'oil', 'label': 'روغن موتور و فیلتر روغن', 'interval': 'هر ۵۰۰۰–۱۰۰۰۰ کیلومتر'},
+    {'id': 'air', 'label': 'فیلتر هوا', 'interval': 'هر ۱۵۰۰۰–۲۰۰۰۰ کیلومتر'},
+    {'id': 'cabin', 'label': 'فیلتر کابین', 'interval': 'هر ۱۰۰۰۰–۱۵۰۰۰ کیلومتر'},
+    {'id': 'brake', 'label': 'لنت و دیسک ترمز', 'interval': 'هر ۳۰۰۰۰–۵۰۰۰۰ کیلومتر'},
+    {'id': 'spark', 'label': 'شمع و وایر', 'interval': 'هر ۳۰۰۰۰–۴۰۰۰۰ کیلومتر'},
+    {'id': 'coolant', 'label': 'ضدیخ و مایع رادیاتور', 'interval': 'هر ۲ سال'},
+    {'id': 'battery', 'label': 'باتری', 'interval': 'هر ۲–۳ سال'},
+    {'id': 'tire', 'label': 'چرخش و بالانس تایر', 'interval': 'هر ۱۰۰۰۰ کیلومتر'},
+    {'id': 'belt', 'label': 'تسمه تایم / دینام', 'interval': 'طبق دفترچه سازنده'},
+    {'id': 'ac', 'label': 'سرویس کولر', 'interval': 'سالانه'},
+]
+
+
+def get_maintenance_checklist_items():
+    return list(MAINTENANCE_CHECKLIST_ITEMS)
+
+
 def get_tools_api_payload():
     from .catalog import TOOL_CATEGORIES, TOOLS
     return {

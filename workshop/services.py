@@ -498,6 +498,9 @@ def create_customer_appointment(user, workshop, data):
         )
         send_workshop_sms(workshop, owner_phone, owner_message, subject='mh_appointment_owner', appointment=appointment)
 
+    from notifications.appointment_push import notify_workshop_new_appointment
+    notify_workshop_new_appointment(appointment)
+
     return appointment, None
 
 
@@ -538,6 +541,11 @@ def update_appointment_status(workshop, appointment_id, status, workshop_notes='
                 workshop, appointment.customer.phone, message,
                 subject=f'mh_appointment_{event}', appointment=appointment,
             )
+
+    from notifications.appointment_push import appointment_event_for_status, notify_customer_appointment_status
+    push_event = appointment_event_for_status(status)
+    if push_event:
+        notify_customer_appointment_status(appointment, push_event)
 
     return appointment, None
 

@@ -246,18 +246,8 @@ class MaintenanceChecklistView(MhToolsUserMixin, generic.TemplateView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'چک‌لیست سرویس دوره‌ای'
         context['active_nav'] = 'checklist'
-        context['items'] = [
-            {'id': 'oil', 'label': 'روغن موتور و فیلتر روغن', 'interval': 'هر ۵۰۰۰–۱۰۰۰۰ کیلومتر'},
-            {'id': 'air', 'label': 'فیلتر هوا', 'interval': 'هر ۱۵۰۰۰–۲۰۰۰۰ کیلومتر'},
-            {'id': 'cabin', 'label': 'فیلتر کابین', 'interval': 'هر ۱۰۰۰۰–۱۵۰۰۰ کیلومتر'},
-            {'id': 'brake', 'label': 'لنت و دیسک ترمز', 'interval': 'هر ۳۰۰۰۰–۵۰۰۰۰ کیلومتر'},
-            {'id': 'spark', 'label': 'شمع و وایر', 'interval': 'هر ۳۰۰۰۰–۴۰۰۰۰ کیلومتر'},
-            {'id': 'coolant', 'label': 'ضدیخ و مایع رادیاتور', 'interval': 'هر ۲ سال'},
-            {'id': 'battery', 'label': 'باتری', 'interval': 'هر ۲–۳ سال'},
-            {'id': 'tire', 'label': 'چرخش و بالانس تایر', 'interval': 'هر ۱۰۰۰۰ کیلومتر'},
-            {'id': 'belt', 'label': 'تسمه تایم / دینام', 'interval': 'طبق دفترچه سازنده'},
-            {'id': 'ac', 'label': 'سرویس کولر', 'interval': 'سالانه'},
-        ]
+        from tools.services import get_maintenance_checklist_items
+        context['items'] = get_maintenance_checklist_items()
         return context
 
 

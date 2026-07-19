@@ -14,6 +14,7 @@ import '../../features/blog/screens/blog_screens.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/tools/screens/calculator_screens.dart';
 import '../../features/tools/screens/extra_tool_screens.dart';
+import '../../features/tools/screens/maintenance_checklist_screen.dart';
 import '../../features/tools/screens/mechanic_tools_screens.dart';
 import '../../features/tools/screens/tools_screen.dart';
 import '../../features/customer/screens/customer_screens.dart';

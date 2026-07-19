@@ -266,23 +266,11 @@ class FuelConsumptionAPIView(APIView):
 
 
 class MaintenanceChecklistAPIView(APIView):
-    permission_classes = [IsMhToolsUser]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        return Response({
-            'items': [
-                {'id': 'oil', 'label': 'روغن موتور و فیلتر روغن', 'interval': 'هر ۵۰۰۰–۱۰۰۰۰ کیلومتر'},
-                {'id': 'air', 'label': 'فیلتر هوا', 'interval': 'هر ۱۵۰۰۰–۲۰۰۰۰ کیلومتر'},
-                {'id': 'cabin', 'label': 'فیلتر کابین', 'interval': 'هر ۱۰۰۰۰–۱۵۰۰۰ کیلومتر'},
-                {'id': 'brake', 'label': 'لنت و دیسک ترمز', 'interval': 'هر ۳۰۰۰۰–۵۰۰۰۰ کیلومتر'},
-                {'id': 'spark', 'label': 'شمع و وایر', 'interval': 'هر ۳۰۰۰۰–۴۰۰۰۰ کیلومتر'},
-                {'id': 'coolant', 'label': 'ضدیخ و مایع رادیاتور', 'interval': 'هر ۲ سال'},
-                {'id': 'battery', 'label': 'باتری', 'interval': 'هر ۲–۳ سال'},
-                {'id': 'tire', 'label': 'چرخش و بالانس تایر', 'interval': 'هر ۱۰۰۰۰ کیلومتر'},
-                {'id': 'belt', 'label': 'تسمه تایم / دینام', 'interval': 'طبق دفترچه سازنده'},
-                {'id': 'ac', 'label': 'سرویس کولر', 'interval': 'سالانه'},
-            ],
-        })
+        from tools.services import get_maintenance_checklist_items
+        return Response({'items': get_maintenance_checklist_items()})
 
 
 class FindWorkshopAPIView(APIView):
@@ -1358,6 +1346,39 @@ class WorkshopInvoicePdfAPIView(APIView):
         response = HttpResponse(pdf_bytes, content_type='application/pdf')
         response['Content-Disposition'] = f'inline; filename="invoice-{invoice.invoice_number}.pdf"'
         return response
+
+
+class FCMRegisterAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        from notifications.fcm_service import register_device_token
+
+        token = request.data.get('token')
+        platform = request.data.get('platform', 'android')
+        device_name = request.data.get('device_name', '')
+        device, error = register_device_token(
+            request.user,
+            token,
+            platform=platform,
+            device_name=device_name,
+        )
+        if error:
+            return Response({'error': error}, status=400)
+        return Response({
+            'ok': True,
+            'id': device.pk,
+            'platform': device.platform,
+        })
+
+    def delete(self, request):
+        from notifications.fcm_service import unregister_device_token
+
+        token = request.data.get('token')
+        if not token:
+            return Response({'error': 'توکن الزامی است.'}, status=400)
+        unregister_device_token(request.user, token)
+        return Response({'ok': True})
 
 
 def _workshop_quick_links():

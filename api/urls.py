@@ -73,4 +73,6 @@ urlpatterns = [
     path('gps/orders/', views.GpsOrdersAPIView.as_view(), name='gps-orders'),
     path('gps/devices/', views.GpsDevicesAPIView.as_view(), name='gps-devices'),
     path('gps/ingest/', views.GpsIngestAPIView.as_view(), name='gps-ingest'),
+
+    path('notifications/register/', views.FCMRegisterAPIView.as_view(), name='fcm-register'),
 ]

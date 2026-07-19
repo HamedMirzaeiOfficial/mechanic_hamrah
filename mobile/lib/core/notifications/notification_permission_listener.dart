@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../router/app_navigator.dart';
 import '../theme/mh_decorations.dart';
@@ -25,6 +27,16 @@ class _NotificationPermissionListenerState extends ConsumerState<NotificationPer
   bool _checking = false;
   bool _bootstrapChecked = false;
 
+  Future<void> _syncIfAuthenticated() async {
+    final auth = ref.read(authProvider);
+    if (!auth.isAuthenticated || auth.isLoading) return;
+    final service = ref.read(notificationServiceProvider);
+    await service.initialize();
+    if (await Permission.notification.isGranted || defaultTargetPlatform == TargetPlatform.iOS) {
+      await service.syncToken(ref.read(apiClientProvider));
+    }
+  }
+
   Future<void> _maybeShowPrompt() async {
     if (_checking || !mounted) return;
 
@@ -34,7 +46,11 @@ class _NotificationPermissionListenerState extends ConsumerState<NotificationPer
     _checking = true;
     try {
       final service = ref.read(notificationServiceProvider);
-      if (!await service.shouldShowPrompt()) return;
+      await service.initialize();
+      if (!await service.shouldShowPrompt()) {
+        await _syncIfAuthenticated();
+        return;
+      }
 
       final context = rootNavigatorKey.currentContext;
       if (context == null || !mounted) return;
@@ -48,7 +64,10 @@ class _NotificationPermissionListenerState extends ConsumerState<NotificationPer
         builder: (ctx) => _NotificationPromptSheet(
           onEnable: () async {
             Navigator.of(ctx).pop();
-            await service.requestPermission();
+            final granted = await service.requestPermission();
+            if (granted) {
+              await service.syncToken(ref.read(apiClientProvider));
+            }
           },
           onLater: () async {
             await service.markPromptShown();
@@ -65,14 +84,23 @@ class _NotificationPermissionListenerState extends ConsumerState<NotificationPer
   Widget build(BuildContext context) {
     ref.listen<AuthState>(authProvider, (previous, next) {
       if (previous?.isAuthenticated != true && next.isAuthenticated && !next.isLoading) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowPrompt());
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await _maybeShowPrompt();
+          await _syncIfAuthenticated();
+        });
+      }
+      if (previous?.isAuthenticated == true && !next.isAuthenticated) {
+        ref.read(notificationServiceProvider).unregisterToken(ref.read(apiClientProvider));
       }
     });
 
     final auth = ref.watch(authProvider);
     if (!_bootstrapChecked && auth.isAuthenticated && !auth.isLoading) {
       _bootstrapChecked = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowPrompt());
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _maybeShowPrompt();
+        await _syncIfAuthenticated();
+      });
     }
 
     return widget.child;
@@ -122,19 +150,19 @@ class _NotificationPromptSheet extends StatelessWidget {
             Text('فعال‌سازی اعلان‌ها', style: MhText.h1.copyWith(fontSize: 22)),
             const SizedBox(height: 10),
             Text(
-              'یادآور سرویس، وضعیت نوبت، فاکتور جدید و پیام‌های کارگاه را از دست ندهید.',
+              'با فعال‌سازی اعلان، از تأیید نوبت، درخواست‌های جدید و وضعیت رزرو مطلع می‌شوید.',
               textAlign: TextAlign.center,
               style: MhText.body.copyWith(height: 1.8),
             ),
             const SizedBox(height: 12),
-            Wrap(
+            const Wrap(
               alignment: WrapAlignment.center,
               spacing: 8,
               runSpacing: 8,
-              children: const [
-                _FeatureChip(icon: Icons.event_available_outlined, label: 'نوبت‌ها'),
-                _FeatureChip(icon: Icons.build_outlined, label: 'یادآور سرویس'),
-                _FeatureChip(icon: Icons.receipt_long_outlined, label: 'فاکتورها'),
+              children: [
+                _FeatureChip(icon: Icons.event_available_outlined, label: 'نوبت جدید'),
+                _FeatureChip(icon: Icons.check_circle_outline, label: 'تأیید نوبت'),
+                _FeatureChip(icon: Icons.storefront_outlined, label: 'کارگاه'),
               ],
             ),
             const SizedBox(height: 24),

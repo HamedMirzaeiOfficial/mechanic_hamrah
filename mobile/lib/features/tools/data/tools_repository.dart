@@ -1,6 +1,19 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 
+const defaultMaintenanceChecklistItems = [
+  ChecklistItem(id: 'oil', label: 'روغن موتور و فیلتر روغن', interval: 'هر ۵۰۰۰–۱۰۰۰۰ کیلومتر'),
+  ChecklistItem(id: 'air', label: 'فیلتر هوا', interval: 'هر ۱۵۰۰۰–۲۰۰۰۰ کیلومتر'),
+  ChecklistItem(id: 'cabin', label: 'فیلتر کابین', interval: 'هر ۱۰۰۰۰–۱۵۰۰۰ کیلومتر'),
+  ChecklistItem(id: 'brake', label: 'لنت و دیسک ترمز', interval: 'هر ۳۰۰۰۰–۵۰۰۰۰ کیلومتر'),
+  ChecklistItem(id: 'spark', label: 'شمع و وایر', interval: 'هر ۳۰۰۰۰–۴۰۰۰۰ کیلومتر'),
+  ChecklistItem(id: 'coolant', label: 'ضدیخ و مایع رادیاتور', interval: 'هر ۲ سال'),
+  ChecklistItem(id: 'battery', label: 'باتری', interval: 'هر ۲–۳ سال'),
+  ChecklistItem(id: 'tire', label: 'چرخش و بالانس تایر', interval: 'هر ۱۰۰۰۰ کیلومتر'),
+  ChecklistItem(id: 'belt', label: 'تسمه تایم / دینام', interval: 'طبق دفترچه سازنده'),
+  ChecklistItem(id: 'ac', label: 'سرویس کولر', interval: 'سالانه'),
+];
+
 class ToolItem {
   const ToolItem({
     required this.slug,
@@ -186,10 +199,14 @@ class ToolsRepository {
   }
 
   Future<List<ChecklistItem>> fetchChecklist() async {
-    final data = await _client.get('/tools/maintenance-checklist/');
-    return (data['items'] as List<dynamic>? ?? [])
-        .map((e) => ChecklistItem.fromJson(e as Map<String, dynamic>))
-        .toList();
+    try {
+      final data = await _client.get('/tools/maintenance-checklist/');
+      final items = (data['items'] as List<dynamic>? ?? [])
+          .map((e) => ChecklistItem.fromJson(e as Map<String, dynamic>))
+          .toList();
+      if (items.isNotEmpty) return items;
+    } catch (_) {}
+    return defaultMaintenanceChecklistItems;
   }
 
   Future<List<WorkshopResult>> findWorkshops({

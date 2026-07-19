@@ -103,6 +103,18 @@ class ApiClient {
     }
   }
 
+  Future<Map<String, dynamic>> delete(String path, {Map<String, dynamic>? data}) async {
+    try {
+      final response = await _dio.delete(path, data: data);
+      if (response.data is Map) {
+        return Map<String, dynamic>.from(response.data as Map);
+      }
+      return {'ok': true};
+    } on DioException catch (e) {
+      throw _mapError(e);
+    }
+  }
+
   Future<List<Map<String, dynamic>>> getList(String path) async {
     try {
       final response = await _dio.get(path);
