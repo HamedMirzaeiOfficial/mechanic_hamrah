@@ -1,59 +1,89 @@
 @font-face {
-    font-family: Shabnam;
-    src: url('../../fonts/custom/shabnam/Shabnam.eot');
-    src: url('../../fonts/custom/shabnam/Shabnam.eot?#iefix') format('embedded-opentype'),
-         url('../../fonts/custom/shabnam/Shabnam.woff2') format('woff2'),
-         url('../../fonts/custom/shabnam/Shabnam.woff') format('woff'),
-         url('../../fonts/custom/shabnam/Shabnam.ttf') format('truetype');
+    font-family: Vazirmatn;
+    src: url('../../fonts/custom/vazirmatn/Vazirmatn-Regular.woff2') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
 }
 
 @font-face {
-    font-family: Shabnam;
-    src: url('../../fonts/custom/shabnam/Shabnam-Light.eot');
-    src: url('../../fonts/custom/shabnam/Shabnam-Light.eot?#iefix') format('embedded-opentype'),
-         url('../../fonts/custom/shabnam/Shabnam-Light.woff2') format('woff2'),
-         url('../../fonts/custom/shabnam/Shabnam-Light.woff') format('woff'),
-         url('../../fonts/custom/shabnam/Shabnam-Light.ttf') format('truetype');
-    font-weight: 300;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: Shabnam;
-    src: url('../../fonts/custom/shabnam/Shabnam-Medium.eot');
-    src: url('../../fonts/custom/shabnam/Shabnam-Medium.eot?#iefix') format('embedded-opentype'),
-         url('../../fonts/custom/shabnam/Shabnam-Medium.woff2') format('woff2'),
-         url('../../fonts/custom/shabnam/Shabnam-Medium.woff') format('woff'),
-         url('../../fonts/custom/shabnam/Shabnam-Medium.ttf') format('truetype');
+    font-family: Vazirmatn;
+    src: url('../../fonts/custom/vazirmatn/Vazirmatn-Medium.woff2') format('woff2');
     font-weight: 500;
     font-style: normal;
     font-display: swap;
 }
 
 @font-face {
-    font-family: Shabnam;
-    src: url('../../fonts/custom/shabnam/Shabnam-Bold.eot');
-    src: url('../../fonts/custom/shabnam/Shabnam-Bold.eot?#iefix') format('embedded-opentype'),
-         url('../../fonts/custom/shabnam/Shabnam-Bold.woff2') format('woff2'),
-         url('../../fonts/custom/shabnam/Shabnam-Bold.woff') format('woff'),
-         url('../../fonts/custom/shabnam/Shabnam-Bold.ttf') format('truetype');
+    font-family: Vazirmatn;
+    src: url('../../fonts/custom/vazirmatn/Vazirmatn-SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Vazirmatn;
+    src: url('../../fonts/custom/vazirmatn/Vazirmatn-Bold.woff2') format('woff2');
     font-weight: 700;
     font-style: normal;
     font-display: swap;
 }
 
 @font-face {
-    font-family: Shabnam;
-    src: url('../../fonts/custom/shabnam/Shabnam-Bold.eot');
-    src: url('../../fonts/custom/shabnam/Shabnam-Bold.eot?#iefix') format('embedded-opentype'),
-         url('../../fonts/custom/shabnam/Shabnam-Bold.woff2') format('woff2'),
-         url('../../fonts/custom/shabnam/Shabnam-Bold.woff') format('woff'),
-         url('../../fonts/custom/shabnam/Shabnam-Bold.ttf') format('truetype');
+    font-family: Vazirmatn;
+    src: url('../../fonts/custom/vazirmatn/Vazirmatn-ExtraBold.woff2') format('woff2');
     font-weight: 800;
     font-style: normal;
     font-display: swap;
+}
+
+/* Alias for legacy "Vazir" name */
+@font-face {
+    font-family: Vazir;
+    src: url('../../fonts/custom/vazirmatn/Vazirmatn-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Vazir;
+    src: url('../../fonts/custom/vazirmatn/Vazirmatn-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Vazir;
+    src: url('../../fonts/custom/vazirmatn/Vazirmatn-SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Vazir;
+    src: url('../../fonts/custom/vazirmatn/Vazirmatn-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Vazir;
+    src: url('../../fonts/custom/vazirmatn/Vazirmatn-ExtraBold.woff2') format('woff2');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --mh-font: Vazirmatn, Vazir, Tahoma, sans-serif;
+}
+
+html,
+body {
+    font-family: var(--mh-font);
 }

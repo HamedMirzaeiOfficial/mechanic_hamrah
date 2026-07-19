@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مستندات مکانیک همراه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0B1F33;
+      --ink-soft: #1a3a57;
+      --paper: #f7f4ef;
+      --paper-2: #fffdf9;
+      --line: rgba(11, 31, 51, 0.12);
+      --accent: #e8a317;
+      --accent-deep: #c4850a;
+      --ok: #1f7a4d;
+      --warn: #b45309;
+      --muted: #5c6b7a;
+      --code-bg: #12283c;
+      --shadow: 0 18px 50px rgba(11, 31, 51, 0.08);
+      --radius: 18px;
+      --nav-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 100% -10%, rgba(232, 163, 23, 0.18), transparent 55%),
+        radial-gradient(900px 500px at -10% 20%, rgba(26, 58, 87, 0.12), transparent 50%),
+        linear-gradient(180deg, #ebe6dd 0%, var(--paper) 28%, #f3efe8 100%);
+      color: var(--ink);
+      line-height: 1.85;
+      font-size: 15.5px;
+    }
+
+    a { color: var(--ink-soft); }
+    a:hover { color: var(--accent-deep); }
+
+    .shell {
+      display: grid;
+      grid-template-columns: var(--nav-w) 1fr;
+      min-height: 100vh;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 1.5rem 1.1rem 2rem;
+      background: linear-gradient(180deg, var(--ink) 0%, #071522 100%);
+      color: #e8eef4;
+      border-left: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1.5rem;
+      padding: .4rem .3rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, var(--accent), #f6d27a);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: .95rem;
+      flex-shrink: 0;
+    }
+
+    .nav-brand strong {
+      display: block;
+      font-size: 1.05rem;
+      letter-spacing: -.01em;
+    }
+
+    .nav-brand span {
+      display: block;
+      font-size: .75rem;
+      opacity: .65;
+      margin-top: .15rem;
+    }
+
+    .nav a {
+      display: block;
+      color: rgba(232, 238, 244, 0.78);
+      text-decoration: none;
+      padding: .45rem .7rem;
+      border-radius: 10px;
+      font-size: .9rem;
+      margin-bottom: .15rem;
+      transition: .15s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: rgba(232, 163, 23, 0.16);
+      color: #fff;
+    }
+
+    .nav .group {
+      margin-top: 1.1rem;
+      margin-bottom: .35rem;
+      padding: 0 .7rem;
+      font-size: .72rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      opacity: .45;
+      font-weight: 700;
+    }
+
+    .main {
+      padding: 2rem clamp(1.2rem, 3vw, 3rem) 4rem;
+      max-width: 980px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      padding: clamp(1.8rem, 4vw, 3rem);
+      margin-bottom: 2rem;
+      color: #fff;
+      background:
+        linear-gradient(135deg, rgba(11,31,51,.92), rgba(26,58,87,.88)),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0 0 .6rem;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 38rem;
+      opacity: .9;
+      font-size: 1.05rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .55rem;
+      margin-top: 1.4rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .35rem .75rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-size: .8rem;
+      font-weight: 600;
+    }
+
+    section.doc {
+      background: var(--paper-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.4rem 1.7rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 8px 24px rgba(11, 31, 51, 0.03);
+    }
+
+    section.doc > h2 {
+      margin: 0 0 1rem;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      padding-bottom: .7rem;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+
+    section.doc > h2 .num {
+      width: 1.7rem;
+      height: 1.7rem;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: .8rem;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      margin: 1.4rem 0 .55rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    p { margin: 0 0 .85rem; color: var(--ink); }
+    .muted { color: var(--muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .85rem;
+    }
+
+    .card {
+      background: linear-gradient(180deg, #fff, #faf7f2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1rem 1.05rem;
+    }
+
+    .card h4 {
+      margin: 0 0 .35rem;
+      font-size: .98rem;
+      font-weight: 700;
+    }
+
+    .card p { margin: 0; font-size: .9rem; color: var(--muted); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+      margin: .6rem 0 1rem;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+
+    th, td {
+      padding: .65rem .75rem;
+      text-align: right;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: #eef2f6;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+    tr:nth-child(even) td { background: rgba(11, 31, 51, 0.02); }
+
+    code, .mono {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: .84em;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    code.inline {
+      background: #eef2f6;
+      padding: .12rem .4rem;
+      border-radius: 6px;
+      color: var(--ink-soft);
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: #e6edf5;
+      padding: 1rem 1.1rem;
+      border-radius: 14px;
+      overflow: auto;
+      font-size: .82rem;
+      line-height: 1.65;
+      direction: ltr;
+      text-align: left;
+      margin: .7rem 0 1rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    pre code { color: inherit; background: none; padding: 0; }
+
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+      margin: 1rem 0;
+    }
+
+    .flow .step {
+      background: var(--ink);
+      color: #fff;
+      padding: .45rem .85rem;
+      border-radius: 999px;
+      font-size: .82rem;
+      font-weight: 600;
+    }
+
+    .flow .arrow {
+      color: var(--accent-deep);
+      font-weight: 800;
+    }
+
+    .callout {
+      border-radius: 14px;
+      padding: .9rem 1rem;
+      margin: .9rem 0;
+      border: 1px solid var(--line);
+      background: #fff8e8;
+    }
+
+    .callout.ok { background: #eefaf3; border-color: rgba(31,122,77,.25); }
+    .callout.warn { background: #fff4e8; border-color: rgba(180,83,9,.25); }
+
+    .callout strong { display: block; margin-bottom: .25rem; }
+
+    ul.clean, ol.clean {
+      margin: .4rem 0 1rem;
+      padding-right: 1.2rem;
+    }
+
+    ul.clean li, ol.clean li { margin-bottom: .35rem; }
+
+    .tag {
+      display: inline-block;
+      padding: .15rem .5rem;
+      border-radius: 6px;
+      background: #e8eef4;
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .tag.accent { background: #fff0c8; color: #8a5b00; }
+    .tag.ok { background: #d9f5e6; color: var(--ok); }
+
+    footer.doc-foot {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    .toc-mobile {
+      display: none;
+      margin-bottom: 1rem;
+    }
+
+    .toc-mobile select {
+      width: 100%;
+      padding: .75rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      font-family: inherit;
+      font-size: 1rem;
+      background: #fff;
+    }
+
+    @media (max-width: 920px) {
+      .shell { grid-template-columns: 1fr; }
+      .nav { display: none; }
+      .toc-mobile { display: block; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .nav, .toc-mobile { display: none !important; }
+      .shell { display: block; }
+      section.doc { break-inside: avoid; box-shadow: none; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="nav" id="sideNav">
+      <div class="nav-brand">
+        <div class="nav-mark">مه</div>
+        <div>
+          <strong>مکانیک همراه</strong>
+          <span>مستندات محصول و فنی</span>
+        </div>
+      </div>
+
+      <div class="group">شروع</div>
+      <a href="#overview">معرفی</a>
+      <a href="#stack">استک و معماری</a>
+      <a href="#apps">اپ‌های Django</a>
+      <a href="#roles">نقش‌های کاربری</a>
+
+      <div class="group">محصول</div>
+      <a href="#customer">قابلیت‌های مشتری</a>
+      <a href="#workshop">قابلیت‌های کارگاه</a>
+      <a href="#growth">حلقه رشد</a>
+      <a href="#payments">پرداخت و درآمد</a>
+      <a href="#sms">پیامک و یادآور</a>
+      <a href="#public">صفحات عمومی و SEO</a>
+
+      <div class="group">فنی</div>
+      <a href="#routes">نقشه مسیرها</a>
+      <a href="#api">API</a>
+      <a href="#data">مدل‌های کلیدی</a>
+      <a href="#mobile">اپ موبایل</a>
+
+      <div class="group">عملیات</div>
+      <a href="#setup">راه‌اندازی</a>
+      <a href="#ops">پروداکشن و Cron</a>
+      <a href="#demo">کاربران دمو</a>
+    </aside>
+
+    <main class="main">
+      <div class="toc-mobile">
+        <select id="jump" aria-label="رفتن به بخش">
+          <option value="#overview">معرفی</option>
+          <option value="#stack">استک و معماری</option>
+          <option value="#apps">اپ‌های Django</option>
+          <option value="#roles">نقش‌های کاربری</option>
+          <option value="#customer">قابلیت‌های مشتری</option>
+          <option value="#workshop">قابلیت‌های کارگاه</option>
+          <option value="#growth">حلقه رشد</option>
+          <option value="#payments">پرداخت و درآمد</option>
+          <option value="#sms">پیامک و یادآور</option>
+          <option value="#public">صفحات عمومی و SEO</option>
+          <option value="#routes">نقشه مسیرها</option>
+          <option value="#api">API</option>
+          <option value="#data">مدل‌های کلیدی</option>
+          <option value="#mobile">اپ موبایل</option>
+          <option value="#setup">راه‌اندازی</option>
+          <option value="#ops">پروداکشن و Cron</option>
+          <option value="#demo">کاربران دمو</option>
+        </select>
+      </div>
+
+      <header class="hero">
+        <h1>مستندات مکانیک همراه</h1>
+        <p>
+          راهنمای کامل محصول و فنی: پنل کارگاه، ابزارهای مشتری، حلقه رشد،
+          پرداخت، پیامک، صفحات عمومی و استقرار.
+        </p>
+        <div class="hero-meta">
+          <span class="pill">Django + PWA</span>
+          <span class="pill">وب + API + Flutter</span>
+          <span class="pill">نسخه مستندات: ۳.۰</span>
+          <span class="pill">۱۴۰۵ / ۰۴</span>
+        </div>
+      </header>
+
+      <!-- 1 -->
+      <section class="doc" id="overview">
+        <h2><span class="num">۱</span> معرفی</h2>
+        <p>
+          <strong>مکانیک همراه</strong> پلتفرم مدیریت تعمیرگاه و تعویض‌روغنی است با دو نقش اصلی:
+          صاحب کارگاه و مشتری خودرو. ارزش تمایز، اتصال کارگاه ↔ مشتری از طریق دعوت،
+          پلاک، و شماره موبایل است.
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <h4>برای کارگاه</h4>
+            <p>مشتری، خودرو، فاکتور، یادآور، نوبت، SMS، حسابداری، صفحه عمومی و لیست ویژه.</p>
+          </div>
+          <div class="card">
+            <h4>برای مشتری</h4>
+            <p>ابزارهای رایگان، پیدا کردن کارگاه، رزرو نوبت، دفترچه سرویس، GPS و بلاگ.</p>
+          </div>
+        </div>
+        <div class="flow" aria-label="حلقه رشد">
+          <span class="step">جذب کارگاه</span>
+          <span class="arrow">←</span>
+          <span class="step">آنبوردینگ</span>
+          <span class="arrow">←</span>
+          <span class="step">دعوت مشتری</span>
+          <span class="arrow">←</span>
+          <span class="step">نوبت و یادآور</span>
+          <span class="arrow">←</span>
+          <span class="step">SMS / ویژه / GPS</span>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="doc" id="stack">
+        <h2><span class="num">۲</span> استک و معماری</h2>
+        <table>
+          <thead><tr><th>لایه</th><th>تکنولوژی</th></tr></thead>
+          <tbody>
+            <tr><td>بک‌اند</td><td>Django ۴.x، CBV، Django Channels / Daphne</td></tr>
+            <tr><td>فرانت وب</td><td>قالب Django، CSS داخلی MH، PWA</td></tr>
+            <tr><td>API</td><td>Django REST Framework + JWT</td></tr>
+            <tr><td>موبایل</td><td>Flutter در مسیر <code class="inline">mobile/</code></td></tr>
+            <tr><td>SMS</td><td>Kavenegar (پلتفرم) + پنل اختصاصی کارگاه</td></tr>
+            <tr><td>پرداخت</td><td>زرین‌پال (یا mock محلی)</td></tr>
+            <tr><td>تقویم</td><td>جلالی (<code class="inline">django-jalali</code>)</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">پیکربندی اصلی: <code class="inline">config/settings.py</code> — مسیرهای ریشه: <code class="inline">config/urls.py</code></p>
+      </section>
+
+      <!-- 3 -->
+      <section class="doc" id="apps">
+        <h2><span class="num">۳</span> اپ‌های Django</h2>
+        <table>
+          <thead><tr><th>اپ</th><th>نقش</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">accounts</code></td><td>کاربر، پروفایل مشتری/کارگاه، OTP، دعوت ref</td></tr>
+            <tr><td><code class="inline">workshop</code></td><td>هسته پنل کارگاه، رشد، SMS، نوبت، فاکتور</td></tr>
+            <tr><td><code class="inline">tools</code></td><td>ابزارهای مشتری، جستجوی کارگاه، نوبت‌های من</td></tr>
+            <tr><td><code class="inline">tracking</code></td><td>سفارش و نقشه GPS</td></tr>
+            <tr><td><code class="inline">payments</code></td><td>درگاه، callback، صفحه موفقیت</td></tr>
+            <tr><td><code class="inline">intro</code></td><td>لندینگ، قیمت‌گذاری، صفحات معرفی</td></tr>
+            <tr><td><code class="inline">blog</code></td><td>مقالات و محتوای آموزشی</td></tr>
+            <tr><td><code class="inline">api</code></td><td>API موبایل / کلاینت‌ها</td></tr>
+            <tr><td><code class="inline">chat</code> / <code class="inline">bale_chat</code></td><td>چت داخلی و ربات بله</td></tr>
+            <tr><td><code class="inline">notifications</code></td><td>اعلان‌ها</td></tr>
+            <tr><td><code class="inline">main</code></td><td>زیرساخت عمومی / میراث SDO</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 4 -->
+      <section class="doc" id="roles">
+        <h2><span class="num">۴</span> نقش‌های کاربری</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h4>مشتری <span class="tag">CustomerProfile</span></h4>
+            <p>ثبت‌نام OTP، ابزارها، خودرو شخصی، دفترچه سرویس، رزرو نوبت، نظر به کارگاه.</p>
+          </div>
+          <div class="card">
+            <h4>صاحب کارگاه <span class="tag accent">WorkshopOwnerProfile</span></h4>
+            <p>داشبورد، مشتری/خودرو/فاکتور، یادآور، نوبت، SMS، حسابداری، صفحه عمومی.</p>
+          </div>
+        </div>
+        <h3>احراز هویت وب</h3>
+        <ul class="clean">
+          <li>مسیر: <code class="inline">/auth/</code> — namespace <code class="inline">mh_auth</code></li>
+          <li>ثبت‌نام/ورود مشتری و کارگاه با OTP یا رمز</li>
+          <li>پارامتر <code class="inline">ref=w{id}</code> و <code class="inline">next</code> در session برای دعوت</li>
+        </ul>
+      </section>
+
+      <!-- 5 -->
+      <section class="doc" id="customer">
+        <h2><span class="num">۵</span> قابلیت‌های مشتری</h2>
+        <h3>ابزارها — <code class="inline">/tools/</code></h3>
+        <table>
+          <thead><tr><th>ابزار</th><th>توضیح</th></tr></thead>
+          <tbody>
+            <tr><td>تخمین قیمت / روغن / تایر / سوخت</td><td>محاسبات رایگان خودرو</td></tr>
+            <tr><td>چک‌لیست و یادآور شخصی</td><td>سرویس دوره‌ای محلی</td></tr>
+            <tr><td>پیدا کردن کارگاه</td><td>جستجو، امتیاز، رزرو نوبت</td></tr>
+            <tr><td>دفترچه سرویس</td><td>فاکتور و برنامه سرویس کارگاه‌های مرتبط</td></tr>
+            <tr><td>نوبت‌های من</td><td>لیست و لغو درخواست نوبت</td></tr>
+            <tr><td>GPS</td><td>سفارش ردیاب و نقشه دستگاه</td></tr>
+            <tr><td>مراجع فنی</td><td>کد OBD، چراغ هشدار و…</td></tr>
+          </tbody>
+        </table>
+        <div class="callout ok">
+          <strong>اتصال به کارگاه</strong>
+          با دعوت <code class="inline">ref</code> یا تطابق موبایل/پلاک، مشتری در لیست کارگاه ظاهر می‌شود و سوابق در دفترچه سرویس دیده می‌شود.
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="doc" id="workshop">
+        <h2><span class="num">۶</span> قابلیت‌های کارگاه</h2>
+        <div class="grid-3">
+          <div class="card"><h4>داشبورد</h4><p>آمار، چک‌لیست آنبوردینگ، میانبرها</p></div>
+          <div class="card"><h4>مشتری و خودرو</h4><p>CRUD، برنامه سرویس، لینک به اپ مشتری</p></div>
+          <div class="card"><h4>فاکتور</h4><p>اقلام، PDF، اشتراک عمومی با توکن</p></div>
+          <div class="card"><h4>یادآور</h4><p>تاریخ/کیلومتر + SMS خودکار</p></div>
+          <div class="card"><h4>نوبت‌ها</h4><p>تأیید / رد درخواست مشتری</p></div>
+          <div class="card"><h4>پیامک</h4><p>کمپین، سهمیه، دسته مشتری</p></div>
+          <div class="card"><h4>حسابداری</h4><p>گزارش و هزینه‌ها</p></div>
+          <div class="card"><h4>تنظیمات</h4><p>پروفایل، لینک عمومی، لیست ویژه</p></div>
+          <div class="card"><h4>دعوت</h4><p>QR، لینک، SMS دعوت</p></div>
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="doc" id="growth">
+        <h2><span class="num">۷</span> حلقه رشد</h2>
+        <h3>آنبوردینگ</h3>
+        <p>مسیر <code class="inline">/workshop/onboarding/</code> — سه قدم: اطلاعات کارگاه → اولین مشتری → دعوت.</p>
+        <ul class="clean">
+          <li>چک‌لیست روی داشبورد</li>
+          <li>دکمه داده نمونه</li>
+          <li>تیک دعوت فقط با کپی لینک یا ارسال SMS واقعی</li>
+        </ul>
+        <h3>دعوت مشتری (Attribution)</h3>
+        <ol class="clean">
+          <li>لینک: <code class="inline">/auth/customer/register/?ref=w{id}&amp;next=/w/{slug}/</code></li>
+          <li>ذخیره <code class="inline">ref</code> / <code class="inline">next</code> در session (<code class="inline">accounts/mh_invite.py</code>)</li>
+          <li>بعد از OTP/ورود: <code class="inline">apply_workshop_invite_ref</code> → ساخت <code class="inline">WorkshopCustomer</code></li>
+          <li>ریدایرکت به صفحه عمومی کارگاه</li>
+        </ol>
+        <h3>اشتراک فاکتور</h3>
+        <p>لینک امن <code class="inline">/i/&lt;token&gt;/</code> با دکمه واتساپ/بله/کپی و CTA ثبت‌نام مشتری.</p>
+      </section>
+
+      <!-- 8 -->
+      <section class="doc" id="payments">
+        <h2><span class="num">۸</span> پرداخت و درآمد</h2>
+        <table>
+          <thead><tr><th>هدف پرداخت</th><th>نتیجه</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">sms_subscription</code></td><td>فعال‌سازی اشتراک پیامک</td></tr>
+            <tr><td><code class="inline">featured_upgrade</code></td><td>۳۰ روز لیست ویژه (با شرط نظرات)</td></tr>
+            <tr><td><code class="inline">starter_pack</code></td><td>SMS پایه + ۳۰ روز ویژه (بدون شرط نظر)</td></tr>
+            <tr><td><code class="inline">gps_order</code></td><td>تأیید سفارش ردیاب</td></tr>
+          </tbody>
+        </table>
+        <ul class="clean">
+          <li>بدون <code class="inline">ZARINPAL_MERCHANT_ID</code> → درگاه <strong>mock</strong> محلی</li>
+          <li>callback: <code class="inline">/payments/callback/</code></li>
+          <li>موفقیت: <code class="inline">/payments/success/&lt;pk&gt;/</code> با CTA قدم بعدی</li>
+          <li>قیمت‌ها: <code class="inline">/pricing/</code></li>
+        </ul>
+        <div class="callout">
+          <strong>قیمت‌های پیش‌فرض تنظیمات</strong>
+          پکیج شروع ۳۹۹٬۰۰۰ — لیست ویژه ۲۹۹٬۰۰۰ — پلن SMS از ۱۹۹٬۰۰۰ تومان (قابل تغییر با env).
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="doc" id="sms">
+        <h2><span class="num">۹</span> پیامک و یادآور</h2>
+        <ul class="clean">
+          <li>سهمیه رایگان ماهانه: <code class="inline">WORKSHOP_MONTHLY_SMS_QUOTA</code> (پیش‌فرض ۳۰)</li>
+          <li>پلن‌های اشتراک: starter / standard / pro در settings</li>
+          <li>ارسال پلتفرم با Kavenegar؛ یا پنل اختصاصی کارگاه</li>
+          <li>وضعیت سلامت در پنل SMS و تنظیمات (بدون افشای secret)</li>
+        </ul>
+        <h3>یادآور خودکار</h3>
+<pre><code>python manage.py send_service_reminders</code></pre>
+        <p>زمان‌بندی روزانه در <code class="inline">CRONJOBS</code> (ساعت ۰۸:۱۵) — جزئیات در <code class="inline">docs/ops-cron.md</code></p>
+      </section>
+
+      <!-- 10 -->
+      <section class="doc" id="public">
+        <h2><span class="num">۱۰</span> صفحات عمومی و SEO</h2>
+        <table>
+          <thead><tr><th>مسیر</th><th>توضیح</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">/w/&lt;slug&gt;/</code></td><td>پروفایل عمومی کارگاه، OG، JSON-LD، رزرو نوبت</td></tr>
+            <tr><td><code class="inline">/i/&lt;token&gt;/</code></td><td>مشاهده فاکتور بدون لاگین</td></tr>
+            <tr><td><code class="inline">/sitemap.xml</code></td><td>ایندکس پروفایل‌های دارای slug</td></tr>
+            <tr><td><code class="inline">/robots.txt</code></td><td>اجازه خزش + لینک sitemap</td></tr>
+          </tbody>
+        </table>
+        <p>مهمان روی پروفایل عمومی با حفظ <code class="inline">next</code> به ورود/ثبت‌نام می‌رود و بعد از احراز هویت به همان صفحه برمی‌گردد.</p>
+      </section>
+
+      <!-- 11 -->
+      <section class="doc" id="routes">
+        <h2><span class="num">۱۱</span> نقشه مسیرهای وب</h2>
+<pre><code>/                     لندینگ (intro)
+/auth/                ورود و ثبت‌نام MH
+/workshop/            پنل کارگاه
+/workshop/onboarding/ آنبوردینگ
+/workshop/invite/     دعوت QR/SMS
+/tools/               ابزارها و خدمات مشتری
+/w/&lt;slug&gt;/            پروفایل عمومی
+/i/&lt;token&gt;/           فاکتور عمومی
+/payments/            درگاه و موفقیت
+/pricing/             قیمت‌گذاری
+/blog/                مقالات
+/api/v1/              REST API
+/admin/               ادمین Django
+/sitemap.xml
+/robots.txt</code></pre>
+      </section>
+
+      <!-- 12 -->
+      <section class="doc" id="api">
+        <h2><span class="num">۱۲</span> API</h2>
+        <p>پایه: <code class="inline">/api/v1/</code> — احراز هویت JWT Bearer.</p>
+        <h3>نمونه مسیرها</h3>
+        <table>
+          <thead><tr><th>گروه</th><th>نمونه</th></tr></thead>
+          <tbody>
+            <tr><td>Auth</td><td><code class="inline">POST /api/v1/auth/customer/register/</code> ، verify ، token refresh</td></tr>
+            <tr><td>مشتری</td><td>vehicles ، service-book ، appointments</td></tr>
+            <tr><td>کارگاه</td><td>dashboard ، customers ، invoices ، reminders</td></tr>
+            <tr><td>عمومی</td><td>home ، blog articles</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">جزئیات کامل‌تر در <code class="inline">docs/FEATURES.md</code> و فایل‌های <code class="inline">api/</code>.</p>
+      </section>
+
+      <!-- 13 -->
+      <section class="doc" id="data">
+        <h2><span class="num">۱۳</span> مدل‌های کلیدی</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h4>Workshop</h4>
+            <p>نام، آدرس، دسته‌ها، <code class="inline">public_slug</code>، ویژه، آنبوردینگ</p>
+          </div>
+          <div class="card">
+            <h4>WorkshopCustomer / Vehicle</h4>
+            <p>مشتری کارگاه، خودرو، لینک به CustomerVehicle</p>
+          </div>
+          <div class="card">
+            <h4>Invoice + share_token</h4>
+            <p>فاکتور، اقلام، لینک عمومی امن</p>
+          </div>
+          <div class="card">
+            <h4>Payment</h4>
+            <p>هدف، مبلغ، gateway، authority، وضعیت</p>
+          </div>
+          <div class="card">
+            <h4>ServiceReminder</h4>
+            <p>سررسید تاریخ/کیلومتر و لاگ SMS</p>
+          </div>
+          <div class="card">
+            <h4>WorkshopAppointment</h4>
+            <p>نوبت مشتری با وضعیت‌های pending تا cancelled</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="doc" id="mobile">
+        <h2><span class="num">۱۴</span> اپ موبایل</h2>
+        <p>کلاینت Flutter در <code class="inline">mobile/</code> از API استفاده می‌کند. بازنویسی کامل Flutter خارج از اسپرینت‌های رشد وب است؛ برای اجرا به README داخل همان پوشه مراجعه کنید.</p>
+      </section>
+
+      <!-- 15 -->
+      <section class="doc" id="setup">
+        <h2><span class="num">۱۵</span> راه‌اندازی محلی</h2>
+<pre><code>pip install -r requirements.txt
+python manage.py migrate
+python manage.py create_mh_demo_users
+python manage.py runserver</code></pre>
+        <p>پایتون پیشنهادی محیط پروژه: <code class="inline">env/Scripts/python.exe</code> روی ویندوز.</p>
+      </section>
+
+      <!-- 16 -->
+      <section class="doc" id="ops">
+        <h2><span class="num">۱۶</span> پروداکشن و Cron</h2>
+        <div class="callout warn">
+          <strong>چک‌لیست ضروری</strong>
+          بدون این متغیرها درآمد و دعوت SMS واقعی کار نمی‌کند.
+        </div>
+        <table>
+          <thead><tr><th>متغیر</th><th>اثر</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">ZARINPAL_MERCHANT_ID</code></td><td>درگاه واقعی؛ خالی = mock</td></tr>
+            <tr><td><code class="inline">ZARINPAL_SANDBOX=0</code></td><td>حالت تولید زرین‌پال</td></tr>
+            <tr><td><code class="inline">KAVENEGAR_API_KEY</code></td><td>SMS دعوت و یادآور پلتفرم</td></tr>
+            <tr><td><code class="inline">ALLOWED_HOSTS</code></td><td>دامنه عمومی</td></tr>
+            <tr><td>دامنه مطلق / پروکسی</td><td>لینک دعوت و OG درست ساخته شود</td></tr>
+          </tbody>
+        </table>
+        <h3>Cron لینوکس</h3>
+<pre><code>python manage.py crontab add
+python manage.py crontab show</code></pre>
+        <h3>Task Scheduler ویندوز</h3>
+<pre><code>cd /d S:\mechanic_hamrah
+env\Scripts\python.exe manage.py send_service_reminders</code></pre>
+        <p>مرجع کوتاه: <code class="inline">docs/ops-cron.md</code></p>
+      </section>
+
+      <!-- 17 -->
+      <section class="doc" id="demo">
+        <h2><span class="num">۱۷</span> کاربران دمو</h2>
+        <p>با دستور <code class="inline">create_mh_demo_users</code> ساخته می‌شوند:</p>
+        <table>
+          <thead><tr><th>نقش</th><th>موبایل / نام کاربری</th><th>رمز (پیش‌فرض محیط توسعه)</th></tr></thead>
+          <tbody>
+            <tr><td>کارگاه</td><td><code class="inline">09301045025</code></td><td><code class="inline">09334519059</code></td></tr>
+            <tr><td>مشتری</td><td><code class="inline">09301045024</code></td><td><code class="inline">09334519059</code></td></tr>
+          </tbody>
+        </table>
+        <div class="callout ok">
+          <strong>تست سریع حلقه رشد</strong>
+          ورود کارگاه → دعوت → باز کردن لینک با ref → ثبت‌نام/ورود مشتری → ظاهر شدن در لیست مشتریان و صفحه <code class="inline">/w/...</code>
+        </div>
+      </section>
+
+      <footer class="doc-foot">
+        مکانیک همراه — مستندات HTML داخلی پروژه.
+        منبع مکمل متنی: <code class="inline">docs/FEATURES.md</code> ، <code class="inline">docs/ops-cron.md</code>.
+        این فایل را مستقیم در مرورگر باز کنید یا از مسیر <code class="inline">docs/index.html</code> سرو کنید.
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const links = Array.from(document.querySelectorAll('.nav a'));
+      const sections = links
+        .map((a) => document.querySelector(a.getAttribute('href')))
+        .filter(Boolean);
+
+      function setActive() {
+        let current = sections[0];
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top <= 120) current = section;
+        }
+        links.forEach((a) => {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + current.id);
+        });
+      }
+
+      window.addEventListener('scroll', setActive, { passive: true });
+      setActive();
+
+      const jump = document.getElementById('jump');
+      if (jump) {
+        jump.addEventListener('change', function () {
+          const target = document.querySelector(this.value);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

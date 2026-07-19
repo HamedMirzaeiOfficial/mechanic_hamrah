@@ -2,58 +2,140 @@
 {% load humanize mh_jalali_tags %}
 
 {% block workshop_actions %}
-<a href="{% url 'workshop:expense-add' %}" class="mh-btn mh-btn-ghost">
-    <i class="fas fa-minus-circle"></i> ثبت هزینه
+<a href="{% url 'workshop:expense-add' %}" class="mh-btn mh-btn-ghost mh-btn--sm mh-topbar-cta" title="ثبت هزینه">
+    <i class="fas fa-minus-circle"></i>
+    <span class="mh-topbar-cta__label">ثبت هزینه</span>
 </a>
-<a href="{% url 'workshop:invoice-add' %}" class="mh-btn mh-btn-primary">
-    <i class="fas fa-plus"></i> فاکتور جدید
+<a href="{% url 'workshop:invoice-add' %}" class="mh-btn mh-btn-primary mh-btn--sm mh-topbar-cta" title="فاکتور جدید">
+    <i class="fas fa-plus"></i>
+    <span class="mh-topbar-cta__label">فاکتور جدید</span>
 </a>
 {% endblock %}
 
 {% block workshop_content %}
+<div class="mh-page-hero mb-3">
+    <div class="mh-page-hero__inner">
+        <h2>حسابداری کارگاه</h2>
+        <p>جریان نقدی، مطالبات معوق، روند ماهانه و بینش‌های مالی در یک نگاه.</p>
+    </div>
+</div>
+
 {% if report %}
-<div class="mh-stat-cards">
+<div class="mh-card mb-3 mh-reports-print-hide">
+    <div class="mh-card-body">
+        <form method="get" class="mh-reports-filters" id="accountingFilterForm">
+            <div class="mh-reports-period-chips" role="group" aria-label="بازه زمانی">
+                {% for value, label in period_choices %}
+                <label class="mh-reports-period-chip {% if selected_period == value %}is-active{% endif %}">
+                    <input type="radio" name="period" value="{{ value }}" {% if selected_period == value %}checked{% endif %} onchange="this.form.submit()">
+                    <span>{{ label }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            <div class="mh-reports-filter-row" id="customDates" {% if selected_period != 'custom' %}hidden{% endif %}>
+                <div class="mh-reports-filter-field">
+                    <label class="mh-form-label" for="acc-from">از تاریخ</label>
+                    {% include 'mh/includes/jalali_date_input.html' with input_id='acc-from' input_name='from' value=date_from placeholder='۱۴۰۴/۰۱/۰۱' %}
+                </div>
+                <div class="mh-reports-filter-field">
+                    <label class="mh-form-label" for="acc-to">تا تاریخ</label>
+                    {% include 'mh/includes/jalali_date_input.html' with input_id='acc-to' input_name='to' value=date_to placeholder='۱۴۰۴/۱۲/۲۹' %}
+                </div>
+                <div class="mh-reports-filter-actions">
+                    <button type="submit" class="mh-btn mh-btn-primary mh-btn--sm">اعمال</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<p class="mh-reports-range mb-3">
+    بازه: <strong>{{ report.period_label }}</strong>
+    <span>({{ report.date_from }} تا {{ report.date_to }})</span>
+</p>
+
+{% if report.insights %}
+<div class="mh-accounting-insights mb-3">
+    {% for tip in report.insights %}
+    <div class="mh-accounting-insight mh-accounting-insight--{{ tip.tone }}">
+        <i class="fas {{ tip.icon }}" aria-hidden="true"></i>
+        <span>{{ tip.text }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="mh-stat-cards mh-stat-cards--3 mh-reports-kpis">
     <div class="mh-stat-card">
         <div class="mh-stat-card-icon green"><i class="fas fa-arrow-trend-up"></i></div>
-        <div>
-            <div class="mh-stat-card-value">{{ report.revenue_paid|floatformat:0|intcomma:False }}</div>
-            <div class="mh-stat-card-label">درآمد پرداخت‌شده (ماه)</div>
+        <div class="mh-stat-card__body">
+            <div class="mh-stat-card-value">{{ report.revenue_paid|floatformat:0|persian_intcomma }}</div>
+            <div class="mh-stat-card-label">درآمد وصول‌شده</div>
+            <small class="mh-reports-delta {% if report.comparison.revenue_change >= 0 %}is-up{% else %}is-down{% endif %}">
+                {% if report.comparison.revenue_change >= 0 %}+{% endif %}{{ report.comparison.revenue_change|persian_digits }}٪
+            </small>
         </div>
     </div>
     <div class="mh-stat-card">
         <div class="mh-stat-card-icon red"><i class="fas fa-arrow-trend-down"></i></div>
-        <div>
-            <div class="mh-stat-card-value">{{ report.expenses_total|floatformat:0|intcomma:False }}</div>
-            <div class="mh-stat-card-label">هزینه‌ها (ماه)</div>
+        <div class="mh-stat-card__body">
+            <div class="mh-stat-card-value">{{ report.expenses_total|floatformat:0|persian_intcomma }}</div>
+            <div class="mh-stat-card-label">هزینه‌ها</div>
+            <small class="mh-reports-delta {% if report.comparison.expenses_change <= 0 %}is-up{% else %}is-down{% endif %}">
+                {% if report.comparison.expenses_change >= 0 %}+{% endif %}{{ report.comparison.expenses_change|persian_digits }}٪
+            </small>
         </div>
     </div>
     <div class="mh-stat-card">
-        <div class="mh-stat-card-icon {% if report.profit >= 0 %}blue{% else %}amber{% endif %}"><i class="fas fa-scale-balanced"></i></div>
-        <div>
-            <div class="mh-stat-card-value">{{ report.profit|floatformat:0|intcomma:False }}</div>
-            <div class="mh-stat-card-label">سود خالص (ماه)</div>
+        <div class="mh-stat-card-icon {% if report.cash_net >= 0 %}blue{% else %}amber{% endif %}"><i class="fas fa-wallet"></i></div>
+        <div class="mh-stat-card__body">
+            <div class="mh-stat-card-value">{{ report.cash_net|floatformat:0|persian_intcomma }}</div>
+            <div class="mh-stat-card-label">خالص نقدی بازه</div>
+            <small class="mh-form-hint">حاشیه {{ report.margin_pct|persian_digits }}٪</small>
         </div>
     </div>
     <div class="mh-stat-card">
-        <div class="mh-stat-card-icon amber"><i class="fas fa-clock"></i></div>
-        <div>
-            <div class="mh-stat-card-value">{{ report.revenue_pending|floatformat:0|intcomma:False }}</div>
-            <div class="mh-stat-card-label">در انتظار وصول</div>
+        <div class="mh-stat-card-icon amber"><i class="fas fa-hand-holding-dollar"></i></div>
+        <div class="mh-stat-card__body">
+            <div class="mh-stat-card-value">{{ report.receivables_total|floatformat:0|persian_intcomma }}</div>
+            <div class="mh-stat-card-label">مطالبات معوق</div>
+            <small class="mh-form-hint">نرخ وصول {{ report.collection_rate|persian_digits }}٪</small>
+        </div>
+    </div>
+    <div class="mh-stat-card">
+        <div class="mh-stat-card-icon purple"><i class="fas fa-file-invoice"></i></div>
+        <div class="mh-stat-card__body">
+            <div class="mh-stat-card-value">{{ report.paid_invoice_count|persian_digits }}/{{ report.invoice_count|persian_digits }}</div>
+            <div class="mh-stat-card-label">فاکتور پرداخت‌شده</div>
+            <small class="mh-form-hint">میانگین {{ report.avg_invoice|persian_intcomma }}</small>
+        </div>
+    </div>
+    <div class="mh-stat-card">
+        <div class="mh-stat-card-icon green"><i class="fas fa-sun"></i></div>
+        <div class="mh-stat-card__body">
+            <div class="mh-stat-card-value">{{ today_report.profit|floatformat:0|persian_intcomma }}</div>
+            <div class="mh-stat-card-label">سود امروز</div>
+            <small class="mh-form-hint">درآمد {{ today_report.revenue_paid|persian_intcomma }}</small>
         </div>
     </div>
 </div>
 
 <div class="row g-3 mb-3">
     <div class="col-lg-8">
-        <div class="mh-card mh-card--elevated">
+        <div class="mh-card mh-card--elevated h-100">
             <div class="mh-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <h2>نمودار درآمد و هزینه — {{ report.period_label }}</h2>
-                <a href="{% url 'workshop:reports' %}" class="mh-btn mh-btn-ghost mh-btn--sm">گزارش کامل</a>
+                <h2>نمودار درآمد و هزینه — {{ report.chart_granularity }}</h2>
+                <a href="{% url 'workshop:reports' %}?period={{ selected_period }}" class="mh-btn mh-btn-ghost mh-btn--sm">گزارش کامل</a>
             </div>
             <div class="mh-card-body">
-                <div class="mh-accounting-chart">
+                <div class="mh-accounting-legend mb-2">
+                    <span><i class="mh-dot mh-dot--green"></i> درآمد</span>
+                    <span><i class="mh-dot mh-dot--red"></i> هزینه</span>
+                </div>
+                {% if report.daily_chart %}
+                <div class="mh-accounting-chart mh-accounting-chart--wide">
                     {% for point in report.daily_chart %}
-                    <div class="mh-accounting-chart__col" title="{{ point.date|jalali_date }}">
+                    <div class="mh-accounting-chart__col" title="درآمد {{ point.revenue|persian_intcomma }} · هزینه {{ point.expenses|persian_intcomma }}">
                         <div class="mh-accounting-chart__bars">
                             <span class="mh-accounting-chart__bar mh-accounting-chart__bar--revenue" style="height: {{ point.revenue_pct }}%;"></span>
                             <span class="mh-accounting-chart__bar mh-accounting-chart__bar--expense" style="height: {{ point.expenses_pct }}%;"></span>
@@ -62,85 +144,169 @@
                     </div>
                     {% endfor %}
                 </div>
-                <div class="mh-accounting-legend mt-3">
-                    <span><i class="mh-dot mh-dot--green"></i> درآمد</span>
-                    <span><i class="mh-dot mh-dot--red"></i> هزینه</span>
-                </div>
+                {% else %}
+                <p class="mh-form-hint mb-0">داده‌ای برای نمودار نیست.</p>
+                {% endif %}
             </div>
         </div>
     </div>
     <div class="col-lg-4">
         <div class="mh-card mh-card--elevated h-100">
-            <div class="mh-card-header"><h2>امروز</h2></div>
+            <div class="mh-card-header"><h2>روند ۶ ماه اخیر</h2></div>
             <div class="mh-card-body">
-                <ul class="mh-accounting-summary-list">
-                    <li><span>درآمد پرداخت‌شده</span><strong>{{ today_report.revenue_paid|intcomma:False }} تومان</strong></li>
-                    <li><span>در انتظار</span><strong>{{ today_report.revenue_pending|intcomma:False }} تومان</strong></li>
-                    <li><span>هزینه</span><strong>{{ today_report.expenses_total|intcomma:False }} تومان</strong></li>
-                    <li><span>سود امروز</span><strong>{{ today_report.profit|intcomma:False }} تومان</strong></li>
+                <div class="mh-accounting-trend">
+                    {% for point in report.monthly_trend %}
+                    <div class="mh-accounting-trend__row">
+                        <span class="mh-accounting-trend__label">{{ point.label }}</span>
+                        <div class="mh-accounting-trend__bars">
+                            <span class="is-revenue" style="width:{{ point.revenue_pct }}%"></span>
+                            <span class="is-expense" style="width:{{ point.expenses_pct }}%"></span>
+                        </div>
+                        <strong class="{% if point.profit >= 0 %}is-up{% else %}is-down{% endif %}">{{ point.profit|persian_intcomma }}</strong>
+                    </div>
+                    {% empty %}
+                    <p class="mh-form-hint mb-0">روندی ثبت نشده.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-5">
+        <div class="mh-card mh-card--elevated h-100">
+            <div class="mh-card-header"><h2>سن مطالبات</h2></div>
+            <div class="mh-card-body">
+                <ul class="mh-reports-bars">
+                    {% for row in report.receivables_aging %}
+                    <li>
+                        <div class="mh-reports-bars__meta">
+                            <span>{{ row.label }} · {{ row.count|persian_digits }} فاکتور</span>
+                            <span>{{ row.total|persian_intcomma }}</span>
+                        </div>
+                        <div class="mh-reports-bars__track"><span style="width:{{ row.pct }}%"></span></div>
+                    </li>
+                    {% empty %}
+                    <li><p class="mh-form-hint mb-0">مطالبات معوقی نیست.</p></li>
+                    {% endfor %}
                 </ul>
             </div>
         </div>
     </div>
-</div>
-
-<div class="row g-3">
-    <div class="col-lg-6">
-        <div class="mh-card mh-card--elevated">
-            <div class="mh-card-header"><h2>پرفروش‌ترین خدمات / قطعات</h2></div>
+    <div class="col-lg-7">
+        <div class="mh-card mh-card--elevated h-100">
+            <div class="mh-card-header d-flex justify-content-between align-items-center">
+                <h2>بدهکاران</h2>
+                <a href="{% url 'workshop:invoices' %}" class="mh-btn mh-btn-ghost mh-btn--sm">فاکتورها</a>
+            </div>
             <div class="mh-card-body p-0">
-                {% if report.top_services %}
+                {% if report.debtors %}
                 <div class="mh-data-table-wrap">
                     <table class="mh-data-table">
-                        <thead><tr><th>شرح</th><th>تعداد</th><th>جمع</th></tr></thead>
+                        <thead><tr><th>مشتری</th><th>تعداد</th><th>مانده</th><th>قدیمی‌ترین</th></tr></thead>
                         <tbody>
-                            {% for row in report.top_services %}
+                            {% for row in report.debtors %}
                             <tr>
-                                <td>{{ row.title }}</td>
-                                <td>{{ row.count }}</td>
-                                <td>{{ row.total|floatformat:0|intcomma:False }} تومان</td>
+                                <td>
+                                    <strong>{{ row.name }}</strong>
+                                    {% if row.phone %}<small class="d-block text-muted" dir="ltr" data-mh-keep-latin>{{ row.phone }}</small>{% endif %}
+                                </td>
+                                <td>{{ row.count|persian_digits }}</td>
+                                <td>{{ row.total|persian_intcomma }}</td>
+                                <td>{{ row.oldest_days|persian_digits }} روز</td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
                 {% else %}
-                <p class="mh-form-hint p-3 mb-0">داده‌ای برای این بازه وجود ندارد.</p>
+                <p class="mh-form-hint p-3 mb-0">بدهکاری ثبت نشده است.</p>
                 {% endif %}
             </div>
         </div>
     </div>
+</div>
+
+<div class="row g-3 mb-3">
     <div class="col-lg-6">
-        <div class="mh-card mh-card--elevated">
-            <div class="mh-card-header"><h2>هزینه‌ها بر اساس دسته</h2></div>
-            <div class="mh-card-body p-0">
+        <div class="mh-card mh-card--elevated h-100">
+            <div class="mh-card-header"><h2>هزینه بر اساس دسته</h2></div>
+            <div class="mh-card-body">
                 {% if report.expenses_by_category %}
-                <div class="mh-data-table-wrap">
-                    <table class="mh-data-table">
-                        <thead><tr><th>دسته</th><th>تعداد</th><th>جمع</th></tr></thead>
-                        <tbody>
-                            {% for row in report.expenses_by_category %}
-                            <tr>
-                                <td>{{ row.label }}</td>
-                                <td>{{ row.count }}</td>
-                                <td>{{ row.total|intcomma:False }} تومان</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                <ul class="mh-reports-bars mh-reports-bars--expense">
+                    {% for row in report.expenses_by_category %}
+                    <li>
+                        <div class="mh-reports-bars__meta">
+                            <span>{{ row.label }}</span>
+                            <span>{{ row.total|persian_intcomma }} · {{ row.pct|persian_digits }}٪</span>
+                        </div>
+                        <div class="mh-reports-bars__track"><span style="width:{{ row.pct }}%"></span></div>
+                    </li>
+                    {% endfor %}
+                </ul>
                 {% else %}
-                <p class="mh-form-hint p-3 mb-0">هزینه‌ای ثبت نشده است. <a href="{% url 'workshop:expense-add' %}">ثبت هزینه</a></p>
+                <p class="mh-form-hint mb-0">هزینه‌ای نیست. <a href="{% url 'workshop:expense-add' %}">ثبت هزینه</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="mh-card mh-card--elevated h-100">
+            <div class="mh-card-header"><h2>روش پرداخت هزینه‌ها</h2></div>
+            <div class="mh-card-body">
+                {% if report.expenses_by_payment %}
+                <ul class="mh-reports-bars mh-reports-bars--expense">
+                    {% for row in report.expenses_by_payment %}
+                    <li>
+                        <div class="mh-reports-bars__meta">
+                            <span>{{ row.label }}</span>
+                            <span>{{ row.total|persian_intcomma }} · {{ row.count|persian_digits }} مورد</span>
+                        </div>
+                        <div class="mh-reports-bars__track"><span style="width:{{ row.pct }}%"></span></div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="mh-form-hint mb-0">داده‌ای نیست.</p>
                 {% endif %}
             </div>
         </div>
     </div>
 </div>
 
-<div class="mh-quick-actions mt-3">
+<div class="mh-quick-actions">
     <a href="{% url 'workshop:reports' %}" class="mh-quick-action"><span class="mh-quick-action__icon"><i class="fas fa-chart-pie"></i></span>گزارشات</a>
-    <a href="{% url 'workshop:expenses' %}" class="mh-quick-action"><span class="mh-quick-action__icon"><i class="fas fa-receipt"></i></span>لیست هزینه‌ها</a>
+    <a href="{% url 'workshop:expenses' %}" class="mh-quick-action"><span class="mh-quick-action__icon"><i class="fas fa-receipt"></i></span>هزینه‌ها</a>
     <a href="{% url 'workshop:invoices' %}" class="mh-quick-action"><span class="mh-quick-action__icon"><i class="fas fa-file-invoice-dollar"></i></span>فاکتورها</a>
+    <a href="{% url 'workshop:expense-add' %}" class="mh-quick-action"><span class="mh-quick-action__icon"><i class="fas fa-minus-circle"></i></span>ثبت هزینه</a>
+</div>
+{% else %}
+<div class="mh-card">
+    <div class="mh-card-body">
+        <div class="mh-empty-state mh-empty-state--soft">
+            <i class="fas fa-chart-line"></i>
+            <h3>کارگاهی ثبت نشده</h3>
+            <p>ابتدا اطلاعات کارگاه را تکمیل کنید.</p>
+        </div>
+    </div>
 </div>
 {% endif %}
+{% endblock %}
+
+{% block javascripts %}
+{{ block.super }}
+<script>
+(function () {
+    const form = document.getElementById('accountingFilterForm');
+    if (!form) return;
+    const custom = document.getElementById('customDates');
+    form.querySelectorAll('input[name="period"]').forEach(function (input) {
+        input.addEventListener('change', function () {
+            if (custom) custom.hidden = input.value !== 'custom';
+            if (input.value !== 'custom') form.submit();
+        });
+    });
+})();
+</script>
 {% endblock %}

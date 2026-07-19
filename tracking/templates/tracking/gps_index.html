@@ -97,10 +97,10 @@
             <div class="mh-card-body">
                 {% if devices %}
                 {% for device in devices %}
-                <div class="mh-gps-device-row">
+                <a href="{% url 'tools:gps-device-detail' device.pk %}" class="mh-gps-device-row" style="display:flex;justify-content:space-between;text-decoration:none;color:inherit;">
                     <div>
                         <strong dir="ltr">{{ device.imei }}</strong>
-                        <small>{{ device.vehicle_label }}</small>
+                        <small class="d-block">{{ device.vehicle_label }}</small>
                     </div>
                     <div class="text-end">
                         <span class="mh-badge mh-badge--{% if device.status == 'active' %}paid{% else %}pending{% endif %}">{{ device.get_status_display }}</span>
@@ -110,8 +110,9 @@
                         <small>{{ device.last_odometer_km|intcomma:False }} km</small>
                         {% endif %}
                         {% endif %}
+                        <small class="d-block mt-1" style="color:var(--mh-primary)"><i class="fas fa-map"></i> نقشه</small>
                     </div>
-                </div>
+                </a>
                 {% endfor %}
                 {% else %}
                 <p class="mh-form-hint mb-0">پس از نصب ردیاب، داده موقعیت و کیلومتر اینجا نمایش داده می‌شود.</p>

@@ -1,7 +1,20 @@
 {% extends 'workshop/base_workshop.html' %}
 {% load humanize mh_jalali_tags %}
 
+{% block workshop_actions %}
+<a href="{% url 'workshop:reminder-add' %}" class="mh-btn mh-btn-primary mh-btn--sm mh-topbar-cta" title="یادآور جدید">
+    <i class="fas fa-plus"></i>
+    <span class="mh-topbar-cta__label">یادآور جدید</span>
+</a>
+{% endblock %}
+
 {% block workshop_content %}
+<div class="mh-filter-bar mb-3">
+    <a href="?status=active" class="mh-btn mh-btn--sm {% if status_filter == 'active' %}mh-btn-primary{% else %}mh-btn-ghost{% endif %}">فعال</a>
+    <a href="?status=completed" class="mh-btn mh-btn--sm {% if status_filter == 'completed' %}mh-btn-primary{% else %}mh-btn-ghost{% endif %}">انجام‌شده</a>
+    <a href="?status=all" class="mh-btn mh-btn--sm {% if status_filter == 'all' %}mh-btn-primary{% else %}mh-btn-ghost{% endif %}">همه</a>
+</div>
+
 <div class="mh-card">
     <div class="mh-card-body p-0">
         {% if reminders %}
@@ -15,6 +28,7 @@
                         <th>تاریخ</th>
                         <th>کیلومتر</th>
                         <th>وضعیت</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -32,6 +46,16 @@
                             <span class="mh-badge mh-badge--pending">فعال</span>
                             {% endif %}
                         </td>
+                        <td>
+                            {% if not reminder.is_completed %}
+                            <form method="post" action="{% url 'workshop:reminder-complete' reminder.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="mh-btn mh-btn-ghost mh-btn--sm">
+                                    <i class="fas fa-check"></i> تکمیل
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -41,7 +65,10 @@
         <div class="mh-empty-state mh-empty-state--soft">
             <i class="fas fa-bell"></i>
             <h3>یادآوری ثبت نشده</h3>
-            <p>با ثبت برنامه سرویس برای خودروهای مشتریان، یادآورها اینجا نمایش داده می‌شوند.</p>
+            <p>یادآور جدید بسازید تا در موعد از طریق پیامک به مشتری اطلاع داده شود.</p>
+            <a href="{% url 'workshop:reminder-add' %}" class="mh-btn mh-btn-primary mh-btn--sm mh-empty-state__cta">
+                <i class="fas fa-plus"></i> افزودن یادآور
+            </a>
         </div>
         {% endif %}
     </div>

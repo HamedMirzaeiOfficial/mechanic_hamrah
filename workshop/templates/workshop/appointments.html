@@ -43,8 +43,16 @@
                     {% for appointment in appointments %}
                     <tr>
                         <td>
-                            <strong>{{ appointment.customer.first_name|default:appointment.customer.phone }}</strong>
-                            <small class="d-block text-muted" dir="ltr">{{ appointment.customer.phone }}</small>
+                            <strong>
+                                {% if appointment.customer_id %}
+                                {{ appointment.customer.first_name|default:appointment.customer.phone }}
+                                {% else %}
+                                {{ appointment.guest_name|default:"مهمان" }}
+                                {% endif %}
+                            </strong>
+                            <small class="d-block text-muted" dir="ltr">
+                                {% if appointment.customer_id %}{{ appointment.customer.phone }}{% else %}{{ appointment.guest_phone }}{% endif %}
+                            </small>
                         </td>
                         <td>
                             {{ appointment.get_service_type_display }}

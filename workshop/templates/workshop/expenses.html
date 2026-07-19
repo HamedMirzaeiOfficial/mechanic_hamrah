@@ -2,30 +2,67 @@
 {% load humanize mh_jalali_tags %}
 
 {% block workshop_actions %}
-<a href="{% url 'workshop:expense-add' %}" class="mh-btn mh-btn-primary">
-    <i class="fas fa-plus"></i> ثبت هزینه
+<a href="{% url 'workshop:expense-add' %}" class="mh-btn mh-btn-primary mh-btn--sm mh-topbar-cta" title="ثبت هزینه">
+    <i class="fas fa-plus"></i>
+    <span class="mh-topbar-cta__label">ثبت هزینه</span>
 </a>
 {% endblock %}
 
 {% block workshop_content %}
 {% if report %}
-<div class="mh-stat-cards" style="grid-template-columns:repeat(2,1fr);">
+<div class="mh-stat-cards">
     <div class="mh-stat-card">
         <div class="mh-stat-card-icon red"><i class="fas fa-receipt"></i></div>
-        <div>
-            <div class="mh-stat-card-value">{{ report.expenses_total|intcomma:False }}</div>
+        <div class="mh-stat-card__body">
+            <div class="mh-stat-card-value">{{ report.expenses_total|persian_intcomma }}</div>
             <div class="mh-stat-card-label">جمع هزینه این ماه</div>
         </div>
     </div>
     <div class="mh-stat-card">
         <div class="mh-stat-card-icon amber"><i class="fas fa-list"></i></div>
-        <div>
-            <div class="mh-stat-card-value">{{ report.expense_count }}</div>
-            <div class="mh-stat-card-label">تعداد ردیف</div>
+        <div class="mh-stat-card__body">
+            <div class="mh-stat-card-value">{{ report.expense_count|persian_digits }}</div>
+            <div class="mh-stat-card-label">تعداد ردیف ماه</div>
+        </div>
+    </div>
+    <div class="mh-stat-card">
+        <div class="mh-stat-card-icon blue"><i class="fas fa-wallet"></i></div>
+        <div class="mh-stat-card__body">
+            <div class="mh-stat-card-value">{{ report.cash_net|persian_intcomma }}</div>
+            <div class="mh-stat-card-label">خالص نقدی ماه</div>
         </div>
     </div>
 </div>
 {% endif %}
+
+<div class="mh-filter-panel">
+    <div class="mh-filter-panel__head">
+        <h3><i class="fas fa-filter"></i> فیلتر هزینه‌ها</h3>
+    </div>
+    <form method="get" class="mh-filter-bar">
+        <div class="mh-select mh-filter-bar__select">
+            <select name="category" class="mh-form-control" onchange="this.form.submit()">
+                <option value="">همه دسته‌ها</option>
+                {% for value, label in category_choices %}
+                <option value="{{ value }}" {% if filter_category == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+        </div>
+        <div class="mh-select mh-filter-bar__select">
+            <select name="payment" class="mh-form-control" onchange="this.form.submit()">
+                <option value="">همه روش‌های پرداخت</option>
+                {% for value, label in payment_choices %}
+                <option value="{{ value }}" {% if filter_payment == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+        </div>
+        {% if filter_category or filter_payment %}
+        <a href="{% url 'workshop:expenses' %}" class="mh-btn mh-btn-ghost mh-btn--sm">پاک کردن</a>
+        {% endif %}
+    </form>
+</div>
 
 <div class="mh-card">
     <div class="mh-card-body p-0">
@@ -48,7 +85,7 @@
                         <td>{{ expense.title }}{% if expense.vendor %}<small class="d-block text-muted">{{ expense.vendor }}</small>{% endif %}</td>
                         <td>{{ expense.get_category_display }}</td>
                         <td>{{ expense.get_payment_method_display }}</td>
-                        <td>{{ expense.amount|intcomma:False }} تومان</td>
+                        <td>{{ expense.amount|persian_intcomma }} تومان</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -62,7 +99,7 @@
             <i class="fas fa-receipt"></i>
             <h3>هزینه‌ای ثبت نشده</h3>
             <p>اجاره، قطعه، حقوق و سایر هزینه‌های کارگاه را اینجا ثبت کنید.</p>
-            <a href="{% url 'workshop:expense-add' %}" class="mh-btn mh-btn-primary mh-btn--lg"><i class="fas fa-plus"></i> ثبت هزینه</a>
+            <a href="{% url 'workshop:expense-add' %}" class="mh-btn mh-btn-primary mh-btn--sm mh-empty-state__cta"><i class="fas fa-plus"></i> ثبت هزینه</a>
         </div>
         {% endif %}
     </div>

@@ -12,6 +12,10 @@ class TimeGeneral(models.Model):
 
     get_created_at.short_description = 'تاریخ ایجاد'
 
+    @property
+    def get_shamsi_created_at(self):
+        return datetime2jalali(self.created_at).strftime('%Y/%m/%d')
+
     def get_updated_at(self):
         return datetime2jalali(self.updated_at).strftime('%H:%M - %Y/%m/%d')
 

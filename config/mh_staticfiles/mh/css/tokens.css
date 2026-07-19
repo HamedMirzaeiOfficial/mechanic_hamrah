@@ -1,0 +1,66 @@
+:root {
+  --mh-font: Vazirmatn, Vazir, Tahoma, sans-serif;
+  --mh-navy-950: #06121f;
+  --mh-navy-900: #0b1f33;
+  --mh-navy-800: #122a42;
+  --mh-navy-700: #1a3a57;
+  --mh-steel-100: #f2f5f8;
+  --mh-steel-200: #e3e9ef;
+  --mh-steel-300: #c5d0db;
+  --mh-steel-400: #8fa0b3;
+  --mh-steel-500: #64768c;
+  --mh-amber-400: #fbbf24;
+  --mh-amber-500: #f59e0b;
+  --mh-amber-600: #d97706;
+  --mh-amber-glow: rgba(245, 158, 11, 0.35);
+  --mh-success: #16a34a;
+  --mh-danger: #dc2626;
+  --mh-warning: #ea580c;
+  --mh-info: #0284c7;
+
+  --mh-primary: #0b1f33;
+  --mh-primary-dark: #06121f;
+  --mh-primary-light: #1a3a57;
+  --mh-accent: var(--mh-amber-500);
+
+  --mh-bg: var(--mh-steel-100);
+  --mh-bg-elevated: #ffffff;
+  --mh-bg-shell: var(--mh-navy-900);
+  --mh-text: #0f172a;
+  --mh-text-muted: var(--mh-steel-500);
+  --mh-text-on-dark: #f8fafc;
+  --mh-text-on-dark-muted: rgba(248, 250, 252, 0.68);
+  --mh-border: rgba(15, 23, 42, 0.08);
+  --mh-border-strong: rgba(15, 23, 42, 0.14);
+
+  --mh-radius-sm: 0.5rem;
+  --mh-radius-md: 0.875rem;
+  --mh-radius-lg: 1.25rem;
+  --mh-radius-xl: 1.75rem;
+  --mh-radius-pill: 999px;
+
+  --mh-shadow-sm: 0 1px 2px rgba(6, 18, 31, 0.06);
+  --mh-shadow-md: 0 8px 24px rgba(6, 18, 31, 0.1);
+  --mh-shadow-lg: 0 18px 48px rgba(6, 18, 31, 0.16);
+  --mh-shadow-amber: 0 10px 28px var(--mh-amber-glow);
+
+  --mh-space-1: 0.25rem;
+  --mh-space-2: 0.5rem;
+  --mh-space-3: 0.75rem;
+  --mh-space-4: 1rem;
+  --mh-space-5: 1.25rem;
+  --mh-space-6: 1.5rem;
+  --mh-space-8: 2rem;
+  --mh-space-10: 2.5rem;
+
+  --mh-nav-height: 4.25rem;
+  --mh-topbar-height: 3.5rem;
+  --mh-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mh-safe-top: env(safe-area-inset-top, 0px);
+
+  --mh-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --mh-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --mh-duration-fast: 160ms;
+  --mh-duration: 280ms;
+  --mh-duration-slow: 480ms;
+}

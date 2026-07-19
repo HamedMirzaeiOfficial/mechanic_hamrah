@@ -1,28 +1,48 @@
 {% if request.user.is_authenticated %}
-<nav class="mobile-bottom-menu d-flex d-lg-none shadow-sm" aria-label="منوی اصلی موبایل">
+<nav class="mobile-bottom-menu" aria-label="منوی اصلی موبایل">
     {% if request.user.is_verified_workshop_owner %}
-    <a href="{% url 'workshop:dashboard' %}" class="menu__item {% if '/workshop/' in request.path %}active{% endif %}">
-        <i class="fas fa-store" aria-hidden="true"></i>
-        <span class="menu__item-label">کارگاه</span>
+    <a href="{% url 'workshop:dashboard' %}" class="menu__item {% if request.resolver_match.url_name == 'dashboard' and request.resolver_match.app_name == 'workshop' %}active{% endif %}">
+        <i class="fas fa-house" aria-hidden="true"></i>
+        <span class="menu__item-label">داشبورد</span>
     </a>
-    <a href="{% url 'blog:workshop-articles' %}" class="menu__item {% if '/blog/workshop' in request.path %}active{% endif %}">
-        <i class="fas fa-newspaper" aria-hidden="true"></i>
-        <span class="menu__item-label">مقالات</span>
+    <a href="{% url 'workshop:customers' %}" class="menu__item {% if '/workshop/customers' in request.path %}active{% endif %}">
+        <i class="fas fa-users" aria-hidden="true"></i>
+        <span class="menu__item-label">مشتریان</span>
     </a>
+    <a href="{% url 'workshop:invoices' %}" class="menu__item {% if '/workshop/invoices' in request.path %}active{% endif %}">
+        <i class="fas fa-file-invoice" aria-hidden="true"></i>
+        <span class="menu__item-label">فاکتورها</span>
+    </a>
+    <button type="button" class="menu__item menu__item--more" id="mhMoreOpen" aria-controls="mhMoreSheet" aria-expanded="false">
+        <i class="fas fa-th-large" aria-hidden="true"></i>
+        <span class="menu__item-label">بخش‌ها</span>
+    </button>
     {% elif request.user.is_verified_customer %}
-    <a href="{% url 'tools:index' %}" class="menu__item {% if '/tools/' in request.path %}active{% endif %}">
-        <i class="fas fa-tools" aria-hidden="true"></i>
+    <a href="{% url 'tools:index' %}" class="menu__item {% if '/tools/' in request.path and '/tools/find-workshop' not in request.path %}active{% endif %}">
+        <i class="fas fa-toolbox" aria-hidden="true"></i>
         <span class="menu__item-label">ابزارها</span>
     </a>
     <a href="{% url 'blog:customer-articles' %}" class="menu__item {% if '/blog/customer' in request.path %}active{% endif %}">
         <i class="fas fa-newspaper" aria-hidden="true"></i>
         <span class="menu__item-label">مقالات</span>
     </a>
-    {% endif %}
-
+    <a href="{% url 'tools:find-workshop' %}" class="menu__item {% if '/tools/find-workshop' in request.path %}active{% endif %}">
+        <i class="fas fa-store" aria-hidden="true"></i>
+        <span class="menu__item-label">کارگاه‌ها</span>
+    </a>
+    <button type="button" class="menu__item menu__item--more" id="mhMoreOpen" aria-controls="mhMoreSheet" aria-expanded="false">
+        <i class="fas fa-th-large" aria-hidden="true"></i>
+        <span class="menu__item-label">بخش‌ها</span>
+    </button>
+    {% else %}
     <a href="{% url 'accounts:profile' %}" class="menu__item {% if '/accounts/me/' in request.path %}active{% endif %}">
         <i class="fas fa-user" aria-hidden="true"></i>
-        <span class="menu__item-label">پروفایل</span>
+        <span class="menu__item-label">حساب</span>
     </a>
+    <button type="button" class="menu__item menu__item--more" id="mhMoreOpen" aria-controls="mhMoreSheet" aria-expanded="false">
+        <i class="fas fa-th-large" aria-hidden="true"></i>
+        <span class="menu__item-label">بخش‌ها</span>
+    </button>
+    {% endif %}
 </nav>
 {% endif %}

@@ -28,6 +28,7 @@ def serialize_workshop_settings(workshop):
         'id': workshop.pk,
         'name': workshop.name,
         'phone': workshop.phone,
+        'city': workshop.city,
         'address': workshop.address,
         'working_hours': workshop.working_hours,
         'category_ids': list(workshop.categories.values_list('pk', flat=True)),
@@ -79,7 +80,262 @@ def ensure_workshop_for_owner(user):
         default_cats = BusinessCategory.objects.filter(slug__in=('mechanic', 'oil'), is_active=True)
         if default_cats.exists():
             workshop.categories.set(default_cats)
+    ensure_workshop_public_slug(workshop)
     return workshop
+
+
+def ensure_workshop_public_slug(workshop):
+    if not workshop or workshop.public_slug:
+        return workshop.public_slug if workshop else None
+
+    from django.utils.text import slugify
+    import re
+
+    ascii_base = slugify(workshop.name, allow_unicode=False).strip('-')[:40]
+    base = ascii_base or f'w{workshop.pk}'
+    base = re.sub(r'[^a-zA-Z0-9\-]+', '-', base).strip('-')[:40] or f'w{workshop.pk}'
+    candidate = base
+    n = 0
+    while Workshop.objects.filter(public_slug=candidate).exclude(pk=workshop.pk).exists():
+        n += 1
+        candidate = f'{base}-{n}'
+    workshop.public_slug = candidate
+    workshop.save(update_fields=['public_slug'])
+    return candidate
+
+
+def get_onboarding_checklist(workshop):
+    if not workshop:
+        return {
+            'profile': False,
+            'customer': False,
+            'invoice': False,
+            'invite': False,
+            'done_count': 0,
+            'total': 4,
+            'percent': 0,
+            'is_complete': False,
+            'force_wizard': False,
+        }
+
+    profile = bool(
+        (workshop.name or '').strip()
+        and (workshop.phone or '').strip()
+        and (workshop.address or '').strip()
+    )
+    customer = workshop.customers.exists()
+    invoice = workshop.invoices.exists()
+    invite = bool(workshop.onboarding_invite_sent) or workshop.sms_logs.filter(
+        subject__in=('mh_invite', 'mh_app_invite', 'invite', 'customer_invite'),
+        is_sent=True,
+    ).exists()
+    items = [profile, customer, invoice, invite]
+    done = sum(1 for x in items if x)
+    is_complete = done >= 4
+    if is_complete and not workshop.onboarding_completed:
+        workshop.onboarding_completed = True
+        workshop.save(update_fields=['onboarding_completed'])
+    return {
+        'profile': profile,
+        'customer': customer,
+        'invoice': invoice,
+        'invite': invite,
+        'done_count': done,
+        'total': 4,
+        'percent': int((done / 4) * 100),
+        'is_complete': is_complete or workshop.onboarding_completed,
+        'force_wizard': should_force_onboarding(workshop),
+    }
+
+
+def should_force_onboarding(workshop):
+    """
+    Only force wizard for brand-new empty workshops in the first 72 hours.
+    Older workshops keep a dashboard banner instead of a redirect jail.
+    """
+    if not workshop or workshop.onboarding_completed:
+        return False
+    checklist = {
+        'customer': workshop.customers.exists(),
+        'invoice': workshop.invoices.exists(),
+    }
+    if checklist['customer'] or checklist['invoice']:
+        return False
+    age = timezone.now() - workshop.created_at
+    return age.total_seconds() < 72 * 3600
+
+
+def dismiss_onboarding(workshop):
+    if not workshop:
+        return
+    workshop.onboarding_completed = True
+    workshop.save(update_fields=['onboarding_completed'])
+
+
+def make_qr_data_uri(text, box_size=6, border=2):
+    import base64
+    import io
+
+    import qrcode
+
+    qr = qrcode.QRCode(version=None, box_size=box_size, border=border)
+    qr.add_data(text)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color='#0B1F33', back_color='white')
+    buf = io.BytesIO()
+    img.save(buf, format='PNG')
+    return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode('ascii')
+
+
+def log_funnel_event(event, *, workshop=None, user=None, metadata=None):
+    from .models import GrowthFunnelEvent
+
+    try:
+        GrowthFunnelEvent.objects.create(
+            event=event,
+            workshop=workshop,
+            user=user if getattr(user, 'is_authenticated', False) else None,
+            metadata=metadata or {},
+        )
+    except Exception:
+        logger = __import__('logging').getLogger(__name__)
+        logger.exception('Failed to log funnel event %s', event)
+
+
+def seed_workshop_sample_data(workshop):
+    """Create a demo customer, vehicle, and paid invoice for quick activation."""
+    from .models import WorkshopCustomer, Vehicle, Invoice, InvoiceItem
+
+    customer, _ = WorkshopCustomer.objects.get_or_create(
+        workshop=workshop,
+        phone='09120000000',
+        defaults={
+            'full_name': 'مشتری نمونه',
+            'notes': 'داده نمونه مکانیک همراه — قابل ویرایش یا حذف',
+            'is_active': True,
+        },
+    )
+    vehicle, _ = Vehicle.objects.get_or_create(
+        customer=customer,
+        plate='12ب345-11',
+        defaults={
+            'brand': 'پژو',
+            'model': '۲۰۶',
+            'year': 1398,
+            'current_km': 85000,
+        },
+    )
+    if not workshop.invoices.filter(customer=customer).exists():
+        invoice = Invoice.objects.create(
+            workshop=workshop,
+            customer=customer,
+            vehicle=vehicle,
+            invoice_number=generate_invoice_number(workshop),
+            status=Invoice.STATUS_PAID,
+            total_amount=850000,
+            notes='فاکتور نمونه برای شروع کار با پنل',
+            share_token=make_share_token(),
+        )
+        InvoiceItem.objects.create(
+            invoice=invoice,
+            title='تعویض روغن موتور',
+            quantity=1,
+            unit_price=650000,
+        )
+        InvoiceItem.objects.create(
+            invoice=invoice,
+            title='فیلتر روغن',
+            quantity=1,
+            unit_price=200000,
+        )
+    ensure_workshop_public_slug(workshop)
+    return customer
+
+
+def make_share_token():
+    import secrets
+    return secrets.token_urlsafe(18)
+
+
+def ensure_invoice_share_token(invoice):
+    if invoice.share_token:
+        return invoice.share_token
+    invoice.share_token = make_share_token()
+    invoice.save(update_fields=['share_token'])
+    return invoice.share_token
+
+
+def get_workshop_public_url(workshop, request=None):
+    ensure_workshop_public_slug(workshop)
+    from django.urls import reverse
+    path = reverse('workshop_public', kwargs={'slug': workshop.public_slug})
+    if request:
+        return request.build_absolute_uri(path)
+    return path
+
+
+def get_invoice_share_url(invoice, request=None):
+    token = ensure_invoice_share_token(invoice)
+    from django.urls import reverse
+    path = reverse('invoice_public', kwargs={'token': token})
+    if request:
+        return request.build_absolute_uri(path)
+    return path
+
+
+def parse_workshop_invite_ref(ref):
+    if not ref:
+        return None
+    value = str(ref).strip()
+    if value.startswith('w') and value[1:].isdigit():
+        return int(value[1:])
+    if value.isdigit():
+        return int(value)
+    return None
+
+
+def apply_workshop_invite_ref(user, ref):
+    """
+    Link an invited customer user to the workshop from ref=w{pk}.
+    Returns (workshop, customer, created).
+    """
+    from .models import Workshop, WorkshopCustomer
+
+    workshop_id = parse_workshop_invite_ref(ref)
+    if not workshop_id or not user:
+        return None, None, False
+
+    workshop = Workshop.objects.filter(pk=workshop_id).first()
+    if not workshop:
+        return None, None, False
+
+    phone = (getattr(user, 'phone', None) or getattr(user, 'username', None) or '').strip()
+    if len(phone) != 11 or not phone.startswith('09'):
+        return workshop, None, False
+
+    full_name = (user.get_full_name() or user.first_name or '').strip()
+    if not full_name:
+        full_name = f'مشتری {phone[-4:]}'
+
+    customer, created = WorkshopCustomer.objects.get_or_create(
+        workshop=workshop,
+        phone=phone,
+        defaults={
+            'full_name': full_name,
+            'is_active': True,
+            'notes': 'ثبت از لینک دعوت اپ',
+        },
+    )
+    if not created and full_name and (
+        not customer.full_name or customer.full_name.startswith('مشتری ')
+    ):
+        customer.full_name = full_name
+        customer.save(update_fields=['full_name'])
+
+    for vehicle in customer.vehicles.all():
+        link_customer_vehicle(vehicle)
+
+    return workshop, customer, created
 
 
 def workshop_dashboard_stats(workshop):
@@ -137,6 +393,8 @@ def save_invoice_with_items(workshop, invoice_form, item_formset):
         invoice.workshop = workshop
         invoice.invoice_number = generate_invoice_number(workshop)
         invoice.total_amount = 0
+        if not invoice.share_token:
+            invoice.share_token = make_share_token()
         invoice.save()
         item_formset.instance = invoice
         item_formset.save()
@@ -436,13 +694,19 @@ def serialize_reminder(reminder):
 
 
 def serialize_appointment(appointment):
+    customer_name = appointment.guest_name
+    customer_phone = appointment.guest_phone
+    if appointment.customer_id:
+        customer_name = appointment.customer.first_name or appointment.customer.phone or customer_name
+        customer_phone = appointment.customer.phone or customer_phone
     return {
         'id': appointment.pk,
         'workshop_id': appointment.workshop_id,
         'workshop_name': appointment.workshop.name,
         'workshop_phone': appointment.workshop.phone,
-        'customer_name': appointment.customer.first_name or appointment.customer.phone,
-        'customer_phone': appointment.customer.phone,
+        'customer_name': customer_name,
+        'customer_phone': customer_phone,
+        'is_guest': not bool(appointment.customer_id),
         'vehicle': serialize_customer_vehicle(appointment.customer_vehicle) if appointment.customer_vehicle else None,
         'service_type': appointment.service_type,
         'service_label': appointment.get_service_type_display(),
@@ -484,6 +748,8 @@ def create_customer_appointment(user, workshop, data):
         notes=(data.get('notes') or '').strip(),
     )
 
+    apply_workshop_invite_ref(user, f'w{workshop.pk}')
+
     if user.phone:
         message = build_appointment_message(appointment, event='created')
         send_workshop_sms(workshop, user.phone, message, subject='mh_appointment', appointment=appointment)
@@ -501,6 +767,76 @@ def create_customer_appointment(user, workshop, data):
     from notifications.appointment_push import notify_workshop_new_appointment
     notify_workshop_new_appointment(appointment)
 
+    log_funnel_event(
+        'book_request',
+        workshop=workshop,
+        user=user,
+        metadata={'appointment_id': appointment.pk, 'source': data.get('source') or 'app'},
+    )
+
+    return appointment, None
+
+
+def create_guest_appointment(workshop, data):
+    """Quick public booking with name + phone (no prior login)."""
+    from .models import WorkshopCustomer
+
+    phone = (data.get('phone') or '').strip()
+    full_name = (data.get('full_name') or data.get('name') or '').strip()
+    if len(phone) != 11 or not phone.startswith('09'):
+        return None, 'شماره موبایل معتبر نیست.'
+    if len(full_name) < 2:
+        return None, 'نام خود را وارد کنید.'
+
+    preferred_date = parse_jalali_date(data.get('preferred_date'))
+    if not preferred_date:
+        return None, 'تاریخ درخواستی الزامی است. مثال: 1404/04/10'
+
+    WorkshopCustomer.objects.get_or_create(
+        workshop=workshop,
+        phone=phone,
+        defaults={
+            'full_name': full_name,
+            'is_active': True,
+            'notes': 'نوبت سریع از صفحه عمومی',
+        },
+    )
+
+    appointment = WorkshopAppointment.objects.create(
+        workshop=workshop,
+        customer=None,
+        guest_name=full_name,
+        guest_phone=phone,
+        service_type=data.get('service_type', WorkshopAppointment.SERVICE_GENERAL),
+        preferred_date=preferred_date,
+        preferred_time=(data.get('preferred_time') or '').strip(),
+        notes=(data.get('notes') or '').strip(),
+    )
+
+    from workshop.sms_services import send_workshop_sms
+    owner_phone = workshop.owner.phone if workshop.owner else workshop.phone
+    if owner_phone:
+        owner_message = (
+            f'همراه مکانیک — نوبت سریع (مهمان)\n'
+            f'مشتری: {full_name}\n'
+            f'موبایل: {phone}\n'
+            f'خدمت: {appointment.get_service_type_display()}\n'
+            f'تاریخ: {appointment.preferred_date}'
+        )
+        send_workshop_sms(
+            workshop, owner_phone, owner_message,
+            subject='mh_appointment_owner', appointment=appointment,
+        )
+
+    from notifications.appointment_push import notify_workshop_new_appointment
+    notify_workshop_new_appointment(appointment)
+
+    log_funnel_event(
+        'book_request',
+        workshop=workshop,
+        user=None,
+        metadata={'appointment_id': appointment.pk, 'source': 'public_guest', 'phone': phone},
+    )
     return appointment, None
 
 
@@ -528,7 +864,13 @@ def update_appointment_status(workshop, appointment_id, status, workshop_notes='
         appointment.workshop_notes = workshop_notes.strip()
     appointment.save(update_fields=['status', 'workshop_notes', 'updated_at'])
 
-    if appointment.customer.phone:
+    notify_phone = ''
+    if appointment.customer_id and appointment.customer.phone:
+        notify_phone = appointment.customer.phone
+    elif appointment.guest_phone:
+        notify_phone = appointment.guest_phone
+
+    if notify_phone:
         event_map = {
             WorkshopAppointment.STATUS_CONFIRMED: 'confirmed',
             WorkshopAppointment.STATUS_REJECTED: 'rejected',
@@ -538,13 +880,13 @@ def update_appointment_status(workshop, appointment_id, status, workshop_notes='
         if event:
             message = build_appointment_message(appointment, event=event)
             send_workshop_sms(
-                workshop, appointment.customer.phone, message,
+                workshop, notify_phone, message,
                 subject=f'mh_appointment_{event}', appointment=appointment,
             )
 
     from notifications.appointment_push import appointment_event_for_status, notify_customer_appointment_status
     push_event = appointment_event_for_status(status)
-    if push_event:
+    if push_event and appointment.customer_id:
         notify_customer_appointment_status(appointment, push_event)
 
     return appointment, None

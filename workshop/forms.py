@@ -9,26 +9,35 @@ from main.widgets import PlateInputWidget, JalaliDateField
 from .models import (
     Workshop, WorkshopCustomer, Vehicle, Invoice, InvoiceItem, VehicleServicePlan,
     WorkshopExpense, BusinessCategory, WorkshopSmsConfig, WorkshopCustomerSegment,
+    ServiceReminder,
 )
+from .widgets import IconCheckboxSelectMultiple
 
 
 class WorkshopSettingsForm(forms.ModelForm):
     categories = forms.ModelMultipleChoiceField(
         queryset=BusinessCategory.objects.filter(is_active=True).order_by('ordering', 'title'),
-        widget=forms.CheckboxSelectMultiple,
+        widget=IconCheckboxSelectMultiple(),
         required=False,
         label='دسته کسب‌وکار',
     )
 
     class Meta:
         model = Workshop
-        fields = ('name', 'phone', 'address', 'working_hours', 'categories')
+        fields = ('name', 'phone', 'city', 'address', 'working_hours', 'categories')
         widgets = {
             'name': forms.TextInput(attrs={'class': 'mh-form-control'}),
             'phone': forms.TextInput(attrs={'class': 'mh-form-control', 'dir': 'ltr'}),
+            'city': forms.TextInput(attrs={'class': 'mh-form-control', 'placeholder': 'مثلاً تهران'}),
             'address': forms.Textarea(attrs={'class': 'mh-form-control', 'rows': 2}),
             'working_hours': forms.TextInput(attrs={'class': 'mh-form-control'}),
-            'categories': forms.CheckboxSelectMultiple(),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        qs = self.fields['categories'].queryset
+        self.fields['categories'].widget.icon_map = {
+            c.pk: (c.icon or 'fa-store') for c in qs
         }
 
     def save(self, commit=True):
@@ -47,13 +56,66 @@ class CustomerForm(forms.ModelForm):
             'full_name': forms.TextInput(attrs={'class': 'mh-form-control'}),
             'phone': forms.TextInput(attrs={'class': 'mh-form-control', 'dir': 'ltr', 'placeholder': '09xxxxxxxxx'}),
             'notes': forms.Textarea(attrs={'class': 'mh-form-control', 'rows': 2}),
-            'segments': forms.CheckboxSelectMultiple(),
+            'segments': IconCheckboxSelectMultiple(),
         }
 
     def __init__(self, workshop, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['segments'].queryset = workshop.customer_segments.all().order_by('name')
+        qs = workshop.customer_segments.all().order_by('name')
+        self.fields['segments'].queryset = qs
         self.fields['segments'].required = False
+        self.fields['segments'].widget.icon_map = {
+            s.pk: 'fa-users' for s in qs
+        }
+
+
+class ServiceReminderForm(forms.ModelForm):
+    due_date = JalaliDateField(required=False, label='تاریخ سررسید')
+
+    class Meta:
+        model = ServiceReminder
+        fields = ('customer', 'vehicle', 'title', 'due_date', 'due_km')
+        widgets = {
+            'customer': forms.Select(attrs={'class': 'mh-form-control'}),
+            'vehicle': forms.Select(attrs={'class': 'mh-form-control'}),
+            'title': forms.TextInput(attrs={
+                'class': 'mh-form-control',
+                'placeholder': 'مثلاً تعویض روغن',
+            }),
+            'due_km': forms.NumberInput(attrs={'class': 'mh-form-control', 'min': 0}),
+        }
+
+    def __init__(self, workshop, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.workshop = workshop
+        self.fields['customer'].queryset = workshop.customers.filter(is_active=True).order_by('full_name')
+        self.fields['customer'].required = False
+        self.fields['customer'].empty_label = 'بدون مشتری'
+        self.fields['vehicle'].queryset = Vehicle.objects.filter(
+            customer__workshop=workshop,
+        ).select_related('customer')
+        self.fields['vehicle'].required = False
+        self.fields['vehicle'].empty_label = 'بدون خودرو'
+        self.fields['due_km'].required = False
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get('due_date') and not cleaned.get('due_km'):
+            raise ValidationError('حداقل تاریخ یا کیلومتر سررسید را مشخص کنید.')
+        vehicle = cleaned.get('vehicle')
+        customer = cleaned.get('customer')
+        if vehicle and customer and vehicle.customer_id != customer.pk:
+            raise ValidationError('خودرو متعلق به مشتری انتخاب‌شده نیست.')
+        if vehicle and not customer:
+            cleaned['customer'] = vehicle.customer
+        return cleaned
+
+    def save(self, commit=True):
+        reminder = super().save(commit=False)
+        reminder.workshop = self.workshop
+        if commit:
+            reminder.save()
+        return reminder
 
 
 class InvoiceForm(forms.ModelForm):
@@ -163,7 +225,7 @@ class VehicleServicePlanForm(forms.ModelForm):
             'last_service_km': forms.NumberInput(attrs={
                 'class': 'mh-form-control', 'min': 0, 'placeholder': 'کیلومتر فعلی',
             }),
-            'notes': forms.Textarea(attrs={'class': 'mh-form-control', 'rows': 2, 'placeholder': 'یادداشت اختیاری'}),
+            'notes': forms.Textarea(attrs={'class': 'mh-form-control', 'rows': 1, 'placeholder': 'یادداشت اختیاری'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'mh-checkbox__input'}),
         }
 

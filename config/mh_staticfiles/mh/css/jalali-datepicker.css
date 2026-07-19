@@ -1,0 +1,438 @@
+/* Mechanic Hamrah — premium Jalali datepicker skin */
+
+jdp-container {
+  --jdp-navy: #0b1f33;
+  --jdp-navy-2: #1a3a57;
+  --jdp-amber: #f59e0b;
+  --jdp-amber-2: #fbbf24;
+  --jdp-surface: #ffffff;
+  --jdp-muted: #64768c;
+  --jdp-border: rgba(15, 23, 42, 0.1);
+  --jdp-day-hover: rgba(245, 158, 11, 0.12);
+  --jdp-friday: #ef4444;
+  font-family: Vazirmatn, Vazir, Tahoma, sans-serif !important;
+  max-width: 328px !important;
+  min-width: 300px !important;
+  padding: 0 !important;
+  border: 1px solid var(--jdp-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--jdp-surface) !important;
+  box-shadow:
+    0 18px 48px rgba(6, 18, 31, 0.18),
+    0 0 0 1px rgba(245, 158, 11, 0.08) !important;
+  overflow: visible !important;
+  z-index: 2600 !important;
+  animation: mhJdpIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+html[data-mh-theme='dark'] jdp-container {
+  --jdp-surface: #0f1c2a;
+  --jdp-muted: #9aadc0;
+  --jdp-border: rgba(148, 163, 184, 0.18);
+  --jdp-day-hover: rgba(251, 191, 36, 0.14);
+  color: #e2e8f0;
+  box-shadow:
+    0 22px 56px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(251, 191, 36, 0.12) !important;
+}
+
+@keyframes mhJdpIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Header band */
+jdp-container .jdp-years,
+jdp-container .jdp-months {
+  margin: 0 !important;
+  padding: 0.85rem 0.65rem 0.55rem !important;
+  background: linear-gradient(135deg, var(--jdp-navy) 0%, var(--jdp-navy-2) 100%);
+  color: #fff !important;
+  fill: #fff !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  width: 50% !important;
+}
+
+jdp-container .jdp-years {
+  width: 42% !important;
+  padding-right: 0.85rem !important;
+  border-start-end-radius: 1.2rem;
+}
+
+jdp-container .jdp-months {
+  width: 58% !important;
+  padding-left: 0.85rem !important;
+  border-start-start-radius: 1.2rem;
+}
+
+jdp-container .jdp-year,
+jdp-container .jdp-year input,
+jdp-container .jdp-year select,
+jdp-container .jdp-month,
+jdp-container .jdp-month input,
+jdp-container .jdp-month select {
+  background: transparent !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+}
+
+jdp-container .jdp-year select option,
+jdp-container .jdp-month select option {
+  color: #0b1f33;
+  background: #fff;
+}
+
+html[data-mh-theme='dark'] jdp-container .jdp-year select option,
+html[data-mh-theme='dark'] jdp-container .jdp-month select option {
+  color: #e2e8f0;
+  background: #0f1c2a;
+}
+
+/* Themed custom month/year dropdown (replaces native OS popup) */
+jdp-container .mh-jdp-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+jdp-container .mh-jdp-select__native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+jdp-container .mh-jdp-select__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 4.5rem;
+  max-width: 100%;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff !important;
+  font: inherit;
+  font-weight: 700 !important;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+jdp-container .mh-jdp-select__trigger::after {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-inline-start: 0.15rem;
+  border-inline-end: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  opacity: 0.85;
+}
+
+jdp-container .mh-jdp-select__trigger:hover,
+jdp-container .mh-jdp-select.is-open .mh-jdp-select__trigger {
+  background: rgba(245, 158, 11, 0.28);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+jdp-container .mh-jdp-select__menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  min-width: 8.5rem;
+  max-height: 14.5rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0.35rem;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 0.9rem;
+  background: #ffffff;
+  color: #0b1f33;
+  box-shadow:
+    0 16px 36px rgba(6, 18, 31, 0.22),
+    0 0 0 1px rgba(245, 158, 11, 0.08);
+  z-index: 20;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+html[data-mh-theme='dark'] jdp-container .mh-jdp-select__menu {
+  border-color: rgba(148, 163, 184, 0.22);
+  background: #132233;
+  color: #e2e8f0;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(251, 191, 36, 0.12);
+}
+
+jdp-container .mh-jdp-select[data-mh-jdp-kind='year'] .mh-jdp-select__menu {
+  min-width: 6.5rem;
+  max-height: 16rem;
+}
+
+jdp-container .mh-jdp-select__option {
+  display: block;
+  width: 100%;
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+jdp-container .mh-jdp-select__option:hover {
+  background: rgba(245, 158, 11, 0.14);
+  color: #0b1f33;
+}
+
+html[data-mh-theme='dark'] jdp-container .mh-jdp-select__option:hover {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+}
+
+jdp-container .mh-jdp-select__option.is-selected {
+  background: linear-gradient(145deg, #0b1f33, #1a3a57);
+  color: #fff;
+}
+
+html[data-mh-theme='dark'] jdp-container .mh-jdp-select__option.is-selected {
+  background: linear-gradient(145deg, #fbbf24, #d97706);
+  color: #0b1f33;
+}
+
+jdp-container .jdp-icon-plus,
+jdp-container .jdp-icon-minus {
+  border: none !important;
+  border-radius: 0.65rem !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #fff !important;
+  fill: #fff !important;
+  transition: background 160ms ease, transform 160ms ease !important;
+}
+
+jdp-container .jdp-icon-plus:hover,
+jdp-container .jdp-icon-minus:hover {
+  background: rgba(245, 158, 11, 0.35) !important;
+  transform: scale(1.06);
+}
+
+jdp-container .jdp-icon-plus svg,
+jdp-container .jdp-icon-minus svg {
+  width: 1.35rem !important;
+  height: 1.35rem !important;
+  padding: 0.3rem !important;
+  fill: #fff !important;
+}
+
+/* Day grid */
+jdp-container .jdp-days {
+  padding: 0.65rem 0.55rem 0.35rem !important;
+  gap: 0.15rem;
+}
+
+jdp-container .jdp-day-name {
+  background: transparent !important;
+  color: var(--jdp-muted) !important;
+  font-weight: 700 !important;
+  font-size: 0.78rem !important;
+  height: 2rem !important;
+  line-height: 2rem !important;
+  margin: 0 !important;
+}
+
+jdp-container .jdp-day-name.last-week,
+jdp-container .jdp-day-name.holly-day {
+  color: var(--jdp-friday) !important;
+}
+
+jdp-container .jdp-day {
+  height: 2.35rem !important;
+  line-height: 2.35rem !important;
+  margin: 0.1rem 0 !important;
+  font-weight: 600 !important;
+  font-size: 0.9rem !important;
+  border-radius: 999px !important;
+  border: none !important;
+  color: inherit !important;
+  transition: background 140ms ease, color 140ms ease, transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+jdp-container .jdp-day:empty {
+  background: transparent !important;
+  visibility: hidden;
+}
+
+jdp-container .jdp-day:not(:empty):not(.disabled-day):hover {
+  background: var(--jdp-day-hover) !important;
+  color: var(--jdp-navy) !important;
+  transform: scale(1.08) !important;
+}
+
+html[data-mh-theme='dark'] jdp-container .jdp-day:not(:empty):not(.disabled-day):hover {
+  color: #fbbf24 !important;
+}
+
+jdp-container .jdp-day.today {
+  box-shadow: inset 0 0 0 1.5px var(--jdp-amber) !important;
+  color: var(--jdp-amber) !important;
+  background: transparent !important;
+}
+
+jdp-container .jdp-day.selected,
+jdp-container .jdp-day.selected:hover {
+  background: linear-gradient(145deg, var(--jdp-navy), var(--jdp-navy-2)) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 18px rgba(11, 31, 51, 0.28) !important;
+  transform: scale(1.05) !important;
+}
+
+html[data-mh-theme='dark'] jdp-container .jdp-day.selected,
+html[data-mh-theme='dark'] jdp-container .jdp-day.selected:hover {
+  background: linear-gradient(145deg, var(--jdp-amber), #d97706) !important;
+  color: #0b1f33 !important;
+  box-shadow: 0 8px 18px rgba(245, 158, 11, 0.35) !important;
+}
+
+jdp-container .jdp-day.last-week,
+jdp-container .jdp-day.holly-day {
+  color: var(--jdp-friday) !important;
+}
+
+jdp-container .jdp-day.selected.last-week,
+jdp-container .jdp-day.selected.holly-day {
+  color: #fff !important;
+}
+
+jdp-container .jdp-day.not-in-month {
+  opacity: 0.28 !important;
+}
+
+/* Footer */
+jdp-container .jdp-footer {
+  padding: 0.65rem 0.75rem 0.85rem !important;
+  gap: 0.5rem;
+  border-top: 1px solid var(--jdp-border);
+  background: rgba(242, 245, 248, 0.65);
+}
+
+html[data-mh-theme='dark'] jdp-container .jdp-footer {
+  background: rgba(7, 17, 26, 0.55);
+}
+
+jdp-container .jdp-btn-today,
+jdp-container .jdp-btn-empty,
+jdp-container .jdp-btn-close {
+  flex: 1;
+  min-height: 2.35rem;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.75rem !important;
+  border-radius: 0.75rem !important;
+  font-family: inherit !important;
+  font-weight: 700 !important;
+  font-size: 0.82rem !important;
+  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease !important;
+}
+
+jdp-container .jdp-btn-today {
+  background: linear-gradient(135deg, var(--jdp-navy-2), var(--jdp-navy)) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 16px rgba(11, 31, 51, 0.22);
+}
+
+html[data-mh-theme='dark'] jdp-container .jdp-btn-today {
+  background: linear-gradient(135deg, var(--jdp-amber), #d97706) !important;
+  color: #0b1f33 !important;
+}
+
+jdp-container .jdp-btn-empty,
+jdp-container .jdp-btn-close {
+  background: transparent !important;
+  color: var(--jdp-muted) !important;
+  box-shadow: inset 0 0 0 1px var(--jdp-border) !important;
+}
+
+jdp-container .jdp-btn-today:hover,
+jdp-container .jdp-btn-empty:hover,
+jdp-container .jdp-btn-close:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+/* Mobile bottom sheet polish */
+@media only screen and (max-width: 481px) {
+  jdp-overlay {
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    background: rgba(6, 18, 31, 0.45) !important;
+  }
+
+  jdp-container {
+    max-width: 100% !important;
+    min-width: 100% !important;
+    border-radius: 1.35rem 1.35rem 0 0 !important;
+    box-shadow: 0 -16px 48px rgba(6, 18, 31, 0.28) !important;
+  }
+
+  jdp-container .jdp-day {
+    height: 2.65rem !important;
+    line-height: 2.65rem !important;
+    font-size: 0.95rem !important;
+  }
+
+  jdp-container .jdp-btn-today,
+  jdp-container .jdp-btn-empty,
+  jdp-container .jdp-btn-close {
+    min-height: 2.75rem;
+    font-size: 0.9rem !important;
+  }
+}
+
+/* Input field polish */
+.mh-input-icon--calendar > i {
+  background: linear-gradient(145deg, #0b1f33, #1a3a57) !important;
+  color: #f59e0b !important;
+  box-shadow: 0 6px 14px rgba(11, 31, 51, 0.18);
+}
+
+.mh-input-icon--calendar:focus-within > i {
+  background: linear-gradient(145deg, #f59e0b, #d97706) !important;
+  color: #0b1f33 !important;
+}
+
+.mh-input-icon--calendar:focus-within .mh-jalali-date {
+  border-color: rgba(245, 158, 11, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18) !important;
+}
+
+html[data-mh-theme='dark'] .mh-input-icon--calendar > i {
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+}

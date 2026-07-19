@@ -1,12 +1,12 @@
 :root {
-    --mh-primary: #1a56db;
-    --mh-primary-dark: #1341b0;
-    --mh-primary-light: #3b82f6;
+    --mh-primary: #0b1f33;
+    --mh-primary-dark: #06121f;
+    --mh-primary-light: #1a3a57;
     --mh-accent: #f59e0b;
     --mh-dark: #0f172a;
     --mh-text: #475569;
     --mh-text-light: #94a3b8;
-    --mh-bg: #f8fafc;
+    --mh-bg: #f2f5f8;
     --mh-white: #ffffff;
     --mh-border: #e2e8f0;
     --mh-danger: #ef4444;
@@ -16,7 +16,7 @@
 }
 
 .mh-auth-page {
-    font-family: Shabnam, Tahoma, sans-serif;
+    font-family: Vazirmatn, Vazir, Tahoma, sans-serif;
     min-height: 100vh;
     margin: 0;
     background: var(--mh-bg);
@@ -56,7 +56,7 @@
 
 .mh-auth-panel {
     position: relative;
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, var(--mh-primary) 100%);
+    background: linear-gradient(145deg, #06121f 0%, #0b1f33 42%, #1a3a57 78%, #d97706 160%);
     padding: 3rem;
     display: flex;
     flex-direction: column;
@@ -431,7 +431,8 @@
     margin-bottom: 1.5rem;
 }
 
-.mh-auth-switch a {
+.mh-auth-switch a,
+.mh-auth-switch button {
     flex: 1;
     text-align: center;
     padding: 0.65rem;
@@ -441,17 +442,22 @@
     text-decoration: none;
     border: 1.5px solid var(--mh-border);
     color: var(--mh-text);
+    background: var(--mh-white);
+    cursor: pointer;
+    font-family: inherit;
     transition: all 0.2s;
 }
 
-.mh-auth-switch a.active {
-    background: #eef2ff;
-    border-color: var(--mh-primary);
-    color: var(--mh-primary);
+.mh-auth-switch a.active,
+.mh-auth-switch button.active {
+    background: #fff7ed;
+    border-color: var(--mh-accent);
+    color: var(--mh-accent);
 }
 
-.mh-auth-switch a:hover:not(.active) {
-    border-color: var(--mh-primary-light);
+.mh-auth-switch a:hover:not(.active),
+.mh-auth-switch button:hover:not(.active) {
+    border-color: var(--mh-accent);
 }
 
 .mh-otp-input {
@@ -507,7 +513,7 @@
     font-size: 1.5rem;
     font-weight: 800;
     color: var(--mh-dark);
-    font-family: Shabnam, Tahoma, sans-serif;
+    font-family: Vazirmatn, Vazir, Tahoma, sans-serif;
     transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s, background 0.2s;
     caret-color: var(--mh-primary);
     padding: 0;
@@ -515,18 +521,18 @@
 
 .mh-otp-cell:focus {
     outline: none;
-    border-color: var(--mh-primary);
-    box-shadow: 0 0 0 4px rgba(26, 86, 219, 0.12);
-    transform: translateY(-2px);
+    border-color: var(--mh-accent);
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+    transform: translateY(-2px) scale(1.03);
 }
 
 .mh-otp-cell.is-filled {
-    border-color: var(--mh-primary-light);
-    background: #f8faff;
+    border-color: var(--mh-accent);
+    background: #fffbeb;
 }
 
 .mh-otp-cell.is-active {
-    border-color: var(--mh-primary);
+    border-color: var(--mh-accent);
 }
 
 .mh-otp-cell.is-error {

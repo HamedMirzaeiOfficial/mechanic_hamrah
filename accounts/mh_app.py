@@ -1,7 +1,7 @@
 from django.urls import reverse
 
 WORKSHOP_PANEL_KEYS = frozenset({
-    'dashboard', 'customers', 'vehicles', 'invoices', 'accounting',
+    'dashboard', 'customers', 'invite', 'vehicles', 'invoices', 'accounting',
     'reports', 'expenses', 'reminders', 'appointments', 'sms', 'settings',
 })
 
@@ -19,10 +19,14 @@ def is_mh_app_user(user):
 
 def get_mh_app_home_url(user):
     if user.is_verified_workshop_owner:
+        from workshop.services import get_user_workshop, should_force_onboarding
+        workshop = get_user_workshop(user)
+        if workshop and should_force_onboarding(workshop):
+            return reverse('workshop:onboarding')
         return reverse('workshop:dashboard')
     if user.is_verified_customer:
         return reverse('tools:index')
-    return reverse('main:dashboard')
+    return '/'
 
 
 def get_mh_blog_url(user):
@@ -55,17 +59,21 @@ def resolve_mh_landing_nav(request):
 def resolve_mh_panel_nav(request):
     path = request.path
     if path.startswith('/workshop/'):
+        # More specific paths must be checked before parent prefixes
+        # (e.g. /workshop/accounting/expenses before /workshop/accounting).
         for segment, key in (
+            ('invite', 'invite'),
             ('customers', 'customers'),
             ('vehicles', 'vehicles'),
             ('invoices', 'invoices'),
+            ('accounting/expenses', 'expenses'),
+            ('accounting/reports', 'reports'),
             ('accounting', 'accounting'),
-            ('reports', 'reports'),
-            ('expenses', 'expenses'),
             ('reminders', 'reminders'),
             ('appointments', 'appointments'),
             ('sms', 'sms'),
             ('settings', 'settings'),
+            ('onboarding', 'dashboard'),
         ):
             if f'/workshop/{segment}' in path:
                 return key

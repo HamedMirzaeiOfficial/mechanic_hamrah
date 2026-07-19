@@ -9,6 +9,26 @@ TOOL_CATEGORIES = [
 
 TOOLS = [
     {
+        'slug': 'ai-symptom',
+        'title': 'دستیار علائم خودرو',
+        'description': 'از صدای عجیب تا چراغ داشبورد — قدم بعدی چیست؟',
+        'category': 'reference',
+        'icon': 'ai',
+        'color': 'teal',
+        'status': 'live',
+        'url_name': 'tools:ai-symptom',
+    },
+    {
+        'slug': 'ai-obd-guide',
+        'title': 'راهنمای هوشمند OBD',
+        'description': 'معنی ساده کد خطا و چراغ هشدار + برو به مکانیک یا نه',
+        'category': 'reference',
+        'icon': 'obd',
+        'color': 'red',
+        'status': 'live',
+        'url_name': 'tools:ai-obd-guide',
+    },
+    {
         'slug': 'price-estimate',
         'title': 'تخمین قیمت سرویس',
         'description': 'برآورد هزینه تعویض روغن، لنت، فیلتر و شمع',
@@ -172,6 +192,8 @@ TOOLS = [
 
 
 CUSTOMER_FEATURED_SLUGS = [
+    'ai-symptom',
+    'ai-obd-guide',
     'price-estimate',
     'oil-interval',
     'tire-pressure',

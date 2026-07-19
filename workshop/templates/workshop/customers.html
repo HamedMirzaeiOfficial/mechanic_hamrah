@@ -2,8 +2,9 @@
 {% load humanize %}
 
 {% block workshop_actions %}
-<a href="{% url 'workshop:customer-add' %}" class="mh-btn mh-btn-primary">
-    <i class="fas fa-user-plus"></i> مشتری جدید
+<a href="{% url 'workshop:customer-add' %}" class="mh-btn mh-btn-primary mh-btn--sm mh-topbar-cta" title="مشتری جدید">
+    <i class="fas fa-user-plus"></i>
+    <span class="mh-topbar-cta__label">مشتری جدید</span>
 </a>
 {% endblock %}
 
@@ -54,9 +55,14 @@
 </div>
 
 {% if customers %}
-<div class="mh-customer-grid">
-    {% for customer in customers %}
-    <article class="mh-customer-card">
+<div data-mh-skeleton-gate data-mh-skeleton-delay="120">
+    <div data-mh-skeleton-loading>
+        {% include 'mh/includes/skeleton_list.html' %}
+    </div>
+    <div data-mh-skeleton-content hidden>
+        <div class="mh-customer-grid mh-stagger">
+            {% for customer in customers %}
+            <article class="mh-customer-card">
         <div class="mh-customer-card__top">
             <div class="mh-customer-card__avatar{% if not forloop.counter0|divisibleby:2 %} mh-customer-card__avatar--alt{% endif %}">
                 {{ customer.full_name|slice:":1" }}
@@ -82,15 +88,14 @@
         </div>
     </article>
     {% endfor %}
+        </div>
+    </div>
 </div>
 {% else %}
 <div class="mh-card">
     <div class="mh-card-body">
-        <div class="mh-empty-state mh-empty-state--soft">
-            <i class="fas fa-users"></i>
-            <h3>مشتریی ثبت نشده</h3>
-            <p>اولین مشتری را با دکمه «مشتری جدید» اضافه کنید.</p>
-        </div>
+        {% url 'workshop:customer-add' as customer_add_url %}
+        {% include 'mh/includes/empty_state.html' with icon='fa-users' title='مشتریی ثبت نشده' message='اولین مشتری را با دکمه «مشتری جدید» اضافه کنید.' action_url=customer_add_url action_label='مشتری جدید' %}
     </div>
 </div>
 {% endif %}

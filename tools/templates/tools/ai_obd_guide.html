@@ -1,0 +1,79 @@
+{% extends 'tools/partials/calculator_layout.html' %}
+
+{% block calculator_head_class %}mh-tool-page-head--rose{% endblock %}
+{% block calculator_icon %}fa-microchip{% endblock %}
+{% block calculator_subtitle %}کد دیاگ یا نام چراغ داشبورد را بنویسید؛ معنی ساده و شدت را می‌بینید.{% endblock %}
+
+{% block calculator_submit %}
+<i class="fas fa-magnifying-glass"></i> توضیح بده
+{% endblock %}
+
+{% block calculator_result %}
+{% if ai_error %}
+<div class="mh-alert mh-alert--warning mb-3">{{ ai_error }}</div>
+{% endif %}
+{% if result %}
+<div class="mh-result-animate">
+    {% with best=result.best %}
+    <div class="mb-3">
+        <span class="mh-badge mh-badge--{% if best.severity == 'high' %}rejected{% elif best.severity == 'medium' %}pending{% else %}confirmed{% endif %}">
+            {{ best.severity_label }}
+        </span>
+        <h3 class="h5 mt-2 mb-1">{{ best.title }}</h3>
+        <p class="mb-2">{{ best.plain }}</p>
+        <p class="mb-1"><strong>اقدام:</strong> {{ best.action }}</p>
+        <p class="mb-0"><strong>برو به مکانیک؟</strong> {{ best.go_mechanic }}</p>
+        {% if result.llm_note %}
+        <p class="mt-2 mb-0 text-muted">{{ result.llm_note }}</p>
+        {% endif %}
+    </div>
+    {% endwith %}
+
+    {% if result.matches|length > 1 %}
+    <p class="mh-form-hint mb-2">سایر نتایج نزدیک</p>
+    {% for item in result.matches %}
+    {% if not forloop.first %}
+    <article class="mh-ref-card mh-ref-card--{{ item.severity }} mb-2">
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.plain }}</p>
+    </article>
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <a href="{% url 'tools:obd-codes' %}" class="mh-btn mh-btn-ghost mh-btn-sm">فهرست OBD</a>
+        <a href="{% url 'tools:warning-lights' %}" class="mh-btn mh-btn-ghost mh-btn-sm">چراغ‌های هشدار</a>
+        <a href="{{ result.booking_url }}" class="mh-btn mh-btn-primary mh-btn-sm">
+            <i class="fas fa-store"></i> پیدا کردن کارگاه
+        </a>
+    </div>
+    <p class="mh-form-hint mt-3 mb-0"><i class="fas fa-info-circle"></i> {{ result.disclaimer }}</p>
+</div>
+{% else %}
+<div class="mh-result-placeholder">
+    <i class="fas fa-microchip"></i>
+    <p>کد یا نام چراغ را وارد کنید، یا از نمونه‌های زیر انتخاب کنید.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block calculator_note %}
+<div class="mh-card mh-card--elevated mt-3">
+    <div class="mh-card-header">
+        <h2><i class="fas fa-bolt" style="color:var(--mh-accent);margin-left:0.5rem;"></i> نمونه‌های سریع</h2>
+    </div>
+    <div class="mh-card-body">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            {% for code in sample_codes %}
+            <a class="mh-btn mh-btn-ghost mh-btn-sm" href="?q={{ code.code }}">{{ code.code }}</a>
+            {% endfor %}
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% for light in sample_lights %}
+            <a class="mh-btn mh-btn-ghost mh-btn-sm" href="?q={{ light.title|urlencode }}">{{ light.title }}</a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

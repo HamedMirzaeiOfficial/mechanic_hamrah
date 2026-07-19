@@ -11,7 +11,10 @@ def notify_workshop_new_appointment(appointment):
     if not owner:
         return
 
-    customer_name = appointment.customer.first_name or appointment.customer.phone
+    if appointment.customer_id:
+        customer_name = appointment.customer.first_name or appointment.customer.phone
+    else:
+        customer_name = appointment.guest_name or appointment.guest_phone or 'مهمان'
     date_label = format_jalali_date(appointment.preferred_date)
     service_label = appointment.get_service_type_display()
 
@@ -31,6 +34,8 @@ def notify_customer_appointment_status(appointment, event):
     from notifications.fcm_service import send_push_to_user
 
     customer = appointment.customer
+    if not customer:
+        return
     workshop_name = appointment.workshop.name
     date_label = format_jalali_date(appointment.preferred_date)
 

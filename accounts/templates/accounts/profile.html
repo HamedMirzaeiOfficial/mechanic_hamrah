@@ -31,7 +31,7 @@
                     {% endif %}
                 </div>
                 <h2 class="mh-profile-name">{{ request.user.get_full_name|default:request.user.phone }}</h2>
-                <p class="mh-profile-username" dir="ltr">@{{ request.user.username }}</p>
+                <p class="mh-profile-username mh-keep-latin" dir="ltr" data-mh-keep-latin>@{{ request.user.username }}</p>
 
                 <div class="mh-profile-badges">
                     {% if is_workshop_owner %}

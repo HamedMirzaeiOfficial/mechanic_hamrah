@@ -35,6 +35,10 @@
                     </li>
                 </ul>
                 <div class="mh-header-actions">
+                    <button type="button" class="mh-btn mh-btn-outline mh-theme-toggle" id="mhThemeToggle" aria-label="تغییر تم" title="تغییر تم">
+                        <span class="mh-theme-toggle__moon" aria-hidden="true"><i class="fas fa-moon"></i></span>
+                        <span class="mh-theme-toggle__sun" aria-hidden="true"><i class="fas fa-sun"></i></span>
+                    </button>
                     {% if is_mh_app_user %}
                     <a href="{{ mh_app_home_url }}" class="mh-btn mh-btn-primary{% if mh_app_panel_active %} mh-btn--nav-active{% endif %}">پنل من</a>
                     <a href="{% url 'accounts:profile' %}" class="mh-btn mh-btn-outline{% if mh_profile_active %} mh-btn--nav-active{% endif %}">پروفایل</a>

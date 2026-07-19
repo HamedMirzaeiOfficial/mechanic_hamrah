@@ -9,18 +9,29 @@
 {% block workshop_content %}
 <div class="mh-card mh-card--elevated mh-card--form">
     <div class="mh-card-header">
-        <h2><i class="fas fa-user-plus" style="color:var(--mh-primary);margin-left:0.5rem;"></i> مشتری جدید</h2>
+        <h2><i class="fas fa-user-plus"></i> مشتری جدید</h2>
     </div>
     <div class="mh-card-body">
         <form method="post" class="mh-form" novalidate>
             {% csrf_token %}
-            {% for field in form %}
-            {% include 'mh/includes/form_field.html' with field=field %}
-            {% endfor %}
+            <div class="mh-form-grid mh-form-grid--2">
+                {% include 'mh/includes/form_field.html' with field=form.full_name %}
+                {% include 'mh/includes/form_field.html' with field=form.phone %}
+                {% include 'mh/includes/form_field.html' with field=form.notes group_class='mh-form-group--full' %}
+                {% if form.segments %}
+                {% include 'mh/includes/form_field.html' with field=form.segments group_class='mh-form-group--full' %}
+                {% if not form.segments.field.queryset.exists %}
+                <div class="mh-form-hint mh-form-group--full" style="margin-top:-0.5rem">
+                    هنوز دسته‌ای نساخته‌اید. از بخش پیامک می‌توانید دسته مشتری بسازید.
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
             <div class="mh-form-submit-wrap">
                 <button type="submit" class="mh-btn mh-btn-primary">
                     <i class="fas fa-save"></i> ذخیره مشتری
                 </button>
+                <a href="{% url 'workshop:customers' %}" class="mh-btn mh-btn-ghost">انصراف</a>
             </div>
         </form>
     </div>

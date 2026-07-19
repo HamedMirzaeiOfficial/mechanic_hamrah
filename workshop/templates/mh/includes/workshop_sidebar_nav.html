@@ -7,6 +7,10 @@
     <span class="mh-nav-icon"><i class="fas fa-users"></i></span>
     <span class="mh-nav-text">مشتریان</span>
 </a>
+<a href="{% url 'workshop:invite' %}" class="{% if mh_panel_nav == 'invite' or active_nav == 'invite' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-qrcode"></i></span>
+    <span class="mh-nav-text">دعوت مشتری</span>
+</a>
 <a href="{% url 'workshop:vehicles' %}" class="{% if mh_panel_nav == 'vehicles' %}active{% endif %}">
     <span class="mh-nav-icon"><i class="fas fa-car"></i></span>
     <span class="mh-nav-text">خودروها</span>
@@ -19,11 +23,11 @@
     <span class="mh-nav-icon"><i class="fas fa-chart-line"></i></span>
     <span class="mh-nav-text">حسابداری</span>
 </a>
-<a href="{% url 'workshop:reports' %}" class="{% if mh_panel_nav == 'reports' %}active{% endif %}">
+<a href="{% url 'workshop:reports' %}" class="{% if mh_panel_nav == 'reports' or active_nav == 'reports' %}active{% endif %}">
     <span class="mh-nav-icon"><i class="fas fa-chart-pie"></i></span>
     <span class="mh-nav-text">گزارشات</span>
 </a>
-<a href="{% url 'workshop:expenses' %}" class="{% if mh_panel_nav == 'expenses' %}active{% endif %}">
+<a href="{% url 'workshop:expenses' %}" class="{% if mh_panel_nav == 'expenses' or active_nav == 'expenses' %}active{% endif %}">
     <span class="mh-nav-icon"><i class="fas fa-receipt"></i></span>
     <span class="mh-nav-text">هزینه‌ها</span>
 </a>

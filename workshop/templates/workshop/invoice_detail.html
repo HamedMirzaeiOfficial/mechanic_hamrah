@@ -11,6 +11,41 @@
 {% endblock %}
 
 {% block workshop_content %}
+{% if show_reminder_cta %}
+<div class="mh-alert mh-alert--info mb-3">
+    <i class="fas fa-bell"></i>
+    سرویس ثبت شد — برای مراجعه بعدی مشتری یک یادآور بسازید.
+    <a href="{% url 'workshop:reminder-add' %}?vehicle={{ invoice.vehicle_id }}&customer={{ invoice.customer_id }}" class="mh-btn mh-btn-primary mh-btn--sm ms-2">
+        ساخت یادآور
+    </a>
+</div>
+{% endif %}
+<div class="mh-alert mh-alert--info mb-3">
+    <i class="fas fa-star"></i>
+    لینک فاکتور را برای مشتری بفرستید تا امتیاز بدهد و دفعه بعد برگردد.
+</div>
+
+<div class="mh-card mh-card--elevated mb-3">
+    <div class="mh-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2>اشتراک فاکتور با مشتری</h2>
+    </div>
+    <div class="mh-card-body">
+        <div class="mh-form-group mb-2">
+            <input type="text" class="mh-form-control" id="mhShareUrl" value="{{ share_url }}" readonly dir="ltr">
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="mh-btn mh-btn-primary mh-btn--sm" id="mhCopyShare">
+                <i class="fas fa-copy"></i> کپی لینک
+            </button>
+            <a class="mh-btn mh-btn-ghost mh-btn--sm" target="_blank" rel="noopener"
+               href="https://wa.me/?text={{ share_url|urlencode }}">واتساپ</a>
+            <a class="mh-btn mh-btn-ghost mh-btn--sm" target="_blank" rel="noopener"
+               href="https://ble.ir/share?text={{ share_url|urlencode }}">بله</a>
+            <a class="mh-btn mh-btn-ghost mh-btn--sm" target="_blank" href="sms:{{ invoice.customer.phone }}?body={{ share_url|urlencode }}">پیامک</a>
+        </div>
+    </div>
+</div>
+
 <div class="mh-card mh-card--elevated">
     <div class="mh-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h2>فاکتور {{ invoice.invoice_number }}</h2>
@@ -67,4 +102,16 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.getElementById('mhCopyShare')?.addEventListener('click', function () {
+    const el = document.getElementById('mhShareUrl');
+    navigator.clipboard.writeText(el.value).then(function () {
+        if (window.mhNotify) mhNotify('لینک فاکتور کپی شد', 'success');
+        else alert('لینک کپی شد');
+    });
+});
+</script>
 {% endblock %}

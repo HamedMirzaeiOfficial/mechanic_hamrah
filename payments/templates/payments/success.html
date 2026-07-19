@@ -1,0 +1,33 @@
+{% extends 'intro/layouts/landing_base.html' %}
+{% load humanize static %}
+
+{% block title %}پرداخت موفق — مکانیک همراه{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/mh-internal.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container" style="max-width:560px">
+        <div class="mh-card mh-card--elevated text-center">
+            <div class="mh-card-body">
+                <div class="mb-3" style="font-size:2.5rem;color:#16a34a">
+                    <i class="fas fa-circle-check"></i>
+                </div>
+                <h1 class="h4 mb-2">پرداخت با موفقیت انجام شد</h1>
+                <p class="mb-3">{{ success_message }}</p>
+                <p class="mh-form-hint mb-1">{{ payment.description }}</p>
+                <p class="mh-form-hint mb-3">مبلغ: {{ payment.amount|intcomma }} تومان</p>
+                {% if next_hint %}
+                <p class="mb-3">{{ next_hint }}</p>
+                {% endif %}
+                <a href="{{ next_url }}" class="mh-btn mh-btn-primary w-100 mb-2">
+                    <i class="fas fa-arrow-left"></i> {{ next_title }}
+                </a>
+                <a href="{% url 'intro:pricing' %}" class="mh-btn mh-btn-ghost w-100">بازگشت به قیمت‌ها</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

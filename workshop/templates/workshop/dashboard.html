@@ -2,8 +2,9 @@
 {% load humanize mh_jalali_tags %}
 
 {% block workshop_actions %}
-<a href="{% url 'workshop:invoice-add' %}" class="mh-btn mh-btn-primary">
-    <i class="fas fa-plus"></i> فاکتور جدید
+<a href="{% url 'workshop:invoice-add' %}" class="mh-btn mh-btn-primary mh-btn--sm mh-topbar-cta" title="فاکتور جدید">
+    <i class="fas fa-plus"></i>
+    <span class="mh-topbar-cta__label">فاکتور جدید</span>
 </a>
 {% endblock %}
 
@@ -19,14 +20,61 @@
     </div>
 </div>
 {% else %}
+
+<div class="mh-page-hero mb-3">
+    <div class="mh-page-hero__inner">
+        <h2>داشبورد کارگاه</h2>
+        <p>مدیریت مشتریان، فاکتورها و یادآورهای سرویس در یکجا.</p>
+    </div>
+</div>
+
+{% if onboarding and not onboarding.is_complete %}
+<div class="mh-card mh-card--accent mb-3">
+    <div class="mh-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2><i class="fas fa-list-check"></i> راه‌اندازی کارگاه ({{ onboarding.done_count }}/{{ onboarding.total }})</h2>
+        <a href="{% url 'workshop:onboarding' %}" class="mh-btn mh-btn-primary mh-btn--sm">ادامه راه‌اندازی</a>
+    </div>
+    <div class="mh-card-body">
+        <div class="progress mb-3" style="height:8px;border-radius:999px;background:#e2e8f0">
+            <div style="width:{{ onboarding.percent }}%;height:100%;background:linear-gradient(90deg,#0B1F33,#f59e0b);border-radius:999px"></div>
+        </div>
+        <ul class="mh-onboard-checklist">
+            <li class="{% if onboarding.profile %}is-done{% endif %}">اطلاعات کارگاه{% if not onboarding.profile %} — <a href="{% url 'workshop:settings' %}">تکمیل</a>{% endif %}</li>
+            <li class="{% if onboarding.customer %}is-done{% endif %}">ثبت اولین مشتری{% if not onboarding.customer %} — <a href="{% url 'workshop:customer-add' %}">افزودن</a>{% endif %}</li>
+            <li class="{% if onboarding.invoice %}is-done{% endif %}">صدور فاکتور{% if not onboarding.invoice %} — <a href="{% url 'workshop:invoice-add' %}">فاکتور جدید</a>{% endif %}</li>
+            <li class="{% if onboarding.invite %}is-done{% endif %}">دعوت مشتری{% if not onboarding.invite %} — <a href="{% url 'workshop:invite' %}">لینک و QR</a>{% endif %}</li>
+        </ul>
+        <form method="post" action="{% url 'workshop:onboarding-sample' %}" class="mt-2 d-inline-block">
+            {% csrf_token %}
+            <button type="submit" class="mh-btn mh-btn-ghost mh-btn--sm">
+                <i class="fas fa-wand-magic-sparkles"></i> ساخت داده نمونه
+            </button>
+        </form>
+        <form method="post" action="{% url 'workshop:onboarding' %}" class="mt-2 d-inline-block ms-1">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="dismiss">
+            <button type="submit" class="mh-btn mh-btn-ghost mh-btn--sm">دیگر نشان نده</button>
+        </form>
+    </div>
+</div>
+<style>
+.mh-onboard-checklist{list-style:none;padding:0;margin:0}
+.mh-onboard-checklist li{padding:.45rem 0;border-bottom:1px solid var(--mh-border);font-weight:600}
+.mh-onboard-checklist li.is-done{color:#059669}
+.mh-onboard-checklist li.is-done::before{content:"✓ ";}
+</style>
+{% endif %}
+
+{% if listing_status and listing_status.is_featured or stats.sms_quota %}
+<div class="mh-dashboard-stack mb-3">
 {% if listing_status and listing_status.is_featured %}
-<div class="mh-alert mh-alert--success mb-3">
+<div class="mh-alert mh-alert--success">
     <i class="fas fa-star"></i> کارگاه شما در <strong>لیست ویژه</strong> جستجوی مشتریان نمایش داده می‌شود.
 </div>
 {% endif %}
 
 {% if stats.sms_quota %}
-<div class="mh-card mh-card--accent mb-3">
+<div class="mh-card mh-card--accent">
     <div class="mh-card-body mh-sms-promo-banner">
         <div>
             <h3 class="mb-1"><i class="fas fa-bullhorn"></i> مشتریانتان را به اپ دعوت کنید</h3>
@@ -41,55 +89,57 @@
     </div>
 </div>
 {% endif %}
-
-<div class="mh-page-hero" style="margin-bottom:1.25rem;">
-    <div class="mh-page-hero__inner">
-        <h2>داشبورد کارگاه</h2>
-        <p>مدیریت مشتریان، فاکتورها و یادآورهای سرویس در یکجا.</p>
-    </div>
 </div>
+{% endif %}
 
-<div class="mh-stat-cards">
-    <div class="mh-stat-card">
-        <div class="mh-stat-card-icon blue"><i class="fas fa-users"></i></div>
-        <div>
-            <div class="mh-stat-card-value">{{ stats.customers_count|intcomma:False }}</div>
-            <div class="mh-stat-card-label">مشتریان فعال</div>
-        </div>
+<div data-mh-skeleton-gate data-mh-skeleton-delay="140">
+    <div data-mh-skeleton-loading>
+        {% include 'mh/includes/skeleton_kpi.html' %}
     </div>
-    <div class="mh-stat-card">
-        <div class="mh-stat-card-icon green"><i class="fas fa-file-invoice"></i></div>
-        <div>
-            <div class="mh-stat-card-value">{{ stats.invoices_today|intcomma:False }}</div>
-            <div class="mh-stat-card-label">فاکتور امروز</div>
-        </div>
-    </div>
-    <div class="mh-stat-card">
-        <div class="mh-stat-card-icon amber"><i class="fas fa-bell"></i></div>
-        <div>
-            <div class="mh-stat-card-value">{{ stats.reminders_active|intcomma:False }}</div>
-            <div class="mh-stat-card-label">یادآور فعال</div>
-        </div>
-    </div>
-    <div class="mh-stat-card">
-        <div class="mh-stat-card-icon blue"><i class="fas fa-calendar-check"></i></div>
-        <div>
-            <div class="mh-stat-card-value">{{ stats.appointments_pending|default:0|intcomma:False }}</div>
-            <div class="mh-stat-card-label">نوبت در انتظار</div>
-        </div>
-    </div>
-    <div class="mh-stat-card">
-        <div class="mh-stat-card-icon purple"><i class="fas fa-coins"></i></div>
-        <div>
-            <div class="mh-stat-card-value">{{ stats.revenue_today|floatformat:0|intcomma:False }}</div>
-            <div class="mh-stat-card-label">درآمد امروز (تومان)</div>
-        </div>
-    </div>
-    <div class="mh-stat-card">
-        <div class="mh-stat-card-icon green"><i class="fas fa-scale-balanced"></i></div>
-        <div>
-            <div class="mh-stat-card-value">{{ stats.profit_month|floatformat:0|intcomma:False }}</div>
-            <div class="mh-stat-card-label">سود این ماه</div>
+    <div data-mh-skeleton-content hidden>
+        <div class="mh-stat-cards mh-stagger">
+            <div class="mh-stat-card">
+                <div class="mh-stat-card-icon blue"><i class="fas fa-users"></i></div>
+                <div>
+                    <div class="mh-stat-card-value">{{ stats.customers_count|persian_intcomma }}</div>
+                    <div class="mh-stat-card-label">مشتریان فعال</div>
+                </div>
+            </div>
+            <div class="mh-stat-card">
+                <div class="mh-stat-card-icon green"><i class="fas fa-file-invoice"></i></div>
+                <div>
+                    <div class="mh-stat-card-value">{{ stats.invoices_today|persian_intcomma }}</div>
+                    <div class="mh-stat-card-label">فاکتور امروز</div>
+                </div>
+            </div>
+            <div class="mh-stat-card">
+                <div class="mh-stat-card-icon amber"><i class="fas fa-bell"></i></div>
+                <div>
+                    <div class="mh-stat-card-value">{{ stats.reminders_active|persian_intcomma }}</div>
+                    <div class="mh-stat-card-label">یادآور فعال</div>
+                </div>
+            </div>
+            <div class="mh-stat-card">
+                <div class="mh-stat-card-icon blue"><i class="fas fa-calendar-check"></i></div>
+                <div>
+                    <div class="mh-stat-card-value">{{ stats.appointments_pending|default:0|persian_intcomma }}</div>
+                    <div class="mh-stat-card-label">نوبت در انتظار</div>
+                </div>
+            </div>
+            <div class="mh-stat-card">
+                <div class="mh-stat-card-icon blue"><i class="fas fa-coins"></i></div>
+                <div>
+                    <div class="mh-stat-card-value">{{ stats.revenue_today|floatformat:0|persian_intcomma }}</div>
+                    <div class="mh-stat-card-label">درآمد امروز (تومان)</div>
+                </div>
+            </div>
+            <div class="mh-stat-card">
+                <div class="mh-stat-card-icon green"><i class="fas fa-scale-balanced"></i></div>
+                <div>
+                    <div class="mh-stat-card-value">{{ stats.profit_month|floatformat:0|persian_intcomma }}</div>
+                    <div class="mh-stat-card-label">سود این ماه</div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -97,33 +147,37 @@
 <div class="mh-card mb-3">
     <div class="mh-card-header"><h2>دسترسی سریع</h2></div>
     <div class="mh-card-body">
-        <div class="mh-quick-actions">
-            <a href="{% url 'workshop:customers' %}" class="mh-quick-action">
+        <div class="mh-quick-actions mh-stagger">
+            <a href="{% url 'workshop:customers' %}" class="mh-quick-action mh-press">
                 <span class="mh-quick-action__icon"><i class="fas fa-user-plus"></i></span>
                 مشتریان
             </a>
-            <a href="{% url 'workshop:invoices' %}" class="mh-quick-action">
+            <a href="{% url 'workshop:invoices' %}" class="mh-quick-action mh-press">
                 <span class="mh-quick-action__icon"><i class="fas fa-file-invoice"></i></span>
                 فاکتورها
             </a>
-            <a href="{% url 'workshop:vehicles' %}" class="mh-quick-action">
+            <a href="{% url 'workshop:vehicles' %}" class="mh-quick-action mh-press">
                 <span class="mh-quick-action__icon"><i class="fas fa-car"></i></span>
                 خودروها
             </a>
-            <a href="{% url 'workshop:accounting' %}" class="mh-quick-action">
+            <a href="{% url 'workshop:accounting' %}" class="mh-quick-action mh-press">
                 <span class="mh-quick-action__icon"><i class="fas fa-chart-line"></i></span>
                 حسابداری
             </a>
-            <a href="{% url 'workshop:reminders' %}" class="mh-quick-action">
+            <a href="{% url 'workshop:reminders' %}" class="mh-quick-action mh-press">
                 <span class="mh-quick-action__icon"><i class="fas fa-bell"></i></span>
                 یادآورها
             </a>
-            <a href="{% url 'workshop:appointments' %}" class="mh-quick-action">
-                <span class="mh-quick-action__icon"><i class="fas fa-calendar-check"></i></span>
+            <a href="{% url 'workshop:appointments' %}" class="mh-quick-action mh-press">
+                <span class="mh-quick-action__icon">
+                    <i class="fas fa-calendar-check"></i>
+                    {% if appointments_pending_count %}
+                    <span class="mh-quick-action__badge">{{ appointments_pending_count|persian_digits }}</span>
+                    {% endif %}
+                </span>
                 نوبت‌ها
-                {% if appointments_pending_count %}<span class="mh-quick-action__badge">{{ appointments_pending_count }}</span>{% endif %}
             </a>
-            <a href="{% url 'workshop:sms' %}" class="mh-quick-action">
+            <a href="{% url 'workshop:sms' %}" class="mh-quick-action mh-press">
                 <span class="mh-quick-action__icon"><i class="fas fa-sms"></i></span>
                 پیامک مشتریان
             </a>
@@ -145,71 +199,120 @@
     </div>
 </div>
 
-<div class="row g-3">
-    <div class="col-lg-7">
-        <div class="mh-card">
-            <div class="mh-card-header">
-                <h2><i class="fas fa-file-invoice" style="color:var(--mh-primary);margin-left:0.5rem;"></i> آخرین فاکتورها</h2>
-            </div>
-            <div class="mh-card-body p-0">
-                {% if recent_invoices %}
-                <div class="mh-data-table-wrap">
-                    <table class="mh-data-table">
-                        <thead>
-                            <tr>
-                                <th>شماره</th>
-                                <th>مشتری</th>
-                                <th>مبلغ</th>
-                                <th>وضعیت</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for invoice in recent_invoices %}
-                            <tr>
-                                <td>{{ invoice.invoice_number }}</td>
-                                <td>{{ invoice.customer.full_name }}</td>
-                                <td>{{ invoice.total_amount|floatformat:0|intcomma:False }} تومان</td>
-                                <td>
-                                    <span class="mh-badge mh-badge--{{ invoice.status }}">
-                                        {{ invoice.get_status_display }}
-                                    </span>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                {% else %}
-                <div class="mh-empty-state" style="padding:2rem;"><p>فاکتوری ثبت نشده است.</p></div>
-                {% endif %}
-            </div>
+<div class="mh-dashboard-panels">
+    <section class="mh-card mh-dashboard-panels__invoices">
+        <div class="mh-card-header">
+            <h2><i class="fas fa-file-invoice" aria-hidden="true"></i> آخرین فاکتورها</h2>
+            <a href="{% url 'workshop:invoices' %}" class="mh-btn mh-btn-ghost mh-btn--sm">همه</a>
         </div>
-    </div>
-    <div class="col-lg-5">
-        <div class="mh-card">
-            <div class="mh-card-header"><h2>یادآورهای نزدیک</h2></div>
-            <div class="mh-card-body">
-                {% if recent_reminders %}
-                <div class="mh-reminder-list">
-                    {% for reminder in recent_reminders %}
-                    <div class="mh-reminder-item">
-                        <div class="mh-reminder-item__body">
-                            <strong>{{ reminder.title }}</strong>
-                            <small>
-                                {% if reminder.customer %}{{ reminder.customer.full_name }}{% endif %}
-                                {% if reminder.due_date %} · {{ reminder.due_date|jalali_date }}{% endif %}
-                                {% if reminder.due_km %} · {{ reminder.due_km|floatformat:0|intcomma:False }} km{% endif %}
-                            </small>
+        <div class="mh-card-body p-0">
+            {% if recent_invoices %}
+            <div class="mh-data-table-wrap mh-dashboard-desktop-only">
+                <table class="mh-data-table">
+                    <thead>
+                        <tr>
+                            <th>شماره</th>
+                            <th>مشتری</th>
+                            <th>مبلغ</th>
+                            <th>وضعیت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for invoice in recent_invoices %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'workshop:invoice-detail' invoice.pk %}">{{ invoice.invoice_number|persian_digits }}</a>
+                            </td>
+                            <td>{{ invoice.customer.full_name }}</td>
+                            <td>{{ invoice.total_amount|floatformat:0|persian_intcomma }} تومان</td>
+                            <td>
+                                <span class="mh-badge mh-badge--{{ invoice.status }}">
+                                    {{ invoice.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mh-card-slider mh-dashboard-mobile-only" aria-label="آخرین فاکتورها">
+                <div class="mh-card-slider__track">
+                    {% for invoice in recent_invoices %}
+                    <a href="{% url 'workshop:invoice-detail' invoice.pk %}" class="mh-card-slider__item mh-invoice-card">
+                        <div class="mh-invoice-card__top">
+                            <strong class="mh-invoice-card__number">{{ invoice.invoice_number|persian_digits }}</strong>
+                            <span class="mh-badge mh-badge--{{ invoice.status }}">{{ invoice.get_status_display }}</span>
                         </div>
-                    </div>
+                        <div class="mh-invoice-card__customer">{{ invoice.customer.full_name }}</div>
+                        <div class="mh-invoice-card__meta">
+                            <span>
+                                <i class="fas fa-car" aria-hidden="true"></i>
+                                {% if invoice.vehicle %}{{ invoice.vehicle.plate|persian_digits }}{% else %}بدون پلاک{% endif %}
+                            </span>
+                            <span class="mh-invoice-card__amount">
+                                {{ invoice.total_amount|floatformat:0|persian_intcomma }}
+                                <small>تومان</small>
+                            </span>
+                        </div>
+                    </a>
                     {% endfor %}
                 </div>
-                {% else %}
-                <p class="text-muted mb-0" style="font-size:0.9rem;">یادآور فعالی نیست.</p>
-                {% endif %}
             </div>
+            {% else %}
+            {% url 'workshop:invoice-add' as invoice_add_url %}
+            {% include 'mh/includes/empty_state.html' with icon='fa-file-invoice' title='فاکتوری ثبت نشده' message='اولین فاکتور کارگاه را صادر کنید تا اینجا نمایش داده شود.' action_url=invoice_add_url action_label='صدور فاکتور' %}
+            {% endif %}
         </div>
-    </div>
+    </section>
+
+    <section class="mh-card mh-dashboard-panels__reminders">
+        <div class="mh-card-header">
+            <h2><i class="fas fa-bell" aria-hidden="true"></i> یادآورهای نزدیک</h2>
+            <a href="{% url 'workshop:reminders' %}" class="mh-btn mh-btn-ghost mh-btn--sm">همه</a>
+        </div>
+        <div class="mh-card-body">
+            {% if recent_reminders %}
+            <div class="mh-reminder-list mh-dashboard-desktop-only">
+                {% for reminder in recent_reminders %}
+                <div class="mh-reminder-item">
+                    <div class="mh-reminder-item__body">
+                        <strong>{{ reminder.title }}</strong>
+                        <small>
+                            {% if reminder.customer %}{{ reminder.customer.full_name }}{% endif %}
+                            {% if reminder.due_date %} · {{ reminder.due_date|jalali_date }}{% endif %}
+                            {% if reminder.due_km %} · {{ reminder.due_km|floatformat:0|persian_intcomma }} km{% endif %}
+                        </small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mh-card-slider mh-dashboard-mobile-only" aria-label="یادآورهای نزدیک">
+                <div class="mh-card-slider__track">
+                    {% for reminder in recent_reminders %}
+                    <a href="{% url 'workshop:reminders' %}" class="mh-card-slider__item mh-reminder-slide-card">
+                        <strong>{{ reminder.title }}</strong>
+                        {% if reminder.customer %}
+                        <span class="mh-reminder-slide-card__customer">{{ reminder.customer.full_name }}</span>
+                        {% endif %}
+                        <div class="mh-reminder-slide-card__meta">
+                            {% if reminder.due_date %}
+                            <span><i class="fas fa-calendar" aria-hidden="true"></i> {{ reminder.due_date|jalali_date }}</span>
+                            {% endif %}
+                            {% if reminder.due_km %}
+                            <span><i class="fas fa-road" aria-hidden="true"></i> {{ reminder.due_km|floatformat:0|persian_intcomma }} km</span>
+                            {% endif %}
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <p class="mh-form-hint mb-0">یادآور فعالی نیست.</p>
+            {% endif %}
+        </div>
+    </section>
 </div>
 {% endif %}
 {% endblock %}

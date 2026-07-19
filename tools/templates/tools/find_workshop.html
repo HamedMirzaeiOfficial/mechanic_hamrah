@@ -16,18 +16,30 @@
     </div>
     <div>
         <h2>جستجوی کارگاه</h2>
-        <p>کارگاه‌های همکار مکانیک همراه را جستجو کنید و مستقیم تماس بگیرید.</p>
+        <p>کارگاه‌های همکار مکانیک همراه را جستجو کنید، نظر بدهید و نوبت رزرو کنید.</p>
     </div>
 </div>
+
+{% if can_book %}
+<div class="mb-3">
+    <a href="{% url 'tools:my-appointments' %}" class="mh-btn mh-btn-ghost mh-btn--sm">
+        <i class="fas fa-calendar-check"></i> نوبت‌های من
+    </a>
+</div>
+{% endif %}
 
 <div class="mh-card mh-card--elevated mb-3">
     <div class="mh-card-body">
         <form class="mh-form mh-form--search" id="workshopSearchForm" onsubmit="return false;">
             <div class="mh-form-group mh-form-group--grow">
+                <label for="cityFilter">شهر</label>
+                <input type="search" id="cityFilter" class="mh-form-control" placeholder="مثلاً تهران" autocomplete="off">
+            </div>
+            <div class="mh-form-group mh-form-group--grow">
                 <label for="citySearch">نام، آدرس یا تلفن</label>
                 <div class="mh-input-icon">
                     <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                    <input type="search" id="citySearch" class="mh-form-control" placeholder="مثلاً تهران، منطقه ۵، تعویض روغن" autocomplete="off">
+                    <input type="search" id="citySearch" class="mh-form-control" placeholder="نام کارگاه یا محله" autocomplete="off">
                 </div>
             </div>
             <div class="mh-form-group">
@@ -74,8 +86,20 @@
 (function () {
     const searchUrl = '{% url "tools:find-workshop-search" %}';
     const reviewUrlTemplate = '{% url "tools:find-workshop-review" workshop_id=999999 %}';
+    const bookUrlTemplate = '{% url "tools:find-workshop-book" workshop_id=999999 %}';
     const canReview = {{ can_review|yesno:"true,false" }};
+    const canBook = {{ can_book|yesno:"true,false" }};
     const csrfToken = '{{ csrf_token }}';
+    const vehicleOptions = [
+        {% for v in customer_vehicles %}
+        { id: {{ v.pk }}, label: '{{ v.brand }} {{ v.model }} — {{ v.plate }}' }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    const serviceTypes = [
+        {% for value, label in service_types %}
+        { value: '{{ value }}', label: '{{ label }}' }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
     const citySearch = document.getElementById('citySearch');
     const serviceType = document.getElementById('serviceType');
     const sortBy = document.getElementById('sortBy');
@@ -105,20 +129,34 @@
 
     function renderEmpty(query) {
         setStatus('');
-        const hint = query
-            ? 'کارگاهی با این مشخصات پیدا نشد. عبارت دیگری امتحان کنید.'
-            : 'هنوز کارگاهی ثبت نشده است.';
+        const isWorkshop = {{ request.user.is_verified_workshop_owner|yesno:"true,false" }};
+        let hint = query
+            ? 'کارگاهی با این مشخصات پیدا نشد. شهر یا نام دیگری امتحان کنید.'
+            : 'هنوز کارگاهی در این محدوده نیست.';
+        let cta = '';
+        if (isWorkshop) {
+            cta = `<p class="mt-2"><a class="mh-btn mh-btn-primary mh-btn--sm" href="/workshop/invite/">دعوت مشتری با QR</a></p>`;
+            hint = 'برای دیده شدن، صفحه عمومی و دعوت مشتری را کامل کنید.';
+        } else {
+            cta = `<p class="mt-2"><a class="mh-btn mh-btn-primary mh-btn--sm" href="/auth/workshop/register/">ثبت‌نام کارگاه</a>
+            <a class="mh-btn mh-btn-ghost mh-btn--sm" href="/accounts/me/vehicles/">ثبت پلاک خودرو</a></p>`;
+        }
         searchResults.innerHTML = `
             <div class="mh-workshop-empty">
                 <div class="mh-workshop-empty__icon"><i class="fas fa-store-slash"></i></div>
                 <h3>نتیجه‌ای یافت نشد</h3>
                 <p>${hint}</p>
+                ${cta}
             </div>
         `;
     }
 
     function reviewUrl(id) {
         return reviewUrlTemplate.replace('999999', String(id));
+    }
+
+    function bookUrl(id) {
+        return bookUrlTemplate.replace('999999', String(id));
     }
 
     function renderRating(item) {
@@ -152,6 +190,44 @@
         `;
     }
 
+    function renderBookForm(item) {
+        if (!canBook) return '';
+        const vehicleOpts = vehicleOptions.length
+            ? vehicleOptions.map(v => `<option value="${v.id}">${v.label}</option>`).join('')
+            : '<option value="">خودرویی ثبت نشده</option>';
+        const serviceOpts = serviceTypes.map(s => `<option value="${s.value}">${s.label}</option>`).join('');
+        return `
+            <div class="mh-workshop-card__book" data-workshop-id="${item.id}">
+                <button type="button" class="mh-btn mh-btn-primary mh-btn--sm book-toggle">
+                    <i class="fas fa-calendar-plus"></i> رزرو نوبت
+                </button>
+                <div class="mh-workshop-card__book-form" hidden>
+                    <label>نوع خدمت</label>
+                    <select class="mh-form-control mh-form-control--sm book-service">${serviceOpts}</select>
+                    <label class="mt-2">تاریخ (شمسی)</label>
+                    <input type="text" class="mh-form-control mh-form-control--sm book-date mh-jalali-date" data-jdp placeholder="۱۴۰۴/۰۶/۰۵" autocomplete="off" dir="ltr">
+                    <label class="mt-2">ساعت (اختیاری)</label>
+                    <input type="text" class="mh-form-control mh-form-control--sm book-time" placeholder="۱۰:۳۰" dir="ltr">
+                    <label class="mt-2">خودرو</label>
+                    <select class="mh-form-control mh-form-control--sm book-vehicle">
+                        <option value="">بدون انتخاب</option>
+                        ${vehicleOpts}
+                    </select>
+                    <label class="mt-2">توضیحات</label>
+                    <textarea class="mh-form-control book-notes" rows="2" placeholder="اختیاری"></textarea>
+                    <button type="button" class="mh-btn mh-btn-primary mh-btn--sm mt-2 book-submit">
+                        <i class="fas fa-paper-plane"></i> ثبت درخواست
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function notify(msg, type) {
+        if (window.mhNotify) mhNotify(msg, type || 'info');
+        else alert(msg);
+    }
+
     async function submitReview(workshopId, rating, comment, cardEl) {
         const res = await fetch(reviewUrl(workshopId), {
             method: 'POST',
@@ -172,7 +248,7 @@
         }
     }
 
-    function bindReviewForms() {
+    function bindCardActions() {
         searchResults.querySelectorAll('.review-submit').forEach(btn => {
             btn.addEventListener('click', async function () {
                 const wrap = btn.closest('.mh-workshop-card__review');
@@ -181,15 +257,62 @@
                 const rating = wrap.querySelector('.review-rating').value;
                 const comment = wrap.querySelector('.review-comment').value;
                 if (!rating) {
-                    alert('لطفاً امتیاز را انتخاب کنید.');
+                    notify('لطفاً امتیاز را انتخاب کنید.', 'warning');
                     return;
                 }
                 btn.disabled = true;
                 try {
                     await submitReview(workshopId, Number(rating), comment, card);
                     wrap.innerHTML = '<p class="mh-form-hint" style="color:#059669"><i class="fas fa-check"></i> نظر شما ثبت شد.</p>';
+                    notify('نظر ثبت شد', 'success');
                 } catch (err) {
-                    alert(err.message || 'خطا در ثبت نظر');
+                    notify(err.message || 'خطا در ثبت نظر', 'error');
+                    btn.disabled = false;
+                }
+            });
+        });
+
+        searchResults.querySelectorAll('.book-toggle').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const form = btn.parentElement.querySelector('.mh-workshop-card__book-form');
+                form.hidden = !form.hidden;
+                if (!form.hidden && window.initMhJalaliDatepicker) {
+                    window.initMhJalaliDatepicker();
+                }
+            });
+        });
+
+        searchResults.querySelectorAll('.book-submit').forEach(btn => {
+            btn.addEventListener('click', async function () {
+                const wrap = btn.closest('.mh-workshop-card__book');
+                const workshopId = wrap.dataset.workshopId;
+                const payload = {
+                    service_type: wrap.querySelector('.book-service').value,
+                    preferred_date: wrap.querySelector('.book-date').value,
+                    preferred_time: wrap.querySelector('.book-time').value,
+                    customer_vehicle_id: wrap.querySelector('.book-vehicle').value || null,
+                    notes: wrap.querySelector('.book-notes').value,
+                };
+                if (!payload.preferred_date) {
+                    notify('تاریخ را وارد کنید.', 'warning');
+                    return;
+                }
+                btn.disabled = true;
+                try {
+                    const res = await fetch(bookUrl(workshopId), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrfToken,
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: JSON.stringify(payload),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'خطا');
+                    wrap.innerHTML = `<p class="mh-form-hint" style="color:#059669"><i class="fas fa-check"></i> ${data.message || 'نوبت ثبت شد.'} <a href="{% url 'tools:my-appointments' %}">مشاهده نوبت‌ها</a></p>`;
+                } catch (err) {
+                    notify(err.message || 'خطا در رزرو نوبت', 'error');
                     btn.disabled = false;
                 }
             });
@@ -224,28 +347,34 @@
                         </div>
                     </div>
                     <ul class="mh-workshop-card__meta">
+                        ${item.city ? `<li><i class="fas fa-city"></i><span>${item.city}</span></li>` : ''}
                         ${item.address ? `<li><i class="fas fa-location-dot"></i><span>${item.address}</span></li>` : ''}
                         ${item.working_hours ? `<li><i class="fas fa-clock"></i><span>${item.working_hours}</span></li>` : ''}
                         ${item.phone ? `<li><i class="fas fa-phone"></i><a href="${phoneLink}">${item.phone}</a></li>` : ''}
                     </ul>
-                    ${item.phone ? `
-                        <a href="${phoneLink}" class="mh-btn mh-btn-primary mh-btn--sm mh-workshop-card__call">
-                            <i class="fas fa-phone-volume"></i> تماس
-                        </a>
-                    ` : ''}
+                    <div class="mh-workshop-card__actions d-flex flex-wrap gap-2">
+                        ${item.phone ? `
+                            <a href="${phoneLink}" class="mh-btn mh-btn-ghost mh-btn--sm">
+                                <i class="fas fa-phone-volume"></i> تماس
+                            </a>
+                        ` : ''}
+                    </div>
+                    ${renderBookForm(item)}
                     ${renderReviewForm(item)}
                 </article>
             `;
         }).join('');
-        bindReviewForms();
+        bindCardActions();
     }
 
     async function runSearch() {
         const q = citySearch.value.trim();
+        const city = (document.getElementById('cityFilter') || {}).value || '';
         const service = serviceType.value;
         const sort = sortBy.value;
         const params = new URLSearchParams();
         if (q) params.set('q', q);
+        if (city.trim()) params.set('city', city.trim());
         if (service) params.set('service', service);
         if (sort) params.set('sort', sort);
 
@@ -280,6 +409,8 @@
     }
 
     citySearch.addEventListener('input', scheduleSearch);
+    const cityFilter = document.getElementById('cityFilter');
+    if (cityFilter) cityFilter.addEventListener('input', scheduleSearch);
     serviceType.addEventListener('change', runSearch);
     sortBy.addEventListener('change', runSearch);
     searchBtn.addEventListener('click', runSearch);

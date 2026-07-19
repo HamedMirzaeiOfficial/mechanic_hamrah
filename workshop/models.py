@@ -47,6 +47,7 @@ class Workshop(models.Model):
     )
     name = models.CharField(max_length=120, verbose_name='نام کارگاه')
     phone = models.CharField(max_length=11, verbose_name='تلفن تماس')
+    city = models.CharField(max_length=80, blank=True, verbose_name='شهر')
     address = models.TextField(blank=True, verbose_name='آدرس')
     working_hours = models.CharField(max_length=80, blank=True, verbose_name='ساعات کاری')
     service_type = models.CharField(
@@ -67,6 +68,12 @@ class Workshop(models.Model):
         max_digits=3, decimal_places=2, default=0, verbose_name='میانگین امتیاز',
     )
     review_count = models.PositiveIntegerField(default=0, verbose_name='تعداد نظر')
+    public_slug = models.SlugField(
+        max_length=60, unique=True, blank=True, null=True, allow_unicode=True,
+        verbose_name='اسلاگ صفحه عمومی',
+    )
+    onboarding_completed = models.BooleanField(default=False, verbose_name='آنبوردینگ تکمیل شده')
+    onboarding_invite_sent = models.BooleanField(default=False, verbose_name='دعوت مشتری انجام شده')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاریخ ایجاد')
 
     class Meta:
@@ -233,6 +240,9 @@ class Invoice(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PAID)
     total_amount = models.PositiveIntegerField(default=0, verbose_name='مبلغ کل (تومان)')
     notes = models.TextField(blank=True, verbose_name='توضیحات')
+    share_token = models.CharField(
+        max_length=48, blank=True, db_index=True, verbose_name='توکن اشتراک عمومی',
+    )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاریخ صدور')
 
     class Meta:
@@ -414,7 +424,11 @@ class WorkshopAppointment(models.Model):
         on_delete=models.CASCADE,
         related_name='workshop_appointments',
         verbose_name='مشتری',
+        null=True,
+        blank=True,
     )
+    guest_name = models.CharField(max_length=120, blank=True, verbose_name='نام مهمان')
+    guest_phone = models.CharField(max_length=11, blank=True, verbose_name='موبایل مهمان')
     customer_vehicle = models.ForeignKey(
         'accounts.CustomerVehicle',
         on_delete=models.SET_NULL,
@@ -579,4 +593,41 @@ class WorkshopSmsLog(models.Model):
     class Meta:
         verbose_name = 'لاگ پیامک کارگاه'
         verbose_name_plural = 'لاگ‌های پیامک کارگاه'
+        ordering = ('-created_at',)
+
+
+
+class GrowthFunnelEvent(models.Model):
+    EVENT_INVITE_OPEN = 'invite_open'
+    EVENT_REGISTER_REF = 'register_with_ref'
+    EVENT_BOOK_REQUEST = 'book_request'
+    EVENT_REVIEW_SUBMIT = 'review_submit'
+    EVENT_AI_SYMPTOM = 'ai_symptom'
+    EVENT_AI_SERVICE_BOOK = 'ai_service_book'
+    EVENT_AI_OBD = 'ai_obd'
+    EVENT_CHOICES = [
+        (EVENT_INVITE_OPEN, 'باز کردن دعوت'),
+        (EVENT_REGISTER_REF, 'ثبت‌نام با دعوت'),
+        (EVENT_BOOK_REQUEST, 'درخواست نوبت'),
+        (EVENT_REVIEW_SUBMIT, 'ثبت نظر'),
+        (EVENT_AI_SYMPTOM, 'دستیار علائم'),
+        (EVENT_AI_SERVICE_BOOK, 'توضیح دفترچه سرویس'),
+        (EVENT_AI_OBD, 'راهنمای OBD / چراغ'),
+    ]
+
+    event = models.CharField(max_length=40, choices=EVENT_CHOICES, db_index=True, verbose_name='رویداد')
+    workshop = models.ForeignKey(
+        Workshop, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='funnel_events', verbose_name='کارگاه',
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='growth_funnel_events', verbose_name='کاربر',
+    )
+    metadata = models.JSONField(default=dict, blank=True, verbose_name='جزئیات')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='زمان')
+
+    class Meta:
+        verbose_name = 'رویداد قیف رشد'
+        verbose_name_plural = 'رویدادهای قیف رشد'
         ordering = ('-created_at',)

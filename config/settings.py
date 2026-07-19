@@ -1,6 +1,5 @@
 """
-Copyright (c) 2020 - present sdo.ir, sdata.ir
-Maintainer Erfan Esmaeeli - erffan.com
+Mechanic Hamrah — Django settings
 """
 
 from pathlib import Path
@@ -62,6 +61,7 @@ DEFAULT_DJANGO_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sitemaps',
 ]
 
 LOCAL_APPS = [
@@ -74,6 +74,7 @@ LOCAL_APPS = [
     'workshop',
     'tools',
     'tracking',
+    'payments',
     'api',
     'notifications',
 ]
@@ -230,6 +231,7 @@ STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
 STATICFILES_DIRS = [
         os.path.join(BASE_DIR, "config/sdo_staticfiles"),
+        os.path.join(BASE_DIR, "config/mh_staticfiles"),
 ]
 
 
@@ -286,6 +288,23 @@ FCM_SERVICE_ACCOUNT_JSON = os.environ.get("FCM_SERVICE_ACCOUNT_JSON", "")
 
 # ZarinPal Payment Gateway
 ZARINPAL_MERCHANT_ID = os.environ.get("ZARINPAL_MERCHANT_ID", "")
+ZARINPAL_SANDBOX = os.environ.get("ZARINPAL_SANDBOX", "1") not in ("0", "false", "False")
+
+FEATURED_LISTING_PRICE = int(os.environ.get("FEATURED_LISTING_PRICE", "299000"))
+STARTER_PACK_PRICE = int(os.environ.get("STARTER_PACK_PRICE", "399000"))
+STARTER_PACK_SMS_PLAN = os.environ.get("STARTER_PACK_SMS_PLAN", "starter")
+MH_OTP_TEMPLATE = os.environ.get("MH_OTP_TEMPLATE", "mechanic-hamrah-login")
+
+# Optional OpenAI-compatible customer AI (symptoms / service book / OBD guide)
+MH_AI_API_KEY = os.environ.get('MH_AI_API_KEY', '')
+MH_AI_BASE_URL = os.environ.get('MH_AI_BASE_URL', 'https://api.openai.com/v1')
+MH_AI_MODEL = os.environ.get('MH_AI_MODEL', 'gpt-4o-mini')
+MH_AI_RATE_LIMIT_PER_HOUR = int(os.environ.get('MH_AI_RATE_LIMIT_PER_HOUR', '30'))
+
+# Daily reminder SMS (requires django-crontab: python manage.py crontab add)
+CRONJOBS = [
+    ('15 8 * * *', 'django.core.management.call_command', ['send_service_reminders']),
+]
 
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 
@@ -334,40 +353,42 @@ DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL')
 
 # ------------------------- PWA -------------------------
 # ------------------------------------------------------------
-# pwa configs 
-PWA_APP_NAME = 'Sdo'
-PWA_APP_DESCRIPTION = "سامانه مدیریتی اس دو"
-PWA_APP_THEME_COLOR = '#0077d5'
-PWA_APP_BACKGROUND_COLOR = '#0077d5'
+# pwa configs
+PWA_APP_NAME = 'مکانیک همراه'
+PWA_APP_DESCRIPTION = 'پلتفرم مدیریت تعمیرگاه و ابزارهای خودرو'
+PWA_APP_THEME_COLOR = '#0B1F33'
+PWA_APP_BACKGROUND_COLOR = '#0B1F33'
 PWA_APP_DISPLAY = 'standalone'
 PWA_APP_SCOPE = '/'
 PWA_APP_ORIENTATION = 'any'
-PWA_APP_START_URL = '/dashboard/'
-PWA_APP_STATUS_BAR_COLOR = 'default'
+PWA_APP_START_URL = '/'
+PWA_APP_STATUS_BAR_COLOR = 'black-translucent'
 PWA_APP_ICONS = [
 	{
-		'src': '/static/pwa/images/logo160x160.png',
+		'src': '/static/intro/img/logo/mh-app-icon.png',
 		'sizes': '160x160'
 	}
 ]
 PWA_APP_ICONS_APPLE = [
 	{
-		'src': '/static/pwa/images/logo160x16.png',
+		'src': '/static/intro/img/logo/mh-app-icon.png',
 		'sizes': '160x160'
 	}
 ]
 PWA_APP_SPLASH_SCREEN = [
 	{
-		'src': '/static/pwa/images/logo160x16.png',
+		'src': '/static/intro/img/logo/mh-app-icon.png',
 		'media': '(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)'
 	}
 ]
 PWA_APP_DIR = 'rtl'
 PWA_APP_LANG = 'fa-IR'
+PWA_SERVICE_WORKER_PATH = os.path.join(BASE_DIR, 'config', 'sdo_staticfiles', 'pwa', 'js', 'serviceworker.js')
+
 
 # TWA / Play Store — Digital Asset Links (.well-known/assetlinks.json)
 # بعد از ساخت اپ با Bubblewrap یا PWABuilder، package_name و SHA-256 keystore را اینجا بگذار.
-# مثال env: TWA_ANDROID_PACKAGE_NAME=ir.sdo.app
+# مثال env: TWA_ANDROID_PACKAGE_NAME=ir.mechanichamrah.app
 # TWA_ANDROID_SHA256_CERT_FINGERPRINTS=AA:BB:...:FF,CC:DD:...:EE
 TWA_ANDROID_PACKAGE_NAME = os.getenv('TWA_ANDROID_PACKAGE_NAME', '').strip()
 TWA_ANDROID_SHA256_CERT_FINGERPRINTS = [
@@ -520,8 +541,8 @@ SESSION_COOKIE_HTTPONLY = True  # Prevent JavaScript access to session cookie
 SESSION_COOKIE_SAMESITE = 'Lax'  # Protect against CSRF
 
 
-SESSION_COOKIE_NAME = 'sdo_sessionid'
-CSRF_COOKIE_NAME = 'sdo_csrftoken'
+SESSION_COOKIE_NAME = 'mh_sessionid'
+CSRF_COOKIE_NAME = 'mh_csrftoken'
 
 
 

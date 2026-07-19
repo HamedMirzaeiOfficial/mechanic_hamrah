@@ -1,13 +1,17 @@
 {% load mh_jalali_tags %}
-<div class="mh-alert mh-alert--warning mh-appointment-banner" role="status">
+<div class="mh-alert mh-alert--warning mh-appointment-banner mb-3" role="status">
     <div class="mh-appointment-banner__main">
         <i class="fas fa-calendar-check"></i>
         <div>
-            <strong>{{ appointments_pending_count }} نوبت در انتظار تأیید</strong>
+            <strong>{{ appointments_pending_count|persian_digits }} نوبت در انتظار تأیید</strong>
             <p class="mb-0">
                 {% for appointment in pending_appointments|slice:":3" %}
                 <span class="mh-appointment-banner__item">
+                    {% if appointment.customer_id %}
                     {{ appointment.customer.first_name|default:appointment.customer.phone }}
+                    {% else %}
+                    {{ appointment.guest_name|default:appointment.guest_phone }}
+                    {% endif %}
                     — {{ appointment.get_service_type_display }}
                     ({{ appointment.preferred_date|jalali_date }}{% if appointment.preferred_time %} {{ appointment.preferred_time }}{% endif %})
                 </span>{% if not forloop.last %} · {% endif %}

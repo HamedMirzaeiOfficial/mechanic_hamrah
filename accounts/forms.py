@@ -85,6 +85,26 @@ class MHPhoneForm(forms.Form):
     )
 
 
+class MHPasswordLoginForm(forms.Form):
+    username = forms.CharField(
+        max_length=150,
+        label='نام کاربری یا موبایل',
+        widget=forms.TextInput(attrs={
+            'placeholder': '09301045025',
+            'dir': 'ltr',
+            'autocomplete': 'username',
+        }),
+    )
+    password = forms.CharField(
+        label='رمز عبور',
+        widget=forms.PasswordInput(attrs={
+            'placeholder': 'رمز عبور',
+            'dir': 'ltr',
+            'autocomplete': 'current-password',
+        }),
+    )
+
+
 class MHRegisterForm(forms.Form):
     phone = forms.CharField(
         max_length=11,

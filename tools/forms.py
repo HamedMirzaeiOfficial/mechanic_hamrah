@@ -69,3 +69,47 @@ class OilViscosityForm(forms.Form):
     ENGINE_CHOICES = [('petrol', 'بنزینی'), ('diesel', 'دیزل')]
     climate = forms.ChoiceField(label='آب‌وهوا', choices=CLIMATE_CHOICES, widget=forms.Select(attrs={'class': 'mh-form-control'}))
     engine_type = forms.ChoiceField(label='نوع موتور', choices=ENGINE_CHOICES, widget=forms.Select(attrs={'class': 'mh-form-control'}))
+
+
+class SymptomAssistantForm(forms.Form):
+    symptom = forms.CharField(
+        label='علائم خودرو',
+        min_length=4,
+        max_length=500,
+        widget=forms.Textarea(attrs={
+            'class': 'mh-form-control',
+            'rows': 3,
+            'placeholder': 'مثلاً صدای تق‌تق موقع ترمز یا روشن شدن چراغ چک',
+        }),
+    )
+    brand = forms.CharField(
+        label='برند',
+        required=False,
+        max_length=60,
+        widget=forms.TextInput(attrs={'class': 'mh-form-control', 'placeholder': 'پژو'}),
+    )
+    model = forms.CharField(
+        label='مدل',
+        required=False,
+        max_length=60,
+        widget=forms.TextInput(attrs={'class': 'mh-form-control', 'placeholder': '۲۰۶'}),
+    )
+    year = forms.CharField(
+        label='سال',
+        required=False,
+        max_length=10,
+        widget=forms.TextInput(attrs={'class': 'mh-form-control', 'placeholder': '۱۳۹۸', 'dir': 'ltr'}),
+    )
+
+
+class ObdGuideForm(forms.Form):
+    query = forms.CharField(
+        label='کد OBD یا چراغ هشدار',
+        min_length=2,
+        max_length=200,
+        widget=forms.TextInput(attrs={
+            'class': 'mh-form-control',
+            'placeholder': 'مثلاً P0300 یا چراغ روغن',
+            'autocomplete': 'off',
+        }),
+    )

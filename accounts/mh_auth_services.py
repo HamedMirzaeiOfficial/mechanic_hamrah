@@ -179,13 +179,15 @@ def create_or_get_mh_user(phone, national_id, flow_type, business_name=''):
 
 
 def send_mh_otp(user, flow_type):
+    from django.conf import settings
+
     subject = mh_otp_subject(flow_type)
     VerifyCode.objects.filter(user=user, subject=subject, status=1).update(status=0)
     verify_code = VerifyCode.objects.create(user=user, subject=subject)
     data = {
         'receptor': user.phone,
         'token': verify_code.code,
-        'template': 'sdo-login',
+        'template': getattr(settings, 'MH_OTP_TEMPLATE', 'mechanic-hamrah-login'),
     }
     return send_sms(data, 'phone_verify', user), verify_code
 
@@ -422,3 +424,49 @@ def build_user_payload(user):
         payload['is_verified'] = profile.is_verified
 
     return payload
+
+
+def login_with_password(request, flow_type, username, password):
+    from accounts.forms import MHPasswordLoginForm
+
+    form = MHPasswordLoginForm(data={'username': username, 'password': password})
+    if not form.is_valid():
+        return {'success': False, 'error': 'نام کاربری و رمز عبور را وارد کنید.'}
+
+    username = form.cleaned_data['username'].strip()
+    password = form.cleaned_data['password']
+
+    user_or_flag = get_user_for_mh_flow(username, flow_type)
+    if user_or_flag == 'wrong_type':
+        other = 'کسب‌وکار' if flow_type == 'customer' else 'مشتری'
+        return {
+            'success': False,
+            'error': f'این حساب مربوط به {other} است. از مسیر ورود مربوط استفاده کنید.',
+        }
+
+    user = user_or_flag
+    if not user:
+        user = User.objects.filter(Q(username=username) | Q(phone=username)).first()
+
+    if not user or not user.check_password(password):
+        return {'success': False, 'error': 'نام کاربری یا رمز عبور اشتباه است.'}
+
+    if not user.is_active:
+        return {'success': False, 'error': 'حساب کاربری غیرفعال است.'}
+
+    if flow_type == 'customer':
+        try:
+            profile = user.customer_profile
+        except CustomerProfile.DoesNotExist:
+            return {'success': False, 'error': 'حساب مشتری برای این کاربر یافت نشد.'}
+    else:
+        try:
+            profile = user.workshop_owner_profile
+        except WorkshopOwnerProfile.DoesNotExist:
+            return {'success': False, 'error': 'حساب کسب‌وکار برای این کاربر یافت نشد.'}
+
+    if not profile.is_verified:
+        return {'success': False, 'error': 'حساب هنوز تأیید نشده است.'}
+
+    login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+    return {'success': True, 'user': user}

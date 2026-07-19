@@ -1,80 +1,19 @@
-{% extends 'intro/layouts/base.html' %}
-{% load static %}
+{% extends 'intro/layouts/landing_base.html' %}
 
-{% block title %}
-اس دو - SDO | سامانه مدیریتی یکپارچه
-{% endblock title %}
-
-{% block stylesheets %}{% endblock stylesheets %}
+{% block title %}امکانات — مکانیک همراه{% endblock %}
 
 {% block content %}
-
-
-
-<main class="main">
-
-    <div class="site-breadcrumb">
-        <div class="container">
-            <h1 class="breadcrumb-title">محصولات اس دو</h1>
-            <ul class="breadcrumb-menu">
-                <li><a href="/">صفحه اصلی</a></li>
-                <i class="ti-control-backward"></i>
-                <li class="active">محصولات</li>
-            </ul>
+{% include 'intro/includes/mh_page_hero.html' with page_title='امکانات مکانیک همراه' page_desc='ابزار کارگاه و خدمات مشتری در یک پلتفرم' breadcrumb_title='امکانات' %}
+<section class="py-5">
+    <div class="container">
+        <div class="row g-3 mh-stagger">
+            <div class="col-md-4"><div class="p-4 bg-white rounded-3 shadow-sm"><h3>مدیریت مشتری</h3><p>ثبت مشتری، خودرو و سابقه سرویس.</p></div></div>
+            <div class="col-md-4"><div class="p-4 bg-white rounded-3 shadow-sm"><h3>فاکتور</h3><p>صدور فاکتور و پیگیری وضعیت پرداخت.</p></div></div>
+            <div class="col-md-4"><div class="p-4 bg-white rounded-3 shadow-sm"><h3>یادآور و پیامک</h3><p>یادآور کیلومتر/ماه و اطلاع‌رسانی.</p></div></div>
         </div>
-        <div class="hero-shape">
-            <img src="{% static "intro/img/shape/03.svg" %}" alt>
-        </div>
-        <div class="hero-right-circles"></div>
-    </div>
-
-    
-
-    <div class="service-area2 py-120">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-6 mx-auto">
-                    <div class="site-heading text-center">
-                        <span class="site-title-tagline">
-                            ما چه محصولاتی داریم؟
-                        </span>
-                        <h2 class="site-title">
-                            محصولات اس دو
-                        </h2>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-6 col-lg-4">
-                    <div class="service-item">
-                        <div class="service-icon">
-                            <i class="ti-crown"></i>
-                        </div>
-                        <div class="service-content">
-                            <h3 class="service-title">
-                                <a href="#">طراحی وب سایت</a>
-                            </h3>
-                            <p class="service-text">
-                                انواع مختلفی از پاساژهای orem psum موجود است اما اکثریت آن‌ها را دارند
-                                در برخی دچار تغییر شد.
-                            </p>
-                            <div class="service-arrow">
-                                <a href="#">ادامه مطلب <i class="fas fa-arrow-left"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-               
-            </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'mh_auth:workshop-register' %}" class="btn btn-primary">شروع ثبت‌نام کارگاه</a>
         </div>
     </div>
-
-</main>
-
-
-
-{% endblock content %}
-
-{% block javascripts %}
-
-{% endblock javascripts %}
+</section>
+{% endblock %}

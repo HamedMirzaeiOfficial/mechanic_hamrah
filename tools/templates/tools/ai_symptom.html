@@ -1,0 +1,59 @@
+{% extends 'tools/partials/calculator_layout.html' %}
+
+{% block calculator_head_class %}mh-tool-page-head--teal{% endblock %}
+{% block calculator_icon %}fa-stethoscope{% endblock %}
+{% block calculator_subtitle %}علائم را به فارسی بنویسید؛ احتمال‌ها، فوریت و قدم بعدی را می‌بینید.{% endblock %}
+
+{% block calculator_submit %}
+<i class="fas fa-stethoscope"></i> تحلیل علائم
+{% endblock %}
+
+{% block calculator_result %}
+{% if ai_error %}
+<div class="mh-alert mh-alert--warning mb-3">{{ ai_error }}</div>
+{% endif %}
+{% if result %}
+<div class="mh-result-animate">
+    <div class="mb-3">
+        <span class="mh-badge mh-badge--{% if result.top_urgency == 'high' %}rejected{% elif result.top_urgency == 'medium' %}pending{% else %}confirmed{% endif %}">
+            {{ result.top_urgency_label }}
+        </span>
+        <h3 class="h5 mt-2 mb-1">{{ result.headline }}</h3>
+        {% if result.llm_note %}
+        <p class="mb-0">{{ result.llm_note }}</p>
+        {% endif %}
+    </div>
+
+    {% for item in result.possibilities %}
+    <article class="mh-ref-card mh-ref-card--{{ item.urgency }} mb-2">
+        <div class="mh-ref-card__badge mh-ref-card__badge--{{ item.urgency }}">{{ item.urgency_label }}</div>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.summary }}</p>
+        {% if item.related_tools %}
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            {% for tool in item.related_tools %}
+            <a href="{{ tool.url }}" class="mh-btn mh-btn-ghost mh-btn-sm">{{ tool.title }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </article>
+    {% endfor %}
+
+    {% if result.booking %}
+    <div class="mt-3">
+        <a href="{{ result.booking.url }}" class="mh-btn mh-btn-primary w-100">
+            <i class="fas fa-calendar-check"></i> {{ result.booking.label }}
+        </a>
+        <p class="mh-form-hint mt-2 mb-0">{{ result.booking.reason }}</p>
+    </div>
+    {% endif %}
+
+    <p class="mh-form-hint mt-3 mb-0"><i class="fas fa-info-circle"></i> {{ result.disclaimer }}</p>
+</div>
+{% else %}
+<div class="mh-result-placeholder">
+    <i class="fas fa-stethoscope"></i>
+    <p>علائم را بنویسید و دکمه <strong>تحلیل</strong> را بزنید.</p>
+</div>
+{% endif %}
+{% endblock %}

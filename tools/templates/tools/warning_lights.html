@@ -4,6 +4,17 @@
 {% block ref_subtitle %}معنی چراغ‌های رایج داشبورد و اقدام پیشنهادی.{% endblock %}
 
 {% block ref_content %}
+<div class="mh-card mb-3">
+    <div class="mh-card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <strong>راهنمای هوشمند چراغ‌ها</strong>
+            <p class="mh-form-hint mb-0">نام چراغ را بپرسید تا شدت و اقدام پیشنهادی را به زبان ساده ببینید.</p>
+        </div>
+        <a href="{% url 'tools:ai-obd-guide' %}" class="mh-btn mh-btn-primary">
+            <i class="fas fa-wand-magic-sparkles"></i> راهنمای هوشمند
+        </a>
+    </div>
+</div>
 <div class="mh-ref-list">
     {% for light in lights %}
     <article class="mh-ref-card mh-ref-card--{{ light.severity }}">
@@ -12,6 +23,7 @@
         </div>
         <h3>{{ light.title }}</h3>
         <p>{{ light.action }}</p>
+        <a class="mh-btn mh-btn-ghost mh-btn-sm mt-2" href="{% url 'tools:ai-obd-guide' %}?q={{ light.title|urlencode }}">توضیح ساده</a>
     </article>
     {% endfor %}
 </div>

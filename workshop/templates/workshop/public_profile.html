@@ -1,0 +1,195 @@
+{% extends 'intro/layouts/landing_base.html' %}
+{% load humanize static %}
+
+{% block title %}{{ workshop.name }} | مکانیک همراه{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'css/mh-internal.css' %}">
+{% include 'mh/includes/jalali_datepicker_assets.html' %}
+<meta property="og:title" content="{{ og_title }}">
+<meta property="og:description" content="{{ og_description }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ request.build_absolute_uri }}">
+<meta property="og:image" content="{{ og_image }}">
+<meta property="og:locale" content="fa_IR">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "{{ workshop.name|escapejs }}",
+  "url": "{{ public_url|escapejs }}",
+  {% if workshop.phone %}"telephone": "{{ workshop.phone }}",{% endif %}
+  {% if workshop.address %}"address": {
+    "@type": "PostalAddress",
+    "addressLocality": "{{ workshop.city|default:''|escapejs }}",
+    "streetAddress": "{{ workshop.address|escapejs }}"
+  },{% endif %}
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "{{ workshop.average_rating|floatformat:1 }}",
+    "reviewCount": "{{ workshop.review_count|default:0 }}"
+  }
+}
+</script>
+<style>
+.mh-public-hero{padding:3rem 0 2rem;background:linear-gradient(160deg,#0B1F33 0%,#1a3a57 100%);color:#fff}
+.mh-public-hero h1{font-size:1.75rem;font-weight:800;margin:0 0 .5rem}
+.mh-public-meta{opacity:.9;line-height:1.8}
+.mh-public-card{margin-top:-1.5rem}
+.mh-public-rating{display:inline-flex;align-items:center;gap:.35rem;background:rgba(245,158,11,.2);color:#fbbf24;padding:.35rem .7rem;border-radius:999px;font-weight:700}
+.mh-public-guest-actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.mh-toast{position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:9999;background:#0B1F33;color:#fff;padding:.75rem 1.1rem;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:90vw}
+.mh-toast.is-error{background:#b91c1c}
+.mh-toast.is-ok{background:#166534}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="mh-public-hero">
+    <div class="container">
+        <div class="mh-public-rating mb-2"><i class="fas fa-star"></i> {{ workshop.average_rating|floatformat:1 }} ({{ workshop.review_count }} نظر)</div>
+        <h1>{{ workshop.name }}</h1>
+        <div class="mh-public-meta">
+            {% if workshop.city %}<div><i class="fas fa-city"></i> {{ workshop.city }}</div>{% endif %}
+            {% if workshop.address %}<div><i class="fas fa-location-dot"></i> {{ workshop.address }}</div>{% endif %}
+            {% if workshop.phone %}<div><i class="fas fa-phone"></i> <a href="tel:{{ workshop.phone }}" style="color:#fff">{{ workshop.phone }}</a></div>{% endif %}
+            {% if workshop.working_hours %}<div><i class="fas fa-clock"></i> {{ workshop.working_hours }}</div>{% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="mh-card mh-card--elevated mh-public-card">
+            <div class="mh-card-body">
+                {% if categories %}
+                <div class="mb-3 d-flex flex-wrap gap-2">
+                    {% for c in categories %}
+                    <span class="mh-badge mh-badge--pending">{{ c.title }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <h2 class="h5 mb-3">رزرو نوبت</h2>
+                <form id="publicBookForm" class="mh-form">
+                    {% csrf_token %}
+                    {% if not can_book %}
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <input type="text" class="mh-form-control" id="bookName" placeholder="نام شما" required>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" class="mh-form-control" id="bookPhone" placeholder="09xxxxxxxxx" dir="ltr" maxlength="11" required>
+                        </div>
+                    </div>
+                    <p class="mh-form-hint mb-2">بدون ثبت‌نام کامل هم می‌توانید درخواست بدهید. بعداً با همین موبایل وارد شوید.</p>
+                    {% endif %}
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <select name="service_type" class="mh-form-control" id="bookService">
+                                {% for value, label in service_types %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            {% include 'mh/includes/jalali_date_input.html' with input_id='bookDate' placeholder='تاریخ نوبت' required=True %}
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="mh-form-control" id="bookTime" placeholder="ساعت (اختیاری)" dir="ltr">
+                        </div>
+                        <div class="col-12">
+                            <textarea class="mh-form-control" id="bookNotes" rows="2" placeholder="توضیحات"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="mh-btn mh-btn-primary mt-3">
+                        <i class="fas fa-calendar-plus"></i> ثبت درخواست نوبت
+                    </button>
+                    {% if can_book %}
+                    <a href="{{ appointments_url }}" class="mh-btn mh-btn-ghost mt-3">نوبت‌های من</a>
+                    <a href="{{ vehicles_url }}" class="mh-btn mh-btn-ghost mt-3">ثبت پلاک خودرو</a>
+                    {% else %}
+                    <div class="mh-public-guest-actions mt-3">
+                        <a href="{{ login_url }}" class="mh-btn mh-btn-ghost">ورود مشتری</a>
+                        <a href="{{ register_url }}" class="mh-btn mh-btn-ghost">ثبت‌نام کامل</a>
+                    </div>
+                    {% endif %}
+                </form>
+
+                {% if recent_reviews %}
+                <hr class="my-4">
+                <h3 class="h6 mb-3">نظرات اخیر</h3>
+                {% for r in recent_reviews %}
+                <div class="mb-2">
+                    <strong>{{ r.rating }}/۵</strong>
+                    {% if r.comment %}<span class="text-muted">— {{ r.comment|truncatechars:120 }}</span>{% endif %}
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block javascripts %}
+<script src="{% static 'plugins/jalalidatepicker/jalalidatepicker.min.js' %}"></script>
+<script src="{% static 'mh/js/jalali-datepicker.js' %}"></script>
+<script>
+(function () {
+    function toast(msg, ok) {
+        if (window.mhNotify) { mhNotify(msg, ok ? 'success' : 'error'); return; }
+        var el = document.createElement('div');
+        el.className = 'mh-toast ' + (ok ? 'is-ok' : 'is-error');
+        el.textContent = msg;
+        document.body.appendChild(el);
+        setTimeout(function () { el.remove(); }, 3200);
+    }
+
+    var form = document.getElementById('publicBookForm');
+    if (!form) return;
+    var bookUrl = '{{ book_url }}';
+    var canBook = {{ can_book|yesno:"true,false" }};
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var dateEl = document.getElementById('bookDate');
+        var payload = {
+            service_type: document.getElementById('bookService').value,
+            preferred_date: dateEl ? dateEl.value : '',
+            preferred_time: document.getElementById('bookTime').value,
+            notes: document.getElementById('bookNotes').value,
+        };
+        if (!canBook) {
+            payload.full_name = document.getElementById('bookName').value;
+            payload.phone = document.getElementById('bookPhone').value;
+        }
+        if (!payload.preferred_date) {
+            toast('تاریخ را انتخاب کنید', false);
+            return;
+        }
+        try {
+            var res = await fetch(bookUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+                },
+                body: JSON.stringify(payload),
+            });
+            var data = await res.json();
+            if (!res.ok) {
+                toast(data.error || 'خطا در ثبت نوبت', false);
+                return;
+            }
+            toast(data.message || 'نوبت ثبت شد', true);
+            if (canBook) {
+                setTimeout(function () { window.location.href = '{{ appointments_url }}'; }, 700);
+            }
+        } catch (err) {
+            toast('خطا در ارتباط با سرور', false);
+        }
+    });
+})();
+</script>
+{% endblock %}

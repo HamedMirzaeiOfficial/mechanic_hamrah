@@ -1,4 +1,7 @@
 from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect
+from django.contrib import messages
+from django.urls import reverse_lazy
 from django.views import generic
 from workshop.mixins import MhToolsUserMixin
 from .catalog import TOOL_CATEGORIES, TOOLS, get_featured_tools
@@ -11,8 +14,11 @@ from .forms import (
     PartsMarkupForm,
     LaborCostForm,
     OilViscosityForm,
+    SymptomAssistantForm,
+    ObdGuideForm,
 )
 from . import services
+from . import ai_services
 
 
 class ToolsIndexView(MhToolsUserMixin, generic.TemplateView):
@@ -265,20 +271,32 @@ class FindWorkshopView(MhToolsUserMixin, generic.TemplateView):
     template_name = 'tools/find_workshop.html'
 
     def get_context_data(self, **kwargs):
+        from accounts.models import CustomerVehicle
+        from workshop.models import WorkshopAppointment
+
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'جستجوی کارگاه'
         context['active_nav'] = 'find'
         context['can_review'] = self.request.user.is_verified_customer
+        context['can_book'] = self.request.user.is_verified_customer
         context['business_categories'] = services.get_business_categories()
+        context['service_types'] = WorkshopAppointment.SERVICE_CHOICES
+        if self.request.user.is_verified_customer:
+            context['customer_vehicles'] = CustomerVehicle.objects.filter(
+                owner=self.request.user,
+            ).order_by('-created_at')[:50]
+        else:
+            context['customer_vehicles'] = []
         return context
 
 
 class FindWorkshopSearchView(MhToolsUserMixin, generic.View):
     def get(self, request, *args, **kwargs):
         query = request.GET.get('q', '')
+        city = request.GET.get('city', '')
         service_type = request.GET.get('service', '')
         sort = request.GET.get('sort', 'rating')
-        workshops = services.search_workshops(query, service_type, sort=sort)
+        workshops = services.search_workshops(query, service_type, sort=sort, city=city)
         results = [services.serialize_workshop(w, request.user) for w in workshops]
         return JsonResponse({'results': results, 'count': len(results)})
 
@@ -312,8 +330,250 @@ class WorkshopReviewView(MhToolsUserMixin, generic.View):
         if error:
             return JsonResponse({'error': error}, status=400)
 
+        from workshop.services import log_funnel_event
+        log_funnel_event(
+            'review_submit',
+            workshop=workshop,
+            user=request.user,
+            metadata={'rating': rating},
+        )
+
         workshop.refresh_from_db()
         return JsonResponse({
             'success': True,
             'workshop': services.serialize_workshop(workshop, request.user),
         })
+
+
+class WorkshopBookAppointmentView(MhToolsUserMixin, generic.View):
+    def post(self, request, workshop_id):
+        import json
+        from workshop.models import Workshop
+        from workshop.services import create_customer_appointment, serialize_appointment
+
+        if not request.user.is_verified_customer:
+            return JsonResponse({'error': 'فقط مشتریان می‌توانند نوبت رزرو کنند.'}, status=403)
+
+        try:
+            body = json.loads(request.body.decode() or '{}')
+        except json.JSONDecodeError:
+            body = request.POST.dict()
+
+        try:
+            workshop = Workshop.objects.get(pk=workshop_id)
+        except Workshop.DoesNotExist:
+            return JsonResponse({'error': 'کارگاه یافت نشد.'}, status=404)
+
+        appointment, error = create_customer_appointment(request.user, workshop, body)
+        if error:
+            return JsonResponse({'error': error}, status=400)
+        return JsonResponse({
+            'success': True,
+            'appointment': serialize_appointment(appointment),
+            'message': 'درخواست نوبت ثبت شد و در انتظار تأیید کارگاه است.',
+        }, status=201)
+
+
+class MyAppointmentsView(MhToolsUserMixin, generic.TemplateView):
+    template_name = 'tools/my_appointments.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_verified_customer:
+            messages.error(request, 'این بخش فقط برای مشتریان است.')
+            return redirect('tools:index')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        from workshop.models import WorkshopAppointment
+        from workshop.services import serialize_appointment
+
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'نوبت‌های من'
+        context['active_nav'] = 'appointments'
+        appointments = WorkshopAppointment.objects.filter(
+            customer=self.request.user,
+        ).select_related('workshop', 'customer_vehicle')[:50]
+        context['appointments'] = appointments
+        context['appointment_rows'] = [serialize_appointment(a) for a in appointments]
+        return context
+
+
+class MyAppointmentCancelView(MhToolsUserMixin, generic.View):
+    def post(self, request, pk):
+        from workshop.models import WorkshopAppointment
+        from workshop.sms_services import send_workshop_sms
+
+        if not request.user.is_verified_customer:
+            messages.error(request, 'دسترسی مجاز نیست.')
+            return redirect('tools:index')
+
+        appointment = get_object_or_404(
+            WorkshopAppointment.objects.select_related('workshop'),
+            pk=pk,
+            customer=request.user,
+        )
+        if appointment.status not in (
+            WorkshopAppointment.STATUS_PENDING,
+            WorkshopAppointment.STATUS_CONFIRMED,
+        ):
+            messages.error(request, 'این نوبت قابل لغو نیست.')
+            return redirect('tools:my-appointments')
+
+        appointment.status = WorkshopAppointment.STATUS_CANCELLED
+        appointment.save(update_fields=['status', 'updated_at'])
+
+        owner_phone = appointment.workshop.owner.phone if appointment.workshop.owner else appointment.workshop.phone
+        if owner_phone:
+            message = (
+                f'همراه مکانیک — لغو نوبت\n'
+                f'مشتری: {request.user.first_name or request.user.phone}\n'
+                f'تاریخ: {appointment.preferred_date}'
+            )
+            send_workshop_sms(
+                appointment.workshop, owner_phone, message, subject='mh_appointment_cancelled',
+            )
+
+        messages.success(request, 'نوبت لغو شد.')
+        return redirect('tools:my-appointments')
+
+
+
+class MyServiceBookView(MhToolsUserMixin, generic.TemplateView):
+    template_name = 'tools/service_book.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_verified_customer:
+            messages.error(request, 'این بخش فقط برای مشتریان است.')
+            return redirect('tools:index')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        from workshop.services import get_customer_service_book
+
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'دفترچه سرویس'
+        context['active_nav'] = 'service_book'
+        context['entries'] = get_customer_service_book(self.request.user)
+        context['ai_explain'] = kwargs.get('ai_explain')
+        context['ai_error'] = kwargs.get('ai_error')
+        return context
+
+    def post(self, request, *args, **kwargs):
+        action = (request.POST.get('action') or '').strip()
+        if action != 'ai_explain':
+            return self.get(request, *args, **kwargs)
+
+        rate_key = f'user:{request.user.pk}'
+        ok, err = ai_services.check_rate_limit(rate_key)
+        if not ok:
+            return self.render_to_response(self.get_context_data(ai_error=err))
+
+        from workshop.services import get_customer_service_book
+        entries = get_customer_service_book(request.user)
+        explanation = ai_services.explain_service_book(
+            entries, user=request.user, request=request,
+        )
+        ai_services.log_ai_event(
+            'ai_service_book',
+            user=request.user,
+            metadata={'vehicles': len(entries), 'source': explanation.get('source')},
+        )
+        return self.render_to_response(self.get_context_data(ai_explain=explanation))
+
+
+
+class SymptomAssistantView(_CalculatorMixin, generic.FormView):
+    template_name = 'tools/ai_symptom.html'
+    form_class = SymptomAssistantForm
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'دستیار علائم خودرو'
+        context['active_nav'] = 'ai_symptom'
+        context['ai_error'] = kwargs.get('ai_error')
+        return context
+
+    def form_valid(self, form):
+        rate_key = (
+            f'user:{self.request.user.pk}'
+            if self.request.user.is_authenticated
+            else f'ip:{self.request.META.get("REMOTE_ADDR", "anon")}'
+        )
+        ok, err = ai_services.check_rate_limit(rate_key)
+        if not ok:
+            return self.render_to_response(self.get_context_data(form=form, ai_error=err))
+
+        result = ai_services.analyze_symptoms(
+            form.cleaned_data['symptom'],
+            brand=form.cleaned_data.get('brand') or '',
+            model=form.cleaned_data.get('model') or '',
+            year=form.cleaned_data.get('year') or '',
+            user=self.request.user,
+            request=self.request,
+        )
+        ai_services.log_ai_event(
+            'ai_symptom',
+            user=self.request.user if self.request.user.is_authenticated else None,
+            metadata={
+                'urgency': result.get('top_urgency'),
+                'source': result.get('source'),
+            },
+        )
+        return self.render_to_response(
+            self.get_context_data(form=form, result=result),
+        )
+
+
+
+class ObdGuideView(_CalculatorMixin, generic.FormView):
+    template_name = 'tools/ai_obd_guide.html'
+    form_class = ObdGuideForm
+
+    def get_initial(self):
+        initial = super().get_initial()
+        q = (self.request.GET.get('q') or '').strip()
+        if q:
+            initial['query'] = q
+        return initial
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'راهنمای هوشمند OBD و چراغ هشدار'
+        context['active_nav'] = 'ai_obd'
+        context['ai_error'] = kwargs.get('ai_error')
+        context['sample_codes'] = services.get_obd_codes()[:6]
+        context['sample_lights'] = services.get_warning_lights()
+        return context
+
+    def get(self, request, *args, **kwargs):
+        q = (request.GET.get('q') or '').strip()
+        if q:
+            form = self.get_form_class()(data={'query': q})
+            if form.is_valid():
+                return self.form_valid(form)
+            return self.render_to_response(self.get_context_data(form=form))
+        return super().get(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        rate_key = (
+            f'user:{self.request.user.pk}'
+            if self.request.user.is_authenticated
+            else f'ip:{self.request.META.get("REMOTE_ADDR", "anon")}'
+        )
+        ok, err = ai_services.check_rate_limit(rate_key)
+        if not ok:
+            return self.render_to_response(self.get_context_data(form=form, ai_error=err))
+
+        result = ai_services.explain_obd_or_warning(form.cleaned_data['query'])
+        ai_services.log_ai_event(
+            'ai_obd',
+            user=self.request.user if self.request.user.is_authenticated else None,
+            metadata={
+                'query': form.cleaned_data['query'][:80],
+                'best_key': (result.get('best') or {}).get('key'),
+                'source': result.get('source'),
+            },
+        )
+        return self.render_to_response(
+            self.get_context_data(form=form, result=result),
+        )

@@ -1,0 +1,36 @@
+{% extends 'workshop/base_workshop.html' %}
+
+{% block workshop_actions %}
+<a href="{% url 'workshop:reminders' %}" class="mh-btn mh-btn-ghost">
+    <i class="fas fa-arrow-right"></i> بازگشت
+</a>
+{% endblock %}
+
+{% block workshop_content %}
+<div class="mh-card mh-card--elevated mh-card--form">
+    <div class="mh-card-header">
+        <h2><i class="fas fa-bell" style="color:var(--mh-primary);margin-left:0.5rem;"></i> یادآور سرویس جدید</h2>
+    </div>
+    <div class="mh-card-body">
+        <form method="post" class="mh-form" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="mh-alert mh-alert--danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="row g-3">
+                <div class="col-md-6">{% include 'mh/includes/form_field.html' with field=form.title %}</div>
+                <div class="col-md-6">{% include 'mh/includes/form_field.html' with field=form.customer %}</div>
+                <div class="col-md-6">{% include 'mh/includes/form_field.html' with field=form.vehicle %}</div>
+                <div class="col-md-3">{% include 'mh/includes/form_field.html' with field=form.due_date %}</div>
+                <div class="col-md-3">{% include 'mh/includes/form_field.html' with field=form.due_km %}</div>
+            </div>
+            <div class="mh-form-submit-wrap mt-3">
+                <button type="submit" class="mh-btn mh-btn-primary">
+                    <i class="fas fa-save"></i> ثبت یادآور
+                </button>
+                <a href="{% url 'workshop:reminders' %}" class="mh-btn mh-btn-ghost">انصراف</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -40,6 +40,16 @@ class ProductِDetailsView(generic.TemplateView):
     
 class PricingView(generic.TemplateView):
     template_name = 'intro/pricing.html'
+
+    def get_context_data(self, **kwargs):
+        from django.conf import settings
+
+        context = super().get_context_data(**kwargs)
+        context['STARTER_PACK_PRICE'] = getattr(settings, 'STARTER_PACK_PRICE', 399000)
+        context['FEATURED_LISTING_PRICE'] = getattr(settings, 'FEATURED_LISTING_PRICE', 299000)
+        context['WORKSHOP_MONTHLY_SMS_QUOTA'] = getattr(settings, 'WORKSHOP_MONTHLY_SMS_QUOTA', 30)
+        context['sms_plans'] = getattr(settings, 'WORKSHOP_SMS_PLANS', [])
+        return context
     
 class AboutView(generic.TemplateView):
     template_name = 'intro/about.html' 

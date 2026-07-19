@@ -1,0 +1,147 @@
+{% extends 'mh/layouts/internal_base.html' %}
+{% load humanize static %}
+
+{% block sidebar_nav %}
+{% if request.user.is_verified_workshop_owner %}
+{% include 'mh/includes/workshop_sidebar_nav.html' %}
+{% else %}
+{% include 'mh/includes/tools_sidebar_nav.html' %}
+{% endif %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'tools:gps-index' as gps_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=gps_section_url section_label='ردیاب GPS' section_icon='fas fa-location-dot' current_label=device.imei current_icon='fas fa-satellite-dish' %}
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'tools:gps-index' %}" class="mh-btn mh-btn-ghost">
+    <i class="fas fa-arrow-right"></i> بازگشت
+</a>
+{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+  #mhGpsMap { height: 420px; width: 100%; border-radius: 12px; z-index: 1; }
+  .mh-gps-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; }
+  .mh-gps-stat { padding: 0.85rem 1rem; border-radius: 10px; background: var(--mh-surface-2, #f5f7fa); }
+  .mh-gps-stat span { display: block; font-size: 0.75rem; color: var(--mh-muted, #64748b); }
+  .mh-gps-stat strong { font-size: 1.05rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mh-page-head mb-3">
+    <div class="mh-page-head__main">
+        <div class="mh-page-head__icon" aria-hidden="true"><i class="fas fa-satellite-dish"></i></div>
+        <div>
+            <h2 dir="ltr">{{ device.imei }}</h2>
+            <p>{{ device.vehicle_label }} — {{ device.get_status_display }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="mh-gps-stat-grid mb-3">
+    <div class="mh-gps-stat">
+        <span>وضعیت</span>
+        <strong>{{ device.get_status_display }}</strong>
+    </div>
+    <div class="mh-gps-stat">
+        <span>آخرین ارتباط</span>
+        <strong>{% if device.last_seen_at %}{{ device.last_seen_at|date:'Y/m/d H:i' }}{% else %}—{% endif %}</strong>
+    </div>
+    <div class="mh-gps-stat">
+        <span>سرعت</span>
+        <strong>{% if device.last_speed_kmh != None %}{{ device.last_speed_kmh }} km/h{% else %}—{% endif %}</strong>
+    </div>
+    <div class="mh-gps-stat">
+        <span>کیلومترشمار</span>
+        <strong>{% if device.last_odometer_km %}{{ device.last_odometer_km|intcomma:False }} km{% else %}—{% endif %}</strong>
+    </div>
+</div>
+
+<div class="mh-card mh-card--elevated mb-3">
+    <div class="mh-card-header">
+        <h2><i class="fas fa-map-location-dot"></i> نقشه زنده</h2>
+        <button type="button" class="mh-btn mh-btn-ghost mh-btn--sm" id="mhGpsRefresh">
+            <i class="fas fa-rotate"></i> بروزرسانی
+        </button>
+    </div>
+    <div class="mh-card-body">
+        {% if has_location %}
+        <div id="mhGpsMap" role="img" aria-label="نقشه موقعیت دستگاه"></div>
+        <p class="mh-form-hint mt-2 mb-0" id="mhGpsMapHint">
+            آخرین موقعیت: <span dir="ltr">{{ device.last_latitude }}, {{ device.last_longitude }}</span>
+        </p>
+        {% else %}
+        <p class="mh-form-hint mb-0">هنوز موقعیتی از دستگاه دریافت نشده است.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="mh-card">
+    <div class="mh-card-header"><h2>تاریخچه نقاط ({{ telemetry_points|length }})</h2></div>
+    <div class="mh-card-body p-0">
+        {% if telemetry_points %}
+        <div class="mh-data-table-wrap">
+            <table class="mh-data-table">
+                <thead>
+                    <tr>
+                        <th>زمان</th>
+                        <th>مختصات</th>
+                        <th>سرعت</th>
+                        <th>کیلومتر</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in telemetry_points reversed %}
+                    <tr>
+                        <td dir="ltr">{{ p.at|default:"—" }}</td>
+                        <td dir="ltr">{{ p.lat }}, {{ p.lng }}</td>
+                        <td>{% if p.speed != None %}{{ p.speed }}{% else %}—{% endif %}</td>
+                        <td>{% if p.odometer %}{{ p.odometer|intcomma:False }}{% else %}—{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="mh-form-hint p-3 mb-0">هنوز داده telemetry ثبت نشده است.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{% if has_location %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(function () {
+    const points = {{ telemetry_points_json|safe }};
+    const lat = {{ device.last_latitude }};
+    const lng = {{ device.last_longitude }};
+    const map = L.map('mhGpsMap').setView([lat, lng], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap',
+    }).addTo(map);
+
+    const marker = L.marker([lat, lng]).addTo(map);
+    if (points.length > 1) {
+        const latlngs = points.map(p => [p.lat, p.lng]);
+        L.polyline(latlngs, { color: '#0B1F33', weight: 3 }).addTo(map);
+        map.fitBounds(latlngs, { padding: [24, 24] });
+    }
+
+    document.getElementById('mhGpsRefresh')?.addEventListener('click', function () {
+        window.location.reload();
+    });
+
+    setInterval(function () {
+        window.location.reload();
+    }, 60000);
+})();
+</script>
+{% endif %}
+{% endblock %}

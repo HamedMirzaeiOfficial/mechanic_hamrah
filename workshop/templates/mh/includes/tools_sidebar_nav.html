@@ -15,6 +15,18 @@
     <span class="mh-nav-icon"><i class="fas fa-car"></i></span>
     <span class="mh-nav-text">خودروهای من</span>
 </a>
+<a href="{% url 'tools:find-workshop' %}" class="{% if active_nav == 'find' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-store"></i></span>
+    <span class="mh-nav-text">جستجوی کارگاه</span>
+</a>
+<a href="{% url 'tools:my-appointments' %}" class="{% if active_nav == 'appointments' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-calendar-check"></i></span>
+    <span class="mh-nav-text">نوبت‌های من</span>
+</a>
+<a href="{% url 'tools:service-book' %}" class="{% if active_nav == 'service_book' %}active{% endif %}">
+    <span class="mh-nav-icon"><i class="fas fa-book"></i></span>
+    <span class="mh-nav-text">دفترچه سرویس</span>
+</a>
 <a href="{% url 'tools:gps-index' %}" class="{% if mh_panel_nav == 'gps' %}active{% endif %}">
     <span class="mh-nav-icon"><i class="fas fa-location-dot"></i></span>
     <span class="mh-nav-text">ردیاب GPS</span>

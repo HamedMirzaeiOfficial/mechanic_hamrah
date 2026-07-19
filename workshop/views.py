@@ -16,6 +16,7 @@ from .forms import (
     WorkshopSmsCampaignForm,
     WorkshopSmsSubscriptionRequestForm,
     WorkshopCustomerSegmentForm,
+    ServiceReminderForm,
 )
 from .mixins import WorkshopOwnerRequiredMixin
 from .models import (
@@ -31,6 +32,9 @@ from .services import (
     upgrade_to_featured,
     save_workshop_vehicle,
     update_appointment_status,
+    get_onboarding_checklist,
+    get_invoice_share_url,
+    get_workshop_public_url,
 )
 from .accounting_services import get_accounting_report, PERIOD_MONTH
 from main.jalali_utils import format_jalali_date, parse_filter_date
@@ -67,6 +71,8 @@ class DashboardView(_WorkshopMixin, generic.TemplateView):
             context['pending_appointments'] = workshop.appointments.filter(
                 status=WorkshopAppointment.STATUS_PENDING,
             ).select_related('customer', 'customer_vehicle')[:5]
+            context['onboarding'] = get_onboarding_checklist(workshop)
+            context['public_url'] = get_workshop_public_url(workshop, request=self.request)
         context['featured_tools'] = get_featured_tools('workshop')
         return context
 
@@ -264,6 +270,9 @@ class InvoiceDetailView(_WorkshopMixin, generic.DetailView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'جزئیات فاکتور'
         context['active_nav'] = 'invoices'
+        invoice = context['invoice']
+        context['share_url'] = get_invoice_share_url(invoice, request=self.request)
+        context['show_reminder_cta'] = bool(invoice.vehicle_id)
         return context
 
 
@@ -318,9 +327,9 @@ class InvoiceCreateView(_WorkshopMixin, generic.FormView):
         form = self.get_form()
         item_formset = InvoiceItemFormSet(request.POST)
         if form.is_valid() and item_formset.is_valid():
-            save_invoice_with_items(workshop, form, item_formset)
+            invoice = save_invoice_with_items(workshop, form, item_formset)
             messages.success(request, 'فاکتور با موفقیت ثبت شد.')
-            return redirect(self.success_url)
+            return redirect('workshop:invoice-detail', pk=invoice.pk)
         return self.render_to_response(self.get_context_data(form=form, item_formset=item_formset))
 
 
@@ -374,13 +383,74 @@ class RemindersView(_WorkshopMixin, generic.ListView):
         workshop = self.get_workshop()
         if not workshop:
             return ServiceReminder.objects.none()
-        return workshop.reminders.select_related('customer', 'vehicle')
+        qs = workshop.reminders.select_related('customer', 'vehicle')
+        status = self.request.GET.get('status', 'active')
+        if status == 'completed':
+            qs = qs.filter(is_completed=True)
+        elif status == 'all':
+            pass
+        else:
+            qs = qs.filter(is_completed=False)
+        return qs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'یادآورها'
         context['active_nav'] = 'reminders'
+        context['status_filter'] = self.request.GET.get('status', 'active')
         return context
+
+
+class ReminderCreateView(_WorkshopMixin, generic.FormView):
+    template_name = 'workshop/reminder_form.html'
+    form_class = ServiceReminderForm
+    success_url = reverse_lazy('workshop:reminders')
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['workshop'] = self.get_workshop()
+        return kwargs
+
+    def get_initial(self):
+        initial = super().get_initial()
+        vehicle_id = self.request.GET.get('vehicle')
+        customer_id = self.request.GET.get('customer')
+        if vehicle_id:
+            initial['vehicle'] = vehicle_id
+        if customer_id:
+            initial['customer'] = customer_id
+        title = self.request.GET.get('title')
+        if title:
+            initial['title'] = title
+        return initial
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'افزودن یادآور'
+        context['active_nav'] = 'reminders'
+        return context
+
+    def form_valid(self, form):
+        if not self.get_workshop():
+            messages.error(self.request, 'کارگاه یافت نشد.')
+            return redirect('workshop:reminders')
+        form.save()
+        messages.success(self.request, 'یادآور ثبت شد.')
+        return super().form_valid(form)
+
+
+class ReminderCompleteView(_WorkshopMixin, generic.View):
+    def post(self, request, pk):
+        workshop = self.get_workshop()
+        if not workshop:
+            messages.error(request, 'کارگاه یافت نشد.')
+            return redirect('workshop:reminders')
+        reminder = get_object_or_404(ServiceReminder, pk=pk, workshop=workshop)
+        reminder.is_completed = True
+        reminder.save(update_fields=['is_completed'])
+        messages.success(request, 'یادآور به‌عنوان انجام‌شده علامت خورد.')
+        next_url = request.POST.get('next') or reverse_lazy('workshop:reminders')
+        return redirect(next_url)
 
 
 class SmsView(_WorkshopMixin, generic.FormView):
@@ -401,11 +471,15 @@ class SmsView(_WorkshopMixin, generic.FormView):
             get_customer_app_url,
             serialize_subscription,
             has_active_sms_subscription,
+            get_sms_platform_health,
         )
+        from payments.services import get_payment_ops_health
 
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'پیامک'
         context['active_nav'] = 'sms'
+        context['sms_health'] = get_sms_platform_health()
+        context['payment_health'] = get_payment_ops_health()
         workshop = context['workshop']
         if workshop:
             context['sms_quota'] = get_sms_quota_status(workshop)
@@ -479,6 +553,7 @@ class SmsSubscriptionView(_WorkshopMixin, generic.FormView):
         return context
 
     def form_valid(self, form):
+        from payments.services import start_payment_for_sms_subscription
         from workshop.sms_services import request_sms_subscription
 
         workshop = self.get_workshop()
@@ -486,15 +561,22 @@ class SmsSubscriptionView(_WorkshopMixin, generic.FormView):
             messages.error(self.request, 'کارگاه یافت نشد.')
             return redirect('workshop:sms-panel')
 
-        _subscription, error = request_sms_subscription(workshop, form.cleaned_data['plan_id'])
-        if error:
+        subscription, error = request_sms_subscription(workshop, form.cleaned_data['plan_id'])
+        if error and not subscription:
             messages.warning(self.request, error)
-        else:
-            messages.success(
+            return redirect('workshop:sms-panel')
+        if error and subscription and subscription.is_active():
+            messages.info(self.request, error)
+            return redirect('workshop:sms-panel')
+
+        redirect_url, pay_error = start_payment_for_sms_subscription(self.request, subscription)
+        if pay_error:
+            messages.warning(
                 self.request,
-                'درخواست اشتراک ثبت شد. پس از واریز هزینه، ظرف ۲۴ ساعت پیامک برای کارگاه شما فعال می‌شود.',
+                f'درخواست ثبت شد اما شروع پرداخت ممکن نشد: {pay_error}',
             )
-        return super().form_valid(form)
+            return redirect('workshop:sms-panel')
+        return redirect(redirect_url)
 
 
 class SmsSegmentsView(_WorkshopMixin, generic.FormView):
@@ -504,7 +586,7 @@ class SmsSegmentsView(_WorkshopMixin, generic.FormView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['page_title'] = 'دسته‌بندی مشتریان'
+        context['page_title'] = 'دسته‌های پیامک'
         context['active_nav'] = 'sms'
         workshop = context['workshop']
         if workshop:
@@ -555,6 +637,11 @@ class SettingsView(_WorkshopMixin, generic.FormView):
         workshop = context['workshop']
         if workshop:
             context['settings_workshop'] = workshop
+            context['public_url'] = get_workshop_public_url(workshop, request=self.request)
+        from payments.services import get_payment_ops_health
+        from workshop.sms_services import get_sms_platform_health
+        context['payment_health'] = get_payment_ops_health()
+        context['sms_health'] = get_sms_platform_health()
         return context
 
     def form_valid(self, form):
@@ -569,29 +656,55 @@ class SettingsView(_WorkshopMixin, generic.FormView):
 
 class FeaturedUpgradeView(_WorkshopMixin, generic.View):
     def post(self, request):
+        from django.conf import settings
+        from payments.services import start_payment_for_featured
+
         workshop = self.get_workshop()
         if not workshop:
             messages.error(request, 'کارگاه یافت نشد.')
             return redirect('workshop:settings')
 
-        ok, error = upgrade_to_featured(workshop)
-        if ok:
-            messages.success(request, 'لیست ویژه برای ۳۰ روز فعال شد. کارگاه شما در جستجو اولویت دارد.')
-        else:
+        status = get_listing_status(workshop)
+        if not status['eligible_for_featured']:
+            messages.error(request, 'برای لیست ویژه حداقل ۳ نظر و امتیاز ۴ از ۵ لازم است.')
+            return redirect('workshop:settings')
+        if status['is_featured']:
+            messages.info(request, 'لیست ویژه شما هم‌اکنون فعال است.')
+            return redirect('workshop:settings')
+
+        amount = int(getattr(settings, 'FEATURED_LISTING_PRICE', 299000))
+        redirect_url, error = start_payment_for_featured(request, workshop, amount)
+        if error:
             messages.error(request, error)
-        return redirect('workshop:settings')
+            return redirect('workshop:settings')
+        return redirect(redirect_url)
 
 
 class AccountingDashboardView(_WorkshopMixin, generic.TemplateView):
     template_name = 'workshop/accounting_dashboard.html'
 
     def get_context_data(self, **kwargs):
+        from workshop.accounting_services import PERIOD_LABELS
+
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'حسابداری'
         context['active_nav'] = 'accounting'
         workshop = context['workshop']
+        period = self.request.GET.get('period', PERIOD_MONTH)
+        date_from_raw = self.request.GET.get('from', '')
+        date_to_raw = self.request.GET.get('to', '')
+        context['selected_period'] = period
+        context['period_choices'] = [
+            ('today', PERIOD_LABELS['today']),
+            ('week', PERIOD_LABELS['week']),
+            ('month', PERIOD_LABELS['month']),
+            ('year', PERIOD_LABELS['year']),
+            ('custom', PERIOD_LABELS['custom']),
+        ]
+        context['date_from'] = format_jalali_date(parse_filter_date(date_from_raw)) if date_from_raw else ''
+        context['date_to'] = format_jalali_date(parse_filter_date(date_to_raw)) if date_to_raw else ''
         if workshop:
-            context['report'] = get_accounting_report(workshop, PERIOD_MONTH)
+            context['report'] = get_accounting_report(workshop, period, date_from_raw, date_to_raw)
             context['today_report'] = get_accounting_report(workshop, 'today')
         return context
 
@@ -600,14 +713,23 @@ class ReportsView(_WorkshopMixin, generic.TemplateView):
     template_name = 'workshop/reports.html'
 
     def get_context_data(self, **kwargs):
+        from workshop.accounting_services import PERIOD_LABELS
+
         context = super().get_context_data(**kwargs)
-        context['page_title'] = 'گزارشات مالی'
+        context['page_title'] = 'گزارشات'
         context['active_nav'] = 'reports'
         workshop = context['workshop']
         period = self.request.GET.get('period', PERIOD_MONTH)
         date_from_raw = self.request.GET.get('from', '')
         date_to_raw = self.request.GET.get('to', '')
         context['selected_period'] = period
+        context['period_choices'] = [
+            ('today', PERIOD_LABELS['today']),
+            ('week', PERIOD_LABELS['week']),
+            ('month', PERIOD_LABELS['month']),
+            ('year', PERIOD_LABELS['year']),
+            ('custom', PERIOD_LABELS['custom']),
+        ]
         context['date_from'] = format_jalali_date(parse_filter_date(date_from_raw)) if date_from_raw else ''
         context['date_to'] = format_jalali_date(parse_filter_date(date_to_raw)) if date_to_raw else ''
         if workshop:
@@ -624,12 +746,25 @@ class ExpensesView(_WorkshopMixin, generic.ListView):
         workshop = self.get_workshop()
         if not workshop:
             return WorkshopExpense.objects.none()
-        return workshop.expenses.all()
+        qs = workshop.expenses.all()
+        category = self.request.GET.get('category', '').strip()
+        payment = self.request.GET.get('payment', '').strip()
+        if category:
+            qs = qs.filter(category=category)
+        if payment:
+            qs = qs.filter(payment_method=payment)
+        return qs
 
     def get_context_data(self, **kwargs):
+        from workshop.models import WorkshopExpense
+
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'هزینه‌ها'
         context['active_nav'] = 'expenses'
+        context['category_choices'] = WorkshopExpense.CATEGORY_CHOICES
+        context['payment_choices'] = WorkshopExpense.PAYMENT_CHOICES
+        context['filter_category'] = self.request.GET.get('category', '')
+        context['filter_payment'] = self.request.GET.get('payment', '')
         workshop = context['workshop']
         if workshop:
             context['report'] = get_accounting_report(workshop, PERIOD_MONTH)

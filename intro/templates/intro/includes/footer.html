@@ -8,12 +8,8 @@
                     <div class="row align-items-center">
                         <div class="col-md-6">
                             <div class="footer-newsletter-content">
-                                <h3>
-                                    درخواست مشاوره
-                                </h3>
-                                <p>
-                                    برای مشاوره تلفنی و استفاده از پلتفرم SDO همین حالا فرم تماس با ما را پر کنید.
-                                </p>
+                                <h3>شروع با مکانیک همراه</h3>
+                                <p>برای ثبت‌نام کارگاه یا استفاده از ابزارهای رایگان همین حالا وارد شوید.</p>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -34,37 +30,21 @@
                 <div class="col-md-6 col-lg-4">
                     <div class="footer-widget-box about-us">
                         <a href="/" class="footer-logo">
-                            <img src="{% static "intro/logo_white.png" %}"  style='filter:brightness(0) invert(1)'
-                            class="logo-white" alt="SDO | اس دو">
+                            <img src="{% static 'intro/img/logo/mh-app-icon.png' %}"
+                            class="logo-white" alt="مکانیک همراه" style="height:48px;width:auto;">
                         </a>
                         <p class="mb-3 text-justify">
-                            ما در SDO باور داریم که مدیریت تسک‌ها نباید پیچیده و زمان‌بر باشد. پلتفرم ما با هدف ساده‌سازی فرآیند مدیریت پروژه‌ها و بهبود بهره‌وری تیم‌ها طراحی شده است. با استفاده از هوش مصنوعی، ما به کاربران خود کمک می‌کنیم تا با دقت بیشتری وظایف خود را مدیریت کرده و از پیشرفت پروژه‌هایشان مطلع شوند.
-                            
+                            مکانیک همراه پلتفرم مدیریت تعمیرگاه و تعویض‌روغنی است؛ مشتریان، خودروها، فاکتورها و یادآور سرویس را در یک تجربه موبایلی یکپارچه کنید.
                         </p>
-                        <ul class="">
-                            <li><a class="btn btn-primary" 
-                                href="https://www.linkedin.com/company/sdo-ir">
-                                ما را در لینکدین دنبال کنید
-                                <i class="fab fa-linkedin-in"></i>
-                        </a></li>
-                        </ul>
                     </div>
                 </div>
-               
                 <div class="col-md-6 col-lg-3">
                     <div class="footer-widget-box list">
-                        <h4 class="footer-widget-title">محصولات ما</h4>
+                        <h4 class="footer-widget-title">دسترسی سریع</h4>
                         <ul class="footer-list">
-                            <li><a href="#">
-                                سامانه هوشمند مدیریت تسک
-                            </a></li>
-                            <li><a href="#">
-                                سامانه هوشمند قیمت گذاری
-                            </a></li>
-                            <li><a href="#">
-                                سامانه مدیریت ارتباط با مشتری CRM
-                            </a></li>
-                           
+                            <li><a href="{% url 'mh_auth:workshop-register' %}">ثبت‌نام کارگاه</a></li>
+                            <li><a href="{% url 'mh_auth:customer-register' %}">ثبت‌نام مشتری</a></li>
+                            <li><a href="{% url 'intro:index' %}#tools">ابزارهای محاسباتی</a></li>
                         </ul>
                     </div>
                 </div>
@@ -73,28 +53,17 @@
                         <h4 class="footer-widget-title">اطلاعات تماس</h4>
                         <ul class="footer-contact">
                             <li>
-                                <i class="fas fa-phone"></i>
-                                <a href="tel:+982140443660">
-                                    <h6>تلفن</h6>
-                                    <p>
-                                        60 36 44 40 021
-                                    </p>
-                                </a>
-                            </li>
-                            <li>
-                                <i class="fas fa-map-marker-alt"></i>
-                                <a href="#">
-                                    <h6>نشانی</h6>
-                                    <p>
-                                        تهران، شهرزیبا، انتهای احمد کاشانی، خ پردیس، ساختمان پردیس 1، واحد 6
-                                    </p>
-                                </a>
-                            </li>
-                            <li>
                                 <i class="fas fa-envelope"></i>
-                                <a href="">
+                                <a href="mailto:info@mechanichamrah.ir">
                                     <h6>پست الکترونیک</h6>
-                                    <p><span class="__cf_email__"></span>info@sdo.ir</p>
+                                    <p>info@mechanichamrah.ir</p>
+                                </a>
+                            </li>
+                            <li>
+                                <i class="fas fa-mobile-screen-button"></i>
+                                <a href="/contact/">
+                                    <h6>پشتیبانی</h6>
+                                    <p>از طریق فرم تماس با ما</p>
                                 </a>
                             </li>
                         </ul>
@@ -108,22 +77,10 @@
             <div class="row">
                 <div class="col-md-6 align-self-center">
                     <p class="copyright-text">
-                        &copy; تمام حقوق این وبسایت برای 
-                        <a href="/">
-                        SDO 
-                        </a>
+                        &copy; تمام حقوق این وبسایت برای
+                        <a href="/">مکانیک همراه</a>
                         محفوظ می‌باشد.
                     </p>
-                </div>
-                <div class="col-md-6 align-self-center" style="text-align:left">
-                    <a href="https://brandtik.com" class="text-white" target="_blank">
-                        طراحی وبسایت 
-                    </a>
-                    توسط 
-                    <a href="https://brandtik.com" class="text-white" target="_blank">
-                        برندتیک
-                    </a>
-                    
                 </div>
             </div>
         </div>

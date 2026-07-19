@@ -38,7 +38,7 @@
 {% endblock %}
 
 {% block subtitle %}
-    شماره موبایل خود را وارد کنید تا کد تأیید ارسال شود.
+    با نام کاربری و رمز عبور وارد شوید، یا از کد پیامکی استفاده کنید.
 {% endblock %}
 
 {% block content %}
@@ -58,9 +58,71 @@
     </div>
     {% endfor %}
 
-    <form method="post" @submit="handleSubmit">
+    <div class="mh-auth-switch mb-3">
+        <button type="button" class="active" :class="{ active: mode === 'password' }" @click="mode = 'password'">
+            <i class="fas fa-key"></i> رمز عبور
+        </button>
+        <button type="button" :class="{ active: mode === 'otp' }" @click="mode = 'otp'">
+            <i class="fas fa-sms"></i> کد پیامکی
+        </button>
+    </div>
+
+    <form method="post" @submit="handleSubmit" x-show="mode === 'password'">
         {% csrf_token %}
         <input type="hidden" name="user_type" value="{{ user_type|default:'customer' }}">
+        <input type="hidden" name="login_method" value="password">
+
+        <div class="mh-input-group">
+            <label for="username" class="mh-form-label">
+                نام کاربری / موبایل <span class="required">*</span>
+            </label>
+            <div class="mh-input-field">
+                <i class="fas fa-user mh-input-icon"></i>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    class="mh-form-control mh-ltr mh-keep-latin"
+                    placeholder="09301045025"
+                    autocomplete="username"
+                    dir="ltr"
+                    data-mh-keep-latin
+                    required
+                    x-model="username"
+                >
+            </div>
+        </div>
+
+        <div class="mh-input-group">
+            <label for="password" class="mh-form-label">
+                رمز عبور <span class="required">*</span>
+            </label>
+            <div class="mh-input-field">
+                <i class="fas fa-lock mh-input-icon"></i>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="mh-form-control mh-ltr"
+                    placeholder="رمز عبور"
+                    autocomplete="current-password"
+                    dir="ltr"
+                    required
+                    x-model="password"
+                >
+            </div>
+        </div>
+
+        <button type="submit" class="mh-btn-auth mh-btn-auth-primary mt-2" :disabled="loading">
+            <span x-show="!loading"><i class="fas fa-right-to-bracket"></i> ورود</span>
+            <span x-show="loading" style="display:none;"><i class="fas fa-spinner mh-spin"></i> در حال ورود...</span>
+        </button>
+    </form>
+
+    <form method="post" @submit="handleOtpSubmit" x-show="mode === 'otp'" style="display:none;">
+        {% csrf_token %}
+        <input type="hidden" name="user_type" value="{{ user_type|default:'customer' }}">
+        <input type="hidden" name="login_method" value="otp">
 
         <div class="mh-input-group">
             <label for="phone" class="mh-form-label">
@@ -72,19 +134,15 @@
                     type="tel"
                     id="phone"
                     name="phone"
-                    class="mh-form-control mh-ltr{% if form.phone.errors %} is-invalid{% endif %}"
+                    class="mh-form-control mh-ltr"
                     placeholder="09121234567"
                     maxlength="11"
                     inputmode="numeric"
                     autocomplete="tel"
-                    required
                     x-model="phone"
                     @input="validatePhone"
                 >
             </div>
-            {% if form.phone.errors %}
-                {% for e in form.phone.errors %}<div class="mh-form-error">{{ e }}</div>{% endfor %}
-            {% endif %}
             <div class="mh-form-error" x-show="phoneError" x-text="phoneError"></div>
         </div>
 
@@ -121,16 +179,20 @@
 <script>
 function loginForm() {
     return {
-        phone: '{{ form.phone.value|default:"" }}',
+        mode: '{{ login_method|default:"password" }}' === 'otp' ? 'otp' : 'password',
+        username: '{{ request.POST.username|default:""|escapejs }}',
+        password: '',
+        phone: '{{ request.POST.phone|default:""|escapejs }}',
         phoneError: '',
         loading: false,
 
         init() {
             this.phone = this.toEnglishDigits(this.phone);
+            this.username = this.toEnglishDigits(this.username);
         },
 
         toEnglishDigits(str) {
-            return str
+            return String(str || '')
                 .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776)
                 .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632);
         },
@@ -148,6 +210,15 @@ function loginForm() {
         },
 
         handleSubmit(e) {
+            this.username = this.toEnglishDigits(this.username.trim());
+            if (!this.username || !this.password) {
+                e.preventDefault();
+                return;
+            }
+            this.loading = true;
+        },
+
+        handleOtpSubmit(e) {
             this.validatePhone();
             if (this.phoneError) {
                 e.preventDefault();

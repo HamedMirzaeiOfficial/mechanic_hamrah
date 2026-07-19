@@ -4,8 +4,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#1a56db">
+    <meta name="theme-color" content="#0B1F33">
     <title>{% block title %}مکانیک همراه{% endblock %}</title>
+
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem('mhTheme');
+                var theme = (stored === 'dark' || stored === 'light')
+                    ? stored
+                    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-mh-theme', theme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-mh-theme', 'light');
+            }
+        })();
+    </script>
 
     <link rel="icon" href="{% static 'intro/img/favicon/mh-favicon.svg' %}" type="image/svg+xml">
     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'intro/img/logo/mh-app-icon.png' %}">
@@ -14,6 +28,9 @@
     <link rel="stylesheet" href="{% static 'intro/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'intro/css/mh-icons.css' %}">
     <link rel="stylesheet" href="{% static 'intro/css/v4-shims.min.css' %}">
+    <link rel="stylesheet" href="{% static 'mh/css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'mh/css/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'mh/css/motion.css' %}">
     <link rel="stylesheet" href="{% static 'accounts/css/mh-auth.css' %}">
     <link rel="stylesheet" href="{% static 'intro/css/mh-icons-fix.css' %}">
 
@@ -24,10 +41,16 @@
 <div class="mh-auth-layout">
     <aside class="mh-auth-panel">
         <div class="mh-auth-panel-content">
-            <a href="/" class="mh-auth-panel-brand">
-                {% include 'mh/includes/mh_brand_logo.html' with size=44 eager=True %}
-                <span>مکانیک همراه</span>
-            </a>
+            <div class="mh-auth-panel-top">
+                <a href="/" class="mh-auth-panel-brand">
+                    {% include 'mh/includes/mh_brand_logo.html' with size=44 eager=True %}
+                    <span>مکانیک همراه</span>
+                </a>
+                <button type="button" class="mh-btn mh-btn-outline mh-theme-toggle mh-theme-toggle--auth" id="mhThemeToggle" aria-label="تغییر تم" title="تغییر تم">
+                    <span class="mh-theme-toggle__moon" aria-hidden="true"><i class="fas fa-moon"></i></span>
+                    <span class="mh-theme-toggle__sun" aria-hidden="true"><i class="fas fa-sun"></i></span>
+                </button>
+            </div>
 
             {% block auth_panel %}
             <h2>مدیریت <em>تعمیرگاه</em> در جیب شما</h2>
@@ -66,6 +89,8 @@
 
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
 <script src="{% static 'intro/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'mh/js/mh-theme.js' %}"></script>
+<script src="{% static 'mh/js/mh-persian-digits.js' %}"></script>
 {% block extra_scripts %}{% endblock %}
 </body>
 </html>

@@ -24,7 +24,7 @@ class License(General):
 
     class Meta:
         verbose_name = 'مجوز'
-        verbose_name_plural = 'مجوزهای اس دو'
+        verbose_name_plural = 'مجوزها'
         ordering = ('ordering', )
     
     def __str__(self):

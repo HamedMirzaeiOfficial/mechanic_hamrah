@@ -11,9 +11,13 @@
 
     function normalizeType(type) {
         if (!type) return 'info';
-        if (type === 'error') return 'danger';
-        if (type.includes(' ')) return type.split(' ').filter(Boolean)[0] || 'info';
-        return type;
+        const raw = String(type).trim();
+        if (!raw) return 'info';
+        if (raw.indexOf('error') !== -1 || raw.indexOf('danger') !== -1) return 'danger';
+        if (raw.indexOf('success') !== -1) return 'success';
+        if (raw.indexOf('warning') !== -1) return 'warning';
+        if (raw.indexOf('info') !== -1) return 'info';
+        return 'info';
     }
 
     window.mhNotify = function (message, type) {
@@ -25,7 +29,7 @@
         toast.className = 'mh-toast mh-toast--' + toastType;
         toast.setAttribute('role', 'alert');
         toast.innerHTML =
-            '<i class="fas ' + (ICONS[toastType] || ICONS.info) + '" aria-hidden="true"></i>' +
+            '<span class="mh-toast__icon" aria-hidden="true"><i class="fas ' + (ICONS[toastType] || ICONS.info) + '"></i></span>' +
             '<span class="mh-toast__text"></span>' +
             '<button type="button" class="mh-toast__close" aria-label="بستن"><i class="fas fa-xmark"></i></button>';
         toast.querySelector('.mh-toast__text').textContent = message;
@@ -39,9 +43,14 @@
         container.appendChild(toast);
         requestAnimationFrame(() => toast.classList.add('mh-toast--show'));
 
-        const delay = window.innerWidth < 768 ? 5000 : 6000;
-        const timer = setTimeout(close, delay);
-        toast.addEventListener('mouseenter', () => clearTimeout(timer));
+        const delay = window.innerWidth < 768 ? 5200 : 6500;
+        let timer = setTimeout(close, delay);
+        toast.addEventListener('mouseenter', function () {
+            clearTimeout(timer);
+        });
+        toast.addEventListener('mouseleave', function () {
+            timer = setTimeout(close, 2200);
+        });
     };
 
     window.notify = window.mhNotify;
@@ -51,8 +60,10 @@
         if (!dataEl) return;
         try {
             const items = JSON.parse(dataEl.textContent);
-            items.forEach(function (item) {
-                mhNotify(item.text, item.type);
+            items.forEach(function (item, index) {
+                setTimeout(function () {
+                    mhNotify(item.text, item.type);
+                }, index * 120);
             });
         } catch (e) {}
         dataEl.remove();
@@ -61,7 +72,7 @@
 </script>
 {% if messages %}
 <script id="mh-django-messages" type="application/json">[
-{% for message in messages %}{"text": "{{ message|escapejs }}", "type": "{{ message.tags }}"}{% if not forloop.last %},{% endif %}
+{% for message in messages %}{"text": "{{ message|escapejs }}", "type": "{{ message.tags|default:'info'|escapejs }}"}{% if not forloop.last %},{% endif %}
 {% endfor %}
 ]</script>
 {% endif %}

@@ -13,7 +13,8 @@ class JalaliDateInput(forms.TextInput):
             'data-jdp': '',
             'autocomplete': 'off',
             'dir': 'ltr',
-            'inputmode': 'numeric',
+            'inputmode': 'none',
+            'readonly': 'readonly',
             'placeholder': '۱۴۰۴/۰۶/۰۵',
         }
         if attrs:

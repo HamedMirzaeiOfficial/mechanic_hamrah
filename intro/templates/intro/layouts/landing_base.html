@@ -12,7 +12,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="description" content="مکانیک همراه — پلتفرم مدیریت مشتریان، خودروها، فاکتورها و یادآور سرویس برای تعمیرگاه‌ها و تعویض‌روغنی‌ها">
-    <meta name="theme-color" content="#1a56db">
+    <meta name="theme-color" content="#0B1F33">
 
     <meta property="og:title" content="مکانیک همراه" />
     <meta property="og:description" content="مدیریت هوشمند تعمیرگاه و تعویض‌روغنی در جیب شما" />
@@ -28,12 +28,29 @@
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'intro/img/logo/mh-app-icon.png' %}">
 
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem('mhTheme');
+                var theme = (stored === 'dark' || stored === 'light')
+                    ? stored
+                    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-mh-theme', theme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-mh-theme', 'light');
+            }
+        })();
+    </script>
+
     <link rel="stylesheet" href="{% static 'intro/css/mh-fonts.css' %}">
     <link rel="stylesheet" href="{% static 'intro/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'intro/css/mh-icons.css' %}">
     <link rel="stylesheet" href="{% static 'intro/css/v4-shims.min.css' %}">
     <link rel="stylesheet" href="{% static 'intro/css/animate.min.css' %}">
     <link rel="stylesheet" href="{% static 'intro/css/mechanic-hamrah.css' %}">
+    <link rel="stylesheet" href="{% static 'mh/css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'mh/css/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'mh/css/motion.css' %}">
     <link rel="stylesheet" href="{% static 'intro/css/mh-icons-fix.css' %}">
 
     {% block stylesheets %}{% endblock stylesheets %}
@@ -52,6 +69,8 @@
     <script src="{% static 'intro/js/jquery-3.6.0.min.js' %}"></script>
     <script src="{% static 'intro/js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'intro/js/wow.min.js' %}"></script>
+    <script src="{% static 'mh/js/mh-theme.js' %}"></script>
+    <script src="{% static 'mh/js/mh-persian-digits.js' %}"></script>
 
     <script>
         (function () {

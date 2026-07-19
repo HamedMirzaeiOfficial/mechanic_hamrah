@@ -1,0 +1,12 @@
+<div class="mh-skeleton-cards" aria-hidden="true">
+    {% with cards=cards|default:"123456" %}
+    {% for i in cards %}
+    <div class="mh-skeleton-cards__item">
+        <span class="mh-skeleton mh-skeleton--circle" style="width:2.25rem;height:2.25rem;"></span>
+        <span class="mh-skeleton mh-skeleton--md" style="width:70%;"></span>
+        <span class="mh-skeleton mh-skeleton--sm" style="width:90%;"></span>
+        <span class="mh-skeleton mh-skeleton--sm" style="width:55%;"></span>
+    </div>
+    {% endfor %}
+    {% endwith %}
+</div>

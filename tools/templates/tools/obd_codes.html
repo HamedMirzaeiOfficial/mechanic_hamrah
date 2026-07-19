@@ -16,6 +16,18 @@
 {% block content %}
 {% include 'tools/partials/reference_head.html' with icon='fa-microchip' subtitle='جستجو در رایج‌ترین کدهای خطای دیاگ' %}
 
+<div class="mh-card mb-3">
+    <div class="mh-card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <strong>توضیح به زبان ساده</strong>
+            <p class="mh-form-hint mb-0">کد را بنویسید تا شدت و «برو به مکانیک یا نه» را ببینید.</p>
+        </div>
+        <a href="{% url 'tools:ai-obd-guide' %}" class="mh-btn mh-btn-primary">
+            <i class="fas fa-wand-magic-sparkles"></i> راهنمای هوشمند
+        </a>
+    </div>
+</div>
+
 <div class="mh-card mh-card--elevated">
     <div class="mh-card-body">
         <div class="mh-tool-search mb-3">
@@ -28,6 +40,7 @@
                 <div class="mh-ref-card__code" dir="ltr">{{ code.code }}</div>
                 <h3>{{ code.title }}</h3>
                 <p>{{ code.action }}</p>
+                <a class="mh-btn mh-btn-ghost mh-btn-sm mt-2" href="{% url 'tools:ai-obd-guide' %}?q={{ code.code }}">توضیح ساده</a>
             </article>
             {% endfor %}
         </div>

@@ -144,6 +144,20 @@ def count_quota_usage(workshop):
     ).count()
 
 
+def get_sms_platform_health():
+    """Public health flags for workshop SMS (no secrets exposed)."""
+    api_key = os.getenv('KAVENEGAR_API_KEY', '') or getattr(settings, 'KAVENEGAR_API_KEY', '')
+    ready = bool((api_key or '').strip())
+    return {
+        'platform_sms_ready': ready,
+        'message': (
+            'ارسال پیامک پلتفرم آماده است.'
+            if ready else
+            'Kavenegar تنظیم نشده — دعوت و یادآور تا پیکربندی API ارسال نمی‌شود.'
+        ),
+    }
+
+
 def get_sms_quota_status(workshop):
     if uses_own_sms_panel(workshop):
         return {
@@ -186,16 +200,29 @@ def has_sms_quota(workshop, count=1):
     return count_quota_usage(workshop) + count <= monthly_sms_limit(workshop)
 
 
-def get_customer_app_url(workshop=None, request=None):
+def get_customer_app_url(workshop=None, request=None, next_path=None):
+    from urllib.parse import urlencode
+
     path = reverse('mh_auth:customer-register')
     if request:
         base = request.build_absolute_uri(path)
     else:
         base = path
+
+    query = {}
     if workshop:
-        separator = '&' if '?' in base else '?'
-        return f'{base}{separator}ref=w{workshop.pk}'
-    return base
+        query['ref'] = f'w{workshop.pk}'
+        if next_path is None:
+            from workshop.services import ensure_workshop_public_slug
+            ensure_workshop_public_slug(workshop)
+            if workshop.public_slug:
+                next_path = reverse('workshop_public', kwargs={'slug': workshop.public_slug})
+    if next_path:
+        query['next'] = next_path
+    if not query:
+        return base
+    separator = '&' if '?' in base else '?'
+    return f'{base}{separator}{urlencode(query)}'
 
 
 def render_sms_template(template_key, workshop, customer=None, vehicle=None, custom_message='', request=None):

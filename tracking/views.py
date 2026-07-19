@@ -23,7 +23,7 @@ class GpsIndexView(MhToolsUserMixin, generic.TemplateView):
         context['orders'] = GpsOrder.objects.filter(user=self.request.user)[:5]
         context['devices'] = GpsDevice.objects.filter(owner=self.request.user).select_related(
             'product', 'customer_vehicle', 'workshop_vehicle',
-        )[:5]
+        )[:20]
         return context
 
 
@@ -48,9 +48,53 @@ class GpsOrderView(MhToolsUserMixin, generic.FormView):
         return context
 
     def form_valid(self, form):
+        from payments.services import start_payment_for_gps_order
+
         order = create_gps_order(self.request.user, form.cleaned_data['product'], form.cleaned_data)
-        messages.success(
-            self.request,
-            f'درخواست خرید ثبت شد (شماره {order.pk}). تیم مکانیک همراه با شما تماس می‌گیرد.',
+        redirect_url, error = start_payment_for_gps_order(self.request, order)
+        if error:
+            messages.warning(
+                self.request,
+                f'سفارش #{order.pk} ثبت شد اما شروع پرداخت ممکن نشد: {error}. تیم پشتیبانی پیگیری می‌کند.',
+            )
+            return redirect(self.success_url)
+        return redirect(redirect_url)
+
+
+class GpsDeviceDetailView(MhToolsUserMixin, generic.DetailView):
+    template_name = 'tracking/gps_device_detail.html'
+    context_object_name = 'device'
+
+    def get_queryset(self):
+        return GpsDevice.objects.filter(owner=self.request.user).select_related(
+            'product', 'customer_vehicle', 'workshop_vehicle',
         )
-        return redirect(self.success_url)
+
+    def get_context_data(self, **kwargs):
+        import json
+
+        context = super().get_context_data(**kwargs)
+        device = self.object
+        context['page_title'] = f'دستگاه {device.imei}'
+        context['active_nav'] = 'gps'
+        points = list(
+            device.telemetry.order_by('-recorded_at')[:100].values(
+                'latitude', 'longitude', 'speed_kmh', 'odometer_km', 'recorded_at',
+            )
+        )
+        telemetry = [
+            {
+                'lat': float(p['latitude']),
+                'lng': float(p['longitude']),
+                'speed': float(p['speed_kmh']) if p['speed_kmh'] is not None else None,
+                'odometer': p['odometer_km'],
+                'at': p['recorded_at'].isoformat() if p['recorded_at'] else None,
+            }
+            for p in reversed(points)
+        ]
+        context['telemetry_points'] = telemetry
+        context['telemetry_points_json'] = json.dumps(telemetry)
+        context['has_location'] = (
+            device.last_latitude is not None and device.last_longitude is not None
+        )
+        return context

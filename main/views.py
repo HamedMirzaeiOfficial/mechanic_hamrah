@@ -28,13 +28,21 @@ from jalali_date import datetime2jalali, date2jalali
 from main.utils import get_persian_date, get_persian_month, get_current_week_range
 
 
-class SdoPwaView(generic.TemplateView):
-    template_name = 'main/pwa/pwa_index.html'
+class SdoPwaView(generic.View):
+    """Legacy download URL — redirect to Mechanic Hamrah landing."""
+
+    def get(self, request, *args, **kwargs):
+        return redirect('/')
 
 
-class MobileMoreToolsView(LoginRequiredMixin, generic.TemplateView):
-    """میانبرهای موبایل به بخش‌های دیگر سامانه."""
-    template_name = 'main/mobile_more_tools.html'
+class MobileMoreToolsView(LoginRequiredMixin, generic.View):
+    """Legacy SDO mobile shortcuts — redirect into Mechanic Hamrah shell."""
+
+    def get(self, request, *args, **kwargs):
+        from accounts.mh_app import get_mh_app_home_url, is_mh_app_user
+        if is_mh_app_user(request.user):
+            return redirect(get_mh_app_home_url(request.user))
+        return redirect('/')
 
 
 class VersionView(LoginRequiredMixin, generic.ListView):
@@ -499,7 +507,7 @@ class DashboardView(LoginRequiredMixin, generic.TemplateView):
         from accounts.mh_app import get_mh_app_home_url, is_mh_app_user
         if is_mh_app_user(request.user):
             return redirect(get_mh_app_home_url(request.user))
-        return super().dispatch(request, *args, **kwargs)
+        return redirect('/')
 
     ROLE_MAIN_MANAGER = 'main_manager'
     ROLE_PROJECT_MANAGER = 'project_manager'

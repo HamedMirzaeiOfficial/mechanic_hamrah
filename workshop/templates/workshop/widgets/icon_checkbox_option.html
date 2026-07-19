@@ -1,0 +1,12 @@
+<label class="mh-cat-chip{% if widget.selected %} is-checked{% endif %}">
+  <input type="{{ widget.type }}" name="{{ widget.name }}"{% if widget.value != None %} value="{{ widget.value|stringformat:'s' }}"{% endif %}{% include "django/forms/widgets/attrs.html" %}>
+  <span class="mh-cat-chip__face">
+    <span class="mh-cat-chip__icon" aria-hidden="true">
+      <i class="{{ widget.icon|default:'fas fa-store' }}"></i>
+    </span>
+    <span class="mh-cat-chip__text">{{ widget.label }}</span>
+    <span class="mh-cat-chip__tick" aria-hidden="true">
+      <i class="fas fa-check"></i>
+    </span>
+  </span>
+</label>

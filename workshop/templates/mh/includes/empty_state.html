@@ -1,0 +1,10 @@
+<div class="mh-empty-state mh-empty-state--app">
+    <div class="mh-empty-state__icon" aria-hidden="true">
+        <i class="fas {{ icon|default:'fa-inbox' }}"></i>
+    </div>
+    <h3>{{ title|default:"موردی یافت نشد" }}</h3>
+    <p>{{ message|default:"هنوز داده‌ای برای نمایش وجود ندارد." }}</p>
+    {% if action_url and action_label %}
+    <a href="{{ action_url }}" class="mh-btn mh-btn-primary mt-3 mh-press">{{ action_label }}</a>
+    {% endif %}
+</div>

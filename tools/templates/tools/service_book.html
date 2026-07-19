@@ -1,0 +1,161 @@
+{% extends 'mh/layouts/internal_base.html' %}
+{% load humanize %}
+
+{% block sidebar_nav %}
+{% include 'mh/includes/tools_sidebar_nav.html' %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'tools:index' as tools_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=tools_section_url section_label='ابزارها' section_icon='fas fa-toolbox' current_label='دفترچه سرویس' current_icon='fas fa-book' %}
+{% endblock %}
+
+{% block content %}
+<div class="mh-page-head mb-3">
+    <div class="mh-page-head__main">
+        <div class="mh-page-head__icon" aria-hidden="true"><i class="fas fa-book"></i></div>
+        <div>
+            <h2>دفترچه سرویس</h2>
+            <p>تاریخچه سرویس‌ها و فاکتورهای ثبت‌شده برای خودروهای شما.</p>
+        </div>
+    </div>
+</div>
+
+<div class="mh-card mb-3">
+    <div class="mh-card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <strong>توضیح هوشمند</strong>
+            <p class="mh-form-hint mb-0">سوابق را به زبان ساده خلاصه می‌کند: چه سرویس‌هایی نزدیک است و چرا مهم‌اند.</p>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="ai_explain">
+            <button type="submit" class="mh-btn mh-btn-primary">
+                <i class="fas fa-wand-magic-sparkles"></i> توضیح بده
+            </button>
+        </form>
+    </div>
+</div>
+
+{% if ai_error %}
+<div class="mh-alert mh-alert--warning mb-3">{{ ai_error }}</div>
+{% endif %}
+
+{% if ai_explain %}
+<div class="mh-card mh-card--accent mb-3">
+    <div class="mh-card-header">
+        <h2><i class="fas fa-comments" style="color:var(--mh-primary)"></i> {{ ai_explain.title }}</h2>
+    </div>
+    <div class="mh-card-body">
+        {% if ai_explain.llm_note %}
+        <p class="mb-3">{{ ai_explain.llm_note }}</p>
+        {% endif %}
+        {% for vehicle in ai_explain.vehicles %}
+        <div class="mb-3 {% if not forloop.last %}pb-3 border-bottom{% endif %}">
+            <h3 class="h6">{{ vehicle.vehicle_label }}</h3>
+            <ul class="mb-2">
+                {% for bullet in vehicle.bullets %}
+                <li>{{ bullet }}</li>
+                {% endfor %}
+            </ul>
+            {% if vehicle.next_actions %}
+            <p class="mh-form-hint mb-1">قدم بعدی</p>
+            <ul class="mb-0">
+                {% for action in vehicle.next_actions %}
+                <li>{{ action }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            {% if ai_explain.booking %}
+            <a href="{{ ai_explain.booking.url }}" class="mh-btn mh-btn-primary mh-btn-sm">
+                <i class="fas fa-calendar-check"></i> {{ ai_explain.booking.label }}
+            </a>
+            {% endif %}
+            <a href="{{ ai_explain.reminder_url }}" class="mh-btn mh-btn-ghost mh-btn-sm">
+                <i class="fas fa-bell"></i> ساخت یادآور
+            </a>
+        </div>
+        <p class="mh-form-hint mt-3 mb-0"><i class="fas fa-info-circle"></i> {{ ai_explain.disclaimer }}</p>
+    </div>
+</div>
+{% endif %}
+
+{% if entries %}
+{% for entry in entries %}
+<div class="mh-card mb-3">
+    <div class="mh-card-header">
+        <h2>
+            <i class="fas fa-car"></i>
+            {{ entry.vehicle.brand }} {{ entry.vehicle.model }}
+            <small dir="ltr">{{ entry.vehicle.plate }}</small>
+        </h2>
+    </div>
+    <div class="mh-card-body">
+        {% if entry.has_records %}
+        {% for workshop in entry.workshops %}
+        <div class="mb-4 {% if not forloop.last %}pb-3 border-bottom{% endif %}">
+            <h3 class="h6 mb-2">
+                <i class="fas fa-store" style="color:var(--mh-primary)"></i>
+                {{ workshop.workshop_name }}
+                {% if workshop.average_rating %}
+                <small class="text-muted">({{ workshop.average_rating }} ★)</small>
+                {% endif %}
+            </h3>
+
+            {% if workshop.invoices %}
+            <p class="mh-form-hint mb-1">فاکتورها</p>
+            <div class="mh-data-table-wrap mb-3">
+                <table class="mh-data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>مبلغ</th>
+                            <th>وضعیت</th>
+                            <th>تاریخ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inv in workshop.invoices %}
+                        <tr>
+                            <td>{{ inv.id }}</td>
+                            <td>{{ inv.total|default:inv.total_amount|default:"—" }}{% if inv.total or inv.total_amount %} تومان{% endif %}</td>
+                            <td>{{ inv.status_label|default:inv.status }}</td>
+                            <td>{{ inv.created_at_jalali|default:"—" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            {% if workshop.service_plans %}
+            <p class="mh-form-hint mb-1">برنامه سرویس</p>
+            <ul class="mb-0">
+                {% for plan in workshop.service_plans %}
+                <li>
+                    <strong>{{ plan.title|default:plan.display_title }}</strong>
+                    {% if plan.next_due_date %} — سررسید {{ plan.next_due_date }}{% endif %}
+                    {% if plan.next_due_km %} — {{ plan.next_due_km|intcomma:False }} km{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            {% if not workshop.invoices and not workshop.service_plans %}
+            <p class="mh-form-hint mb-0">سوابق جزئی برای این کارگاه ثبت نشده است.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="mh-form-hint mb-0">هنوز سرویسی برای این خودرو در کارگاه‌های همکار ثبت نشده است.</p>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% else %}
+{% include 'mh/includes/empty_state.html' with icon='fa-book-open' title='هنوز سرویسی ثبت نشده' message='پلاک خودرو را ثبت کنید یا از لینک دعوت کارگاه وارد شوید تا سوابق اینجا بیاید.' action_url='/accounts/me/vehicles/' action_label='ثبت پلاک خودرو' %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'mh/layouts/internal_base.html' %}
+{% load humanize mh_jalali_tags %}
+
+{% block sidebar_nav %}
+{% include 'mh/includes/tools_sidebar_nav.html' %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'tools:index' as tools_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=tools_section_url section_label='ابزارها' section_icon='fas fa-toolbox' current_label='نوبت‌های من' current_icon='fas fa-calendar-check' %}
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'tools:find-workshop' %}" class="mh-btn mh-btn-primary">
+    <i class="fas fa-plus"></i> رزرو نوبت جدید
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="mh-page-head mb-3">
+    <div class="mh-page-head__main">
+        <div class="mh-page-head__icon" aria-hidden="true"><i class="fas fa-calendar-check"></i></div>
+        <div>
+            <h2>نوبت‌های من</h2>
+            <p>وضعیت درخواست‌های رزرو کارگاه را اینجا ببینید.</p>
+        </div>
+    </div>
+</div>
+
+<div class="mh-card">
+    <div class="mh-card-body p-0">
+        {% if appointments %}
+        <div class="mh-data-table-wrap">
+            <table class="mh-data-table">
+                <thead>
+                    <tr>
+                        <th>کارگاه</th>
+                        <th>خدمت</th>
+                        <th>تاریخ / ساعت</th>
+                        <th>خودرو</th>
+                        <th>وضعیت</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments %}
+                    <tr>
+                        <td>
+                            <strong>{{ a.workshop.name }}</strong>
+                            {% if a.workshop.phone %}
+                            <small class="d-block text-muted" dir="ltr">{{ a.workshop.phone }}</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ a.get_service_type_display }}</td>
+                        <td>
+                            {{ a.preferred_date|jalali_date }}
+                            {% if a.preferred_time %}<small class="d-block" dir="ltr">{{ a.preferred_time }}</small>{% endif %}
+                        </td>
+                        <td>
+                            {% if a.customer_vehicle %}
+                            {{ a.customer_vehicle.brand }} {{ a.customer_vehicle.model }}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td><span class="mh-badge mh-badge--{{ a.status }}">{{ a.get_status_display }}</span></td>
+                        <td>
+                            {% if a.status == 'pending' or a.status == 'confirmed' %}
+                            <form method="post" action="{% url 'tools:my-appointment-cancel' a.pk %}" onsubmit="return confirm('نوبت لغو شود؟');">
+                                {% csrf_token %}
+                                <button type="submit" class="mh-btn mh-btn-ghost mh-btn--sm">لغو</button>
+                            </form>
+                            {% elif a.status == 'completed' %}
+                            <a href="{% url 'tools:find-workshop' %}?q={{ a.workshop.name|urlencode }}" class="mh-btn mh-btn-primary mh-btn--sm">امتیاز بده</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        {% include 'mh/includes/empty_state.html' with icon='fa-calendar-xmark' title='نوبتی ثبت نشده' message='از بخش پیدا کردن کارگاه، نوبت رزرو کنید.' action_url='/tools/find-workshop/' action_label='جستجوی کارگاه' %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

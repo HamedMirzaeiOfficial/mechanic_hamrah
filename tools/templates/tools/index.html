@@ -28,7 +28,7 @@
 
 <div class="mh-card mb-3">
     <div class="mh-card-header">
-        <h2><i class="fas fa-bolt" style="color:var(--mh-primary);margin-left:0.5rem;"></i> دسترسی سریع</h2>
+        <h2><i class="fas fa-bolt" style="color:var(--mh-accent);margin-left:0.5rem;"></i> دسترسی سریع</h2>
     </div>
     <div class="mh-card-body">
         {% include 'tools/partials/tool_widgets.html' %}
@@ -47,22 +47,29 @@
     {% endfor %}
 </nav>
 
-<div class="mh-tool-categories" id="toolCategories">
-    {% for category in tool_categories %}
-    <section class="mh-tool-category" id="tool-cat-{{ category.id }}" data-mh-scroll-section="{{ category.id }}" data-category="{{ category.id }}">
-        <h2 class="mh-tool-category__title">
-            <i class="fas fa-{% if category.icon == 'wrench' %}wrench{% elif category.icon == 'store' %}store{% elif category.icon == 'clipboard' %}clipboard-check{% elif category.icon == 'book' %}book{% else %}map-location-dot{% endif %}"></i>
-            {{ category.title }}
-        </h2>
-        <div class="mh-tool-grid{% if category.id == 'search' %} mh-tool-grid--2{% endif %}">
-            {% for tool in tools %}
-            {% if tool.category == category.id %}
-            {% include 'tools/partials/tool_item.html' %}
-            {% endif %}
+<div data-mh-skeleton-gate data-mh-skeleton-delay="120">
+    <div data-mh-skeleton-loading>
+        {% include 'mh/includes/skeleton_cards.html' %}
+    </div>
+    <div data-mh-skeleton-content hidden>
+        <div class="mh-tool-categories" id="toolCategories">
+            {% for category in tool_categories %}
+            <section class="mh-tool-category mh-stagger" id="tool-cat-{{ category.id }}" data-mh-scroll-section="{{ category.id }}" data-category="{{ category.id }}">
+                <h2 class="mh-tool-category__title">
+                    <i class="fas fa-{% if category.icon == 'wrench' %}wrench{% elif category.icon == 'store' %}store{% elif category.icon == 'clipboard' %}clipboard-check{% elif category.icon == 'book' %}book{% else %}map-location-dot{% endif %}"></i>
+                    {{ category.title }}
+                </h2>
+                <div class="mh-tool-grid{% if category.id == 'search' %} mh-tool-grid--2{% endif %}">
+                    {% for tool in tools %}
+                    {% if tool.category == category.id %}
+                    {% include 'tools/partials/tool_item.html' %}
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </section>
             {% endfor %}
         </div>
-    </section>
-    {% endfor %}
+    </div>
 </div>
 {% endblock %}
 

@@ -192,7 +192,7 @@ WORKSHOP_SERVICE_FILTER = {
 }
 
 
-def search_workshops(query='', service_type='', sort='rating'):
+def search_workshops(query='', service_type='', sort='rating', city=''):
     from django.db.models import Q, Case, When, Value, IntegerField
     from workshop.models import Workshop
     from workshop.services import featured_workshop_filter
@@ -205,10 +205,15 @@ def search_workshops(query='', service_type='', sort='rating'):
     if category_slug in WORKSHOP_SERVICE_FILTER:
         qs = qs.filter(categories__slug=category_slug, categories__is_active=True).distinct()
 
+    city_term = (city or '').strip()
+    if city_term:
+        qs = qs.filter(Q(city__icontains=city_term) | Q(address__icontains=city_term))
+
     term = (query or '').strip()
     if term:
         qs = qs.filter(
             Q(name__icontains=term)
+            | Q(city__icontains=term)
             | Q(address__icontains=term)
             | Q(phone__icontains=term)
             | Q(working_hours__icontains=term)
@@ -255,6 +260,7 @@ def serialize_workshop(workshop, user=None):
         'id': workshop.pk,
         'name': workshop.name,
         'phone': workshop.phone,
+        'city': workshop.city or '',
         'address': workshop.address,
         'working_hours': workshop.working_hours,
         'service_type': primary['slug'] if primary else workshop.service_type,
@@ -265,6 +271,7 @@ def serialize_workshop(workshop, user=None):
         'is_featured': is_featured_active(workshop),
         'listing_tier': workshop.listing_tier,
         'my_review': my_review,
+        'public_slug': workshop.public_slug or '',
     }
 
 

@@ -15,6 +15,8 @@ from .views import (
     ExpensesView,
     ExpenseCreateView,
     RemindersView,
+    ReminderCreateView,
+    ReminderCompleteView,
     AppointmentsView,
     AppointmentStatusUpdateView,
     SmsView,
@@ -24,11 +26,21 @@ from .views import (
     SettingsView,
     FeaturedUpgradeView,
 )
+from .growth_views import (
+    OnboardingWizardView,
+    OnboardingSampleDataView,
+    InviteCustomersView,
+    StarterPackView,
+)
 
 app_name = 'workshop'
 
 urlpatterns = [
     path('', DashboardView.as_view(), name='dashboard'),
+    path('onboarding/', OnboardingWizardView.as_view(), name='onboarding'),
+    path('onboarding/sample-data/', OnboardingSampleDataView.as_view(), name='onboarding-sample'),
+    path('invite/', InviteCustomersView.as_view(), name='invite'),
+    path('starter-pack/', StarterPackView.as_view(), name='starter-pack'),
     path('customers/', CustomersView.as_view(), name='customers'),
     path('customers/add/', CustomerCreateView.as_view(), name='customer-add'),
     path('customers/<int:customer_id>/vehicle/add/', VehicleCreateView.as_view(), name='customer-vehicle-add'),
@@ -44,6 +56,8 @@ urlpatterns = [
     path('accounting/expenses/', ExpensesView.as_view(), name='expenses'),
     path('accounting/expenses/add/', ExpenseCreateView.as_view(), name='expense-add'),
     path('reminders/', RemindersView.as_view(), name='reminders'),
+    path('reminders/add/', ReminderCreateView.as_view(), name='reminder-add'),
+    path('reminders/<int:pk>/complete/', ReminderCompleteView.as_view(), name='reminder-complete'),
     path('appointments/', AppointmentsView.as_view(), name='appointments'),
     path('appointments/<int:pk>/status/', AppointmentStatusUpdateView.as_view(), name='appointment-status'),
     path('sms/', SmsView.as_view(), name='sms'),

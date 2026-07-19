@@ -1,84 +1,130 @@
-// Base Service Worker implementation.  To use your own Service Worker, set the PWA_SERVICE_WORKER_PATH variable in settings.py
+var CACHE_VERSION = 'mh-pwa-v3';
+var SHELL_CACHE = CACHE_VERSION + '-shell';
+var RUNTIME_CACHE = CACHE_VERSION + '-runtime';
 
-var staticCacheName = "django-pwa-v" + new Date().getTime();
-var filesToCache = [
-    '/offline/',
-    '/static/css/django-pwa-app.css',
-    '/static/images/icons/icon-72x72.png',
-    '/static/images/icons/icon-96x96.png',
-    '/static/images/icons/icon-128x128.png',
-    '/static/images/icons/icon-144x144.png',
-    '/static/images/icons/icon-152x152.png',
-    '/static/images/icons/icon-192x192.png',
-    '/static/images/icons/icon-384x384.png',
-    '/static/images/icons/icon-512x512.png',
-    '/static/images/icons/splash-640x1136.png',
-    '/static/images/icons/splash-750x1334.png',
-    '/static/images/icons/splash-1242x2208.png',
-    '/static/images/icons/splash-1125x2436.png',
-    '/static/images/icons/splash-828x1792.png',
-    '/static/images/icons/splash-1242x2688.png',
-    '/static/images/icons/splash-1536x2048.png',
-    '/static/images/icons/splash-1668x2224.png',
-    '/static/images/icons/splash-1668x2388.png',
-    '/static/images/icons/splash-2048x2732.png'
+var PRECACHE_URLS = [
+  '/',
+  '/offline/',
+  '/tools/',
+  '/static/intro/css/mh-fonts.css',
+  '/static/mh/css/tokens.css',
+  '/static/mh/css/theme.css',
+  '/static/mh/css/app-shell.css',
+  '/static/mh/js/mh-theme.js',
+  '/static/intro/img/logo/mh-app-icon.png',
+  '/static/intro/img/favicon/mh-favicon.svg'
 ];
 
-// Cache on install
-self.addEventListener("install", event => {
-    this.skipWaiting();
-    event.waitUntil(
-        caches.open(staticCacheName)
-            .then(cache => {
-                return cache.addAll(filesToCache);
-            })
-    )
+self.addEventListener('install', function (event) {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(SHELL_CACHE).then(function (cache) {
+      return Promise.all(
+        PRECACHE_URLS.map(function (url) {
+          return cache.add(url).catch(function () {
+            return null;
+          });
+        })
+      );
+    })
+  );
 });
 
-// Clear cache on activate
-self.addEventListener('activate', event => {
-    event.waitUntil(
-        caches.keys().then(cacheNames => {
-            return Promise.all(
-                cacheNames
-                    .filter(cacheName => (cacheName.startsWith("django-pwa-")))
-                    .filter(cacheName => (cacheName !== staticCacheName))
-                    .map(cacheName => caches.delete(cacheName))
-            );
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(
+        keys
+          .filter(function (key) {
+            return key.indexOf('mh-pwa-') === 0 && key.indexOf(CACHE_VERSION) !== 0;
+          })
+          .map(function (key) {
+            return caches.delete(key);
+          })
+      );
+    }).then(function () {
+      return self.clients.claim();
+    })
+  );
+});
+
+function isApiRequest(url) {
+  return url.pathname.indexOf('/api/') === 0;
+}
+
+function isNavigation(request) {
+  return request.mode === 'navigate' ||
+    (request.headers.get('accept') || '').indexOf('text/html') !== -1;
+}
+
+self.addEventListener('fetch', function (event) {
+  var request = event.request;
+  if (request.method !== 'GET') {
+    return;
+  }
+
+  var url;
+  try {
+    url = new URL(request.url);
+  } catch (e) {
+    return;
+  }
+
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  if (isApiRequest(url)) {
+    event.respondWith(
+      fetch(request)
+        .then(function (response) {
+          return response;
+        })
+        .catch(function () {
+          return new Response(JSON.stringify({ error: 'offline', message: 'اتصال برقرار نیست' }), {
+            status: 503,
+            headers: { 'Content-Type': 'application/json' }
+          });
         })
     );
-});
+    return;
+  }
 
-// Serve from Cache
-self.addEventListener("fetch", event => {
-    var req = event.request;
-    if (req.mode === "navigate") {
-        event.respondWith(
-            fetch(req).catch(function () {
-                try {
-                    var pageUrl = new URL(req.url);
-                    var path = pageUrl.pathname.replace(/\/$/, "") || "/";
-                    if (path === "/offline") {
-                        return caches.match("/offline/");
-                    }
-                    var origin = (self.location && self.location.origin) || pageUrl.origin;
-                    var offlineRedirect = new URL("/offline/", origin);
-                    offlineRedirect.searchParams.set("return", req.url);
-                    return Response.redirect(offlineRedirect.href, 302);
-                } catch (e) {
-                    return caches.match("/offline/");
-                }
-            })
-        );
-        return;
-    }
+  if (isNavigation(request)) {
     event.respondWith(
-        caches.match(req)
-            .then(function (response) {
-                return response || fetch(req);
-            })
-            .catch(function () {
-                return caches.match("/offline/");
-            })
+      fetch(request)
+        .then(function (response) {
+          var copy = response.clone();
+          caches.open(RUNTIME_CACHE).then(function (cache) {
+            cache.put(request, copy);
+          });
+          return response;
+        })
+        .catch(function () {
+          return caches.match(request).then(function (cached) {
+            return cached || caches.match('/offline/') || caches.match('/');
+          });
+        })
     );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(request).then(function (cached) {
+      var networkFetch = fetch(request)
+        .then(function (response) {
+          if (response && response.status === 200) {
+            var copy = response.clone();
+            caches.open(RUNTIME_CACHE).then(function (cache) {
+              cache.put(request, copy);
+            });
+          }
+          return response;
+        })
+        .catch(function () {
+          return cached;
+        });
+      return cached || networkFetch;
+    })
+  );
 });

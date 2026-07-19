@@ -1,128 +1,156 @@
 {% extends 'workshop/base_workshop.html' %}
-{% load humanize %}
+{% load humanize mh_jalali_tags %}
 
 {% block workshop_actions %}
-<a href="{% url 'workshop:sms' %}" class="mh-btn mh-btn-ghost">
-    <i class="fas fa-arrow-right"></i> بازگشت به ارسال
+<a href="{% url 'workshop:sms' %}" class="mh-btn mh-btn-ghost mh-btn--sm mh-topbar-cta" title="بازگشت به ارسال">
+    <i class="fas fa-arrow-right"></i>
+    <span class="mh-topbar-cta__label">ارسال پیامک</span>
 </a>
 {% endblock %}
 
-{% block page_subtitle %}
-<p class="mh-page-subtitle">
-    بدون درگیری با پنل پیامک — اشتراک بخرید، ما پنل را برای شما فعال می‌کنیم و پیامک به مشتریان‌تان ارسال می‌شود.
-</p>
-{% endblock %}
-
 {% block workshop_content %}
-<div class="row g-3">
-    <div class="col-lg-8">
-        {% if has_subscription and subscription %}
-        <div class="mh-card mh-card--accent mb-3">
-            <div class="mh-card-header"><h2><i class="fas fa-check-circle"></i> اشتراک فعال</h2></div>
-            <div class="mh-card-body">
-                <div class="mh-sms-subscription-status">
-                    <div>
-                        <strong>{{ subscription.plan_name }}</strong>
-                        <p class="mh-form-hint mb-0">
-                            سقف ماهانه: {{ subscription.monthly_sms_limit|intcomma:False }} پیامک
-                            {% if subscription.paid_until %}
-                            — اعتبار تا {{ subscription.paid_until }}
-                            {% endif %}
-                        </p>
-                    </div>
-                    {% if sms_quota %}
-                    <div class="mh-sms-quota__stats">
-                        <li><span>باقی‌مانده این ماه</span><strong>{{ sms_quota.remaining }}</strong></li>
-                        <li><span>ارسال‌شده</span><strong>{{ sms_quota.used }}</strong></li>
-                    </div>
+<div class="mh-page-hero mb-3">
+    <div class="mh-page-hero__inner">
+        <h2>اشتراک پیامک</h2>
+        <p>بدون درگیری با پنل پیامک — اشتراک بخرید و از همان صفحه ارسال، به مشتریان پیام بفرستید.</p>
+    </div>
+</div>
+
+<nav class="mh-sms-subnav mb-3" aria-label="بخش پیامک">
+    <a href="{% url 'workshop:sms' %}" class="mh-sms-subnav__item">
+        <i class="fas fa-paper-plane"></i> ارسال
+    </a>
+    <a href="{% url 'workshop:sms-panel' %}" class="mh-sms-subnav__item is-active">
+        <i class="fas fa-crown"></i> اشتراک
+    </a>
+    <a href="{% url 'workshop:sms-segments' %}" class="mh-sms-subnav__item">
+        <i class="fas fa-tags"></i> دسته‌ها
+    </a>
+</nav>
+
+{% if has_subscription and subscription %}
+<div class="mh-card mh-sms-status-card mb-3">
+    <div class="mh-card-body">
+        <div class="mh-sms-status-card__row">
+            <div>
+                <span class="mh-badge mh-badge--success"><i class="fas fa-check"></i> فعال</span>
+                <h3>{{ subscription.plan_name }}</h3>
+                <p class="mh-form-hint mb-0">
+                    سقف ماهانه: {{ subscription.monthly_sms_limit|persian_intcomma }} پیامک
+                    {% if subscription.paid_until %}
+                    — اعتبار تا {{ subscription.paid_until }}
                     {% endif %}
-                </div>
+                </p>
             </div>
-        </div>
-        {% elif subscription and subscription.status == 'pending' %}
-        <div class="mh-alert mh-alert--info mb-3">
-            <i class="fas fa-clock"></i>
-            درخواست اشتراک «{{ subscription.plan_name }}» ثبت شده و در انتظار تأیید پرداخت است.
-            پس از واریز، ظرف ۲۴ ساعت فعال می‌شود.
-        </div>
-        {% endif %}
-
-        <div class="mh-card mh-card--elevated">
-            <div class="mh-card-header"><h2>پلن‌های اشتراک پیامک</h2></div>
-            <div class="mh-card-body">
-                <form method="post" class="mh-form" novalidate>
-                    {% csrf_token %}
-                    {% if form.non_field_errors %}
-                    <div class="mh-alert mh-alert--danger">{{ form.non_field_errors }}</div>
-                    {% endif %}
-
-                    <div class="mh-sms-plan-grid">
-                        {% for plan in sms_plans %}
-                        <label class="mh-sms-plan-card">
-                            <input type="radio" name="plan_id" value="{{ plan.id }}"
-                                   {% if form.plan_id.value == plan.id or forloop.first and not form.plan_id.value %}checked{% endif %}>
-                            <div class="mh-sms-plan-card__body">
-                                <h3>{{ plan.name }}</h3>
-                                <p class="mh-sms-plan-card__price">
-                                    {{ plan.monthly_price|intcomma:False }}
-                                    <small>تومان / ماه</small>
-                                </p>
-                                <p class="mh-sms-plan-card__limit">
-                                    <i class="fas fa-sms"></i>
-                                    {{ plan.monthly_limit|intcomma:False }} پیامک در ماه
-                                </p>
-                                <p class="mh-sms-plan-card__desc">{{ plan.description }}</p>
-                            </div>
-                        </label>
-                        {% empty %}
-                        <p class="mh-form-hint">پلنی تعریف نشده است.</p>
-                        {% endfor %}
-                    </div>
-
-                    {% if not has_subscription %}
-                    <button type="submit" class="mh-btn mh-btn-primary mt-3">
-                        <i class="fas fa-paper-plane"></i>
-                        {% if subscription and subscription.status == 'pending' %}
-                        به‌روزرسانی درخواست
-                        {% else %}
-                        ثبت درخواست اشتراک
-                        {% endif %}
-                    </button>
-                    {% endif %}
-                </form>
-            </div>
+            {% if sms_quota %}
+            <ul class="mh-sms-quota__stats mh-sms-quota__stats--inline">
+                <li><span>باقی‌مانده</span><strong>{{ sms_quota.remaining|persian_digits }}</strong></li>
+                <li><span>ارسال‌شده</span><strong>{{ sms_quota.used|persian_digits }}</strong></li>
+            </ul>
+            {% endif %}
         </div>
     </div>
+</div>
+{% elif subscription and subscription.status == 'pending' %}
+<div class="mh-alert mh-alert--info mb-3">
+    <i class="fas fa-clock"></i>
+    درخواست اشتراک «{{ subscription.plan_name }}» ثبت شده است.
+    برای فعال‌سازی، پرداخت آنلاین را تکمیل کنید یا پلن را دوباره انتخاب و پرداخت کنید.
+</div>
+{% endif %}
 
-    <div class="col-lg-4">
+<div class="mh-sms-panel">
+    <section class="mh-card">
+        <div class="mh-card-header"><h2>پلن‌های اشتراک</h2></div>
+        <div class="mh-card-body">
+            <form method="post" class="mh-form" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="mh-alert mh-alert--danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="mh-sms-plan-grid">
+                    {% for plan in sms_plans %}
+                    <label class="mh-sms-plan-card">
+                        <input type="radio" name="plan_id" value="{{ plan.id }}"
+                               {% if form.plan_id.value == plan.id or forloop.first and not form.plan_id.value %}checked{% endif %}>
+                        <div class="mh-sms-plan-card__body">
+                            <h3>{{ plan.name }}</h3>
+                            <p class="mh-sms-plan-card__price">
+                                {{ plan.monthly_price|persian_intcomma }}
+                                <small>تومان / ماه</small>
+                            </p>
+                            <p class="mh-sms-plan-card__limit">
+                                <i class="fas fa-sms"></i>
+                                {{ plan.monthly_limit|persian_intcomma }} پیامک در ماه
+                            </p>
+                            <p class="mh-sms-plan-card__desc">{{ plan.description }}</p>
+                        </div>
+                    </label>
+                    {% empty %}
+                    <p class="mh-form-hint">پلنی تعریف نشده است.</p>
+                    {% endfor %}
+                </div>
+
+                {% if not has_subscription %}
+                <div class="mh-sms-panel__actions">
+                    <button type="submit" class="mh-btn mh-btn-primary">
+                        <i class="fas fa-credit-card"></i>
+                        {% if subscription and subscription.status == 'pending' %}
+                        پرداخت و فعال‌سازی
+                        {% else %}
+                        پرداخت و فعال‌سازی اشتراک
+                        {% endif %}
+                    </button>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </section>
+
+    <aside class="mh-sms-panel__aside">
         <div class="mh-card">
             <div class="mh-card-header"><h2>چطور کار می‌کند؟</h2></div>
-            <div class="mh-card-body mh-sms-guide">
-                <ol class="mb-0">
-                    <li>پلن مناسب کارگاه خود را انتخاب کنید.</li>
-                    <li>درخواست را ثبت کنید و هزینه اشتراک را پرداخت کنید.</li>
-                    <li>تیم مکانیک همراه پنل پیامک را برای شما فعال می‌کند.</li>
-                    <li>از همان صفحه «ارسال پیامک» به مشتریان پیام بفرستید.</li>
+            <div class="mh-card-body">
+                <ol class="mh-sms-steps-list">
+                    <li>
+                        <strong>انتخاب پلن</strong>
+                        <span>پلن مناسب حجم پیامک کارگاه را انتخاب کنید.</span>
+                    </li>
+                    <li>
+                        <strong>پرداخت</strong>
+                        <span>هزینه اشتراک را آنلاین پرداخت کنید.</span>
+                    </li>
+                    <li>
+                        <strong>فعال‌سازی</strong>
+                        <span>پنل پیامک برای کارگاه شما فعال می‌شود.</span>
+                    </li>
+                    <li>
+                        <strong>ارسال</strong>
+                        <span>از صفحه ارسال پیامک به مشتریان پیام بفرستید.</span>
+                    </li>
                 </ol>
             </div>
         </div>
 
-        <div class="mh-card mt-3">
-            <div class="mh-card-header"><h2>هماهنگی پرداخت</h2></div>
+        <div class="mh-card">
+            <div class="mh-card-header"><h2>پشتیبانی</h2></div>
             <div class="mh-card-body">
-                <p class="mb-2">برای واریز هزینه اشتراک با پشتیبانی تماس بگیرید:</p>
+                <p class="mb-2">برای هماهنگی پرداخت یا سوال درباره اشتراک:</p>
                 {% if support_phone %}
-                <a href="tel:{{ support_phone }}" class="mh-btn mh-btn-ghost mh-btn-block" dir="ltr">
+                <a href="tel:{{ support_phone }}" class="mh-btn mh-btn-ghost" dir="ltr" data-mh-keep-latin>
                     <i class="fas fa-phone"></i> {{ support_phone }}
                 </a>
+                {% else %}
+                <p class="mh-form-hint mb-0">از بخش پشتیبانی اپ با ما در تماس باشید.</p>
                 {% endif %}
             </div>
         </div>
 
-        <div class="mh-alert mh-alert--info mt-3">
+        <div class="mh-alert mh-alert--info mb-0">
             <i class="fas fa-gift"></i>
-            بدون اشتراک، {{ sms_quota.monthly_limit|default:30 }} پیامک رایگان ماهانه برای دعوت مشتریان به اپ دارید.
+            بدون اشتراک، {{ sms_quota.monthly_limit|default:30|persian_digits }} پیامک رایگان ماهانه دارید.
         </div>
-    </div>
+    </aside>
 </div>
 {% endblock %}

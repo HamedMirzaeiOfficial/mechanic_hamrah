@@ -5,10 +5,10 @@
         <nav class="navbar navbar-expand-lg">
             <div class="container">
                 <a class="navbar-brand" href="/">
-                    <img src="{% static "intro/logo_white.png" %}"  style='filter:brightness(0) invert(1)'
-                    class="logo-display" alt="SDO | اس دو">
-                    <img src="{% static "intro/logo_white.png" %}"
-                     class="logo-scrolled" alt="SDO | اس دو">
+                    <img src="{% static 'intro/img/logo/mh-app-icon.png' %}"
+                    class="logo-display" alt="مکانیک همراه" style="height:40px;width:auto;">
+                    <img src="{% static 'intro/img/logo/mh-app-icon.png' %}"
+                     class="logo-scrolled" alt="مکانیک همراه" style="height:40px;width:auto;">
                 </a>
                 <div class="mobile-menu-right">
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main_nav" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,41 +18,20 @@
                 <div class="collapse navbar-collapse" id="main_nav">
                     <ul class="navbar-nav">
                         <li class="nav-item">
-                            <a class="nav-link" href="/">
-                            صفحه اصلی
-                            </a>
-                        </li>
-                        {% comment %} <li class="nav-item">
-                            <a class="nav-link" href="/products">
-                           محصولات
-                            </a>
+                            <a class="nav-link" href="/">صفحه اصلی</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="/pricing">
-                           قیمت ها
-                            </a>
+                            <a class="nav-link" href="/blog/customer/">مقالات</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="/questions">
-                           سوالات متداول
-                            </a>
-                        </li> {% endcomment %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="/blog">
-                           مقالات و اخبار
-                            </a>
+                            <a class="nav-link" href="/about/">درباره ما</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/about">
-                           درباره ما
-                            </a>
-                        </li>
-                        <li class="nav-item"><a class="nav-link" href="/contact">تماس با ما</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/contact/">تماس با ما</a></li>
                     </ul>
                     {% if request.path != '/' %}
                     <div class="header-nav-right">
                         <div class="header-btn">
-                            <a href="{% url "accounts:login" %}" class="theme-btn mt-2">
+                            <a href="{% url 'mh_auth:customer-login' %}" class="theme-btn mt-2">
                                 ورود به حساب
                                 <i class="fa fa-arrow-left"></i></a>
                             </div>

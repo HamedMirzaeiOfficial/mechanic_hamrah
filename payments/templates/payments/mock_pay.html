@@ -1,0 +1,39 @@
+{% load humanize static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پرداخت آزمایشی — مکانیک همراه</title>
+    <link rel="stylesheet" href="{% static 'intro/css/mh-fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'mh/css/tokens.css' %}">
+    <style>
+        body { font-family: Vazirmatn, sans-serif; background: #f0f4f8; margin: 0; padding: 2rem 1rem; }
+        .box { max-width: 420px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 1.5rem; box-shadow: 0 8px 30px rgba(11,31,51,.08); }
+        h1 { font-size: 1.25rem; margin: 0 0 .5rem; color: #0B1F33; }
+        p { color: #64748b; line-height: 1.7; }
+        .amount { font-size: 1.5rem; font-weight: 700; color: #0B1F33; margin: 1rem 0; }
+        .actions { display: flex; gap: .75rem; margin-top: 1.25rem; }
+        button { flex: 1; border: 0; border-radius: 10px; padding: .85rem; font-family: inherit; cursor: pointer; font-weight: 600; }
+        .pay { background: #0B1F33; color: #fff; }
+        .cancel { background: #e2e8f0; color: #334155; }
+        .hint { font-size: .8rem; background: #fff7ed; color: #9a3412; padding: .75rem; border-radius: 8px; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h1>درگاه پرداخت آزمایشی</h1>
+    <p>{{ payment.description }}</p>
+    <div class="amount">{{ payment.amount|intcomma }} تومان</div>
+    <div class="hint">
+        Merchant ID زرین‌پال تنظیم نشده؛ این صفحه فقط برای توسعه/دمو است.
+        در تولید با تنظیم <code>ZARINPAL_MERCHANT_ID</code> به درگاه واقعی وصل می‌شود.
+    </div>
+    <form method="post" class="actions">
+        {% csrf_token %}
+        <button type="submit" name="action" value="pay" class="pay">پرداخت موفق</button>
+        <button type="submit" name="action" value="cancel" class="cancel">انصراف</button>
+    </form>
+</div>
+</body>
+</html>

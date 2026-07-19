@@ -1,7 +1,7 @@
 <nav class="mh-breadcrumb" aria-label="مسیر صفحه">
     <ol class="mh-breadcrumb__list">
         <li class="mh-breadcrumb__item">
-            <a href="{{ mh_app_home_url }}" class="mh-breadcrumb__link">
+            <a href="{{ mh_app_home_url }}" class="mh-breadcrumb__chip mh-breadcrumb__link">
                 <i class="fas fa-house" aria-hidden="true"></i>
                 <span>خانه</span>
             </a>
@@ -9,7 +9,7 @@
 
         {% if parent_url and parent_label %}
         <li class="mh-breadcrumb__item">
-            <a href="{{ parent_url }}" class="mh-breadcrumb__link">
+            <a href="{{ parent_url }}" class="mh-breadcrumb__chip mh-breadcrumb__link">
                 {% if parent_icon %}<i class="{{ parent_icon }}" aria-hidden="true"></i>{% endif %}
                 <span>{{ parent_label }}</span>
             </a>
@@ -18,7 +18,7 @@
 
         {% if section_url and section_label %}
         <li class="mh-breadcrumb__item">
-            <a href="{{ section_url }}" class="mh-breadcrumb__link">
+            <a href="{{ section_url }}" class="mh-breadcrumb__chip mh-breadcrumb__link">
                 {% if section_icon %}<i class="{{ section_icon }}" aria-hidden="true"></i>{% endif %}
                 <span>{{ section_label }}</span>
             </a>
@@ -26,7 +26,7 @@
         {% endif %}
 
         <li class="mh-breadcrumb__item mh-breadcrumb__item--current" aria-current="page">
-            <span class="mh-breadcrumb__current">
+            <span class="mh-breadcrumb__chip mh-breadcrumb__current">
                 {% if current_icon %}<i class="{{ current_icon }}" aria-hidden="true"></i>{% endif %}
                 {{ current_label|default:page_title|default:"صفحه" }}
             </span>

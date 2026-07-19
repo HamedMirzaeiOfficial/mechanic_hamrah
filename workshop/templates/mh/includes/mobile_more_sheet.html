@@ -1,0 +1,120 @@
+{% if request.user.is_authenticated %}
+<div class="mh-more-sheet" id="mhMoreSheet" aria-hidden="true" hidden>
+    <div class="mh-more-sheet__backdrop" data-mh-more-close tabindex="-1"></div>
+    <div class="mh-more-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="mhMoreSheetTitle">
+        <div class="mh-more-sheet__grab" aria-hidden="true"></div>
+        <div class="mh-more-sheet__head">
+            <h2 id="mhMoreSheetTitle">بخش‌ها</h2>
+            <button type="button" class="mh-more-sheet__close" data-mh-more-close aria-label="بستن">
+                <i class="fas fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        {% if request.user.is_verified_workshop_owner %}
+        <div class="mh-more-sheet__grid">
+            <a href="{% url 'workshop:dashboard' %}" class="mh-more-tile {% if mh_panel_nav == 'dashboard' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--navy"><i class="fas fa-th-large"></i></span>
+                <span class="mh-more-tile__label">داشبورد</span>
+            </a>
+            <a href="{% url 'workshop:customers' %}" class="mh-more-tile {% if mh_panel_nav == 'customers' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--amber"><i class="fas fa-users"></i></span>
+                <span class="mh-more-tile__label">مشتریان</span>
+            </a>
+            <a href="{% url 'workshop:vehicles' %}" class="mh-more-tile {% if mh_panel_nav == 'vehicles' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--steel"><i class="fas fa-car"></i></span>
+                <span class="mh-more-tile__label">خودروها</span>
+            </a>
+            <a href="{% url 'workshop:invoices' %}" class="mh-more-tile {% if mh_panel_nav == 'invoices' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--green"><i class="fas fa-file-invoice-dollar"></i></span>
+                <span class="mh-more-tile__label">فاکتورها</span>
+            </a>
+            <a href="{% url 'workshop:accounting' %}" class="mh-more-tile {% if mh_panel_nav == 'accounting' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--navy"><i class="fas fa-chart-line"></i></span>
+                <span class="mh-more-tile__label">حسابداری</span>
+            </a>
+            <a href="{% url 'workshop:reports' %}" class="mh-more-tile {% if mh_panel_nav == 'reports' or active_nav == 'reports' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--steel"><i class="fas fa-chart-pie"></i></span>
+                <span class="mh-more-tile__label">گزارشات</span>
+            </a>
+            <a href="{% url 'workshop:expenses' %}" class="mh-more-tile {% if mh_panel_nav == 'expenses' or active_nav == 'expenses' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--amber"><i class="fas fa-receipt"></i></span>
+                <span class="mh-more-tile__label">هزینه‌ها</span>
+            </a>
+            <a href="{% url 'workshop:reminders' %}" class="mh-more-tile {% if mh_panel_nav == 'reminders' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--amber"><i class="fas fa-bell"></i></span>
+                <span class="mh-more-tile__label">یادآورها</span>
+            </a>
+            <a href="{% url 'workshop:appointments' %}" class="mh-more-tile {% if mh_panel_nav == 'appointments' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--green"><i class="fas fa-calendar-check"></i></span>
+                <span class="mh-more-tile__label">نوبت‌ها</span>
+                {% if appointments_pending_count %}
+                <span class="mh-more-tile__badge">{{ appointments_pending_count }}</span>
+                {% endif %}
+            </a>
+            <a href="{% url 'workshop:sms' %}" class="mh-more-tile {% if mh_panel_nav == 'sms' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--navy"><i class="fas fa-sms"></i></span>
+                <span class="mh-more-tile__label">پیامک</span>
+            </a>
+            <a href="{% url 'workshop:settings' %}" class="mh-more-tile {% if mh_panel_nav == 'settings' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--steel"><i class="fas fa-cog"></i></span>
+                <span class="mh-more-tile__label">تنظیمات</span>
+            </a>
+            <a href="{% url 'blog:workshop-articles' %}" class="mh-more-tile {% if mh_blog_workshop_active %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--amber"><i class="fas fa-newspaper"></i></span>
+                <span class="mh-more-tile__label">مقالات</span>
+            </a>
+            <a href="{% url 'accounts:profile' %}" class="mh-more-tile {% if mh_panel_nav == 'profile' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--navy"><i class="fas fa-user"></i></span>
+                <span class="mh-more-tile__label">پروفایل</span>
+            </a>
+        </div>
+        {% elif request.user.is_verified_customer %}
+        <div class="mh-more-sheet__grid">
+            <a href="{% url 'tools:index' %}" class="mh-more-tile {% if mh_panel_nav == 'tools' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--navy"><i class="fas fa-th-large"></i></span>
+                <span class="mh-more-tile__label">خانه</span>
+            </a>
+            <a href="{% url 'blog:customer-articles' %}" class="mh-more-tile {% if mh_blog_customer_active %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--amber"><i class="fas fa-newspaper"></i></span>
+                <span class="mh-more-tile__label">مقالات</span>
+            </a>
+            <a href="{% url 'tools:find-workshop' %}" class="mh-more-tile {% if active_nav == 'find' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--green"><i class="fas fa-store"></i></span>
+                <span class="mh-more-tile__label">کارگاه‌ها</span>
+            </a>
+            <a href="{% url 'tools:my-appointments' %}" class="mh-more-tile {% if active_nav == 'appointments' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--amber"><i class="fas fa-calendar-check"></i></span>
+                <span class="mh-more-tile__label">نوبت‌ها</span>
+            </a>
+            <a href="{% url 'tools:service-book' %}" class="mh-more-tile {% if active_nav == 'service_book' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--navy"><i class="fas fa-book"></i></span>
+                <span class="mh-more-tile__label">دفترچه سرویس</span>
+            </a>
+            <a href="{% url 'accounts:my-vehicles' %}" class="mh-more-tile {% if mh_panel_nav == 'vehicles' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--steel"><i class="fas fa-car"></i></span>
+                <span class="mh-more-tile__label">خودروها</span>
+            </a>
+            <a href="{% url 'tools:gps-index' %}" class="mh-more-tile {% if mh_panel_nav == 'gps' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--navy"><i class="fas fa-location-dot"></i></span>
+                <span class="mh-more-tile__label">GPS</span>
+            </a>
+            <a href="{% url 'accounts:profile' %}" class="mh-more-tile {% if mh_panel_nav == 'profile' %}is-active{% endif %}">
+                <span class="mh-more-tile__icon mh-more-tile__icon--amber"><i class="fas fa-user"></i></span>
+                <span class="mh-more-tile__label">پروفایل</span>
+            </a>
+        </div>
+        {% else %}
+        <div class="mh-more-sheet__grid">
+            <a href="{% url 'accounts:profile' %}" class="mh-more-tile is-active">
+                <span class="mh-more-tile__icon mh-more-tile__icon--navy"><i class="fas fa-user"></i></span>
+                <span class="mh-more-tile__label">پروفایل</span>
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="mh-more-sheet__foot">
+            {% include 'mh/includes/logout_form.html' with btn_class='mh-logout-btn--sheet' label='خروج از حساب' %}
+        </div>
+    </div>
+</div>
+{% endif %}

@@ -1,0 +1,14 @@
+<div class="mh-skeleton-list" aria-hidden="true">
+    {% with rows=rows|default:"12345" %}
+    {% for i in rows %}
+    <div class="mh-skeleton-list__row">
+        <span class="mh-skeleton mh-skeleton--circle"></span>
+        <div class="mh-skeleton-list__meta">
+            <span class="mh-skeleton mh-skeleton--md" style="width:58%;"></span>
+            <span class="mh-skeleton mh-skeleton--sm" style="width:38%;"></span>
+        </div>
+        <span class="mh-skeleton mh-skeleton--pill" style="width:3.5rem;height:1.5rem;"></span>
+    </div>
+    {% endfor %}
+    {% endwith %}
+</div>

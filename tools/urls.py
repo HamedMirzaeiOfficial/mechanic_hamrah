@@ -18,13 +18,21 @@ from .views import (
     FindWorkshopView,
     FindWorkshopSearchView,
     WorkshopReviewView,
+    WorkshopBookAppointmentView,
+    MyAppointmentsView,
+    MyAppointmentCancelView,
+    MyServiceBookView,
+    SymptomAssistantView,
+    ObdGuideView,
 )
-from tracking.views import GpsIndexView, GpsOrderView
+from tracking.views import GpsIndexView, GpsOrderView, GpsDeviceDetailView
 
 app_name = 'tools'
 
 urlpatterns = [
     path('', ToolsIndexView.as_view(), name='index'),
+    path('ai/symptom/', SymptomAssistantView.as_view(), name='ai-symptom'),
+    path('ai/obd/', ObdGuideView.as_view(), name='ai-obd-guide'),
     path('price-estimate/', PriceEstimateView.as_view(), name='price-estimate'),
     path('oil-interval/', OilIntervalView.as_view(), name='oil-interval'),
     path('tire-pressure/', TirePressureView.as_view(), name='tire-pressure'),
@@ -42,6 +50,11 @@ urlpatterns = [
     path('find-workshop/', FindWorkshopView.as_view(), name='find-workshop'),
     path('find-workshop/search/', FindWorkshopSearchView.as_view(), name='find-workshop-search'),
     path('find-workshop/<int:workshop_id>/review/', WorkshopReviewView.as_view(), name='find-workshop-review'),
+    path('find-workshop/<int:workshop_id>/book/', WorkshopBookAppointmentView.as_view(), name='find-workshop-book'),
+    path('appointments/', MyAppointmentsView.as_view(), name='my-appointments'),
+    path('appointments/<int:pk>/cancel/', MyAppointmentCancelView.as_view(), name='my-appointment-cancel'),
+    path('service-book/', MyServiceBookView.as_view(), name='service-book'),
     path('gps/', GpsIndexView.as_view(), name='gps-index'),
     path('gps/order/', GpsOrderView.as_view(), name='gps-order'),
+    path('gps/devices/<int:pk>/', GpsDeviceDetailView.as_view(), name='gps-device-detail'),
 ]
