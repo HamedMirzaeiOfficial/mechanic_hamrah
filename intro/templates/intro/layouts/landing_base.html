@@ -78,9 +78,14 @@
             if (!header) return;
 
             const scrollTop = document.getElementById('scroll-top');
+            const isInnerPage = Boolean(document.querySelector('.mh-page-hero'));
+
+            if (isInnerPage) {
+                header.classList.add('mh-header--inner');
+            }
 
             function onScroll() {
-                header.classList.toggle('scrolled', window.scrollY > 50);
+                header.classList.toggle('scrolled', isInnerPage || window.scrollY > 50);
                 scrollTop?.classList.toggle('show', window.scrollY > 300);
             }
 

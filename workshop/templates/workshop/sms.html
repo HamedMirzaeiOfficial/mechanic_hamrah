@@ -146,7 +146,7 @@
                         <strong id="sms-template-preview-title"></strong>
                         <p id="sms-template-preview-body"></p>
                     </div>
-                    <div class="mh-form-group mt-2" id="custom-message-field" style="display:none;">
+                    <div class="mh-form-group mt-2" id="custom-message-field" hidden>
                         {% include 'mh/includes/form_field.html' with field=form.custom_message %}
                     </div>
                 </div>
@@ -176,7 +176,7 @@
                         </label>
                     </div>
 
-                    <div class="mh-form-group mt-2" id="segment-select-field" style="display:none;">
+                    <div class="mh-form-group mt-2" id="segment-select-field" hidden>
                         <label class="mh-form-label" for="{{ form.segment.id_for_label }}">{{ form.segment.label }}</label>
                         <div class="mh-select">
                             {{ form.segment }}
@@ -343,12 +343,15 @@
     const customerField = document.getElementById('customer-select-field');
     const segmentField = document.getElementById('segment-select-field');
 
+    function setFieldVisible(el, visible) {
+        if (!el) return;
+        el.hidden = !visible;
+    }
+
     function syncTemplate() {
         const selected = document.querySelector('input[name="template"]:checked');
         if (!selected) return;
-        if (customField) {
-            customField.style.display = selected.value === 'custom' ? '' : 'none';
-        }
+        setFieldVisible(customField, selected.value === 'custom');
         if (!previewBox) return;
         if (selected.value === 'custom' || !templates[selected.value]) {
             previewBox.hidden = true;
@@ -363,8 +366,8 @@
     function syncAudience() {
         const all = sendAll && sendAll.checked;
         const seg = sendSegment && sendSegment.checked;
-        if (customerField) customerField.style.display = (!all && !seg) ? '' : 'none';
-        if (segmentField) segmentField.style.display = seg ? '' : 'none';
+        setFieldVisible(customerField, !all && !seg);
+        setFieldVisible(segmentField, seg);
         if (all && sendSegment) sendSegment.checked = false;
         if (seg && sendAll) sendAll.checked = false;
     }

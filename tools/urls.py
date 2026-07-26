@@ -24,6 +24,9 @@ from .views import (
     MyServiceBookView,
     SymptomAssistantView,
     ObdGuideView,
+    ObdGuideStreamView,
+    PartsSearchView,
+    PartsSearchAjaxView,
 )
 from tracking.views import GpsIndexView, GpsOrderView, GpsDeviceDetailView
 
@@ -33,7 +36,10 @@ urlpatterns = [
     path('', ToolsIndexView.as_view(), name='index'),
     path('ai/symptom/', SymptomAssistantView.as_view(), name='ai-symptom'),
     path('ai/obd/', ObdGuideView.as_view(), name='ai-obd-guide'),
+    path('ai/obd/stream/', ObdGuideStreamView.as_view(), name='ai-obd-stream'),
     path('price-estimate/', PriceEstimateView.as_view(), name='price-estimate'),
+    path('parts-search/', PartsSearchView.as_view(), name='parts-search'),
+    path('parts-search/ajax/', PartsSearchAjaxView.as_view(), name='parts-search-ajax'),
     path('oil-interval/', OilIntervalView.as_view(), name='oil-interval'),
     path('tire-pressure/', TirePressureView.as_view(), name='tire-pressure'),
     path('fuel-consumption/', FuelConsumptionView.as_view(), name='fuel-consumption'),

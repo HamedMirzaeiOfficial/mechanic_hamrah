@@ -116,34 +116,7 @@
 {% endif %}
 
 <script src="{% static 'intro/js/bootstrap.bundle.min.js' %}"></script>
-<script src="{% static 'plugins/jalalidatepicker/jalalidatepicker.min.js' %}"></script>
-<script src="{% static 'mh/js/jalali-datepicker.js' %}"></script>
-<script>
-    (function () {
-        function initMhJalaliDatepicker() {
-            if (typeof jalaliDatepicker === 'undefined') return;
-            jalaliDatepicker.startWatch({
-                changeMonthRotateYear: true,
-                zIndex: 2600,
-                separatorChar: '/',
-                persianDigits: true,
-                showTodayBtn: true,
-                showEmptyBtn: true,
-                showCloseBtn: true,
-                useDropDownYears: true,
-                autoReadOnlyInput: true,
-            });
-            if (window.initMhJalaliSelectSkin) {
-                window.initMhJalaliSelectSkin();
-            }
-            if (window.initMhMobileKeyboardGuard) {
-                window.initMhMobileKeyboardGuard();
-            }
-        }
-        window.initMhJalaliDatepicker = initMhJalaliDatepicker;
-        initMhJalaliDatepicker();
-    })();
-</script>
+{% include 'mh/includes/jalali_datepicker_scripts.html' %}
 <script>
     (function () {
         const root = document.documentElement;
@@ -261,6 +234,7 @@
 <script src="{% static 'js/mh-select.js' %}"></script>
 <script src="{% static 'mh/js/mh-theme.js' %}"></script>
 <script src="{% static 'mh/js/mh-persian-digits.js' %}"></script>
+<script src="{% static 'mh/js/mh-format.js' %}"></script>
 <script src="{% static 'mh/js/mh-ux.js' %}"></script>
 </body>
 </html>

@@ -502,7 +502,7 @@ def _maybe_llm_service_book_note(summaries) -> str:
     return _call_chat_completion(prompt) or ''
 
 
-def explain_obd_or_warning(query: str) -> dict[str, Any]:
+def explain_obd_or_warning(query: str, *, include_llm: bool = True) -> dict[str, Any]:
     q = _normalize(query)
     code_match = re.search(r'\b([pcbu][0-9]{4})\b', q, re.I)
     hits = []
@@ -571,11 +571,16 @@ def explain_obd_or_warning(query: str) -> dict[str, Any]:
         'source': 'catalog-rag',
         'llm_note': '',
     }
-    llm_note = _maybe_llm_guide_note(query, top[:3])
-    if llm_note:
-        result['llm_note'] = llm_note
-        result['source'] = 'catalog-rag+llm'
+    if include_llm:
+        llm_note = _maybe_llm_guide_note(query, top[:3])
+        if llm_note:
+            result['llm_note'] = llm_note
+            result['source'] = 'catalog-rag+llm'
     return result
+
+
+def stream_llm_guide_note(query: str, matches) -> str:
+    return _maybe_llm_guide_note(query, matches)
 
 
 def _build_obd_hit(item: dict, score: int) -> dict:

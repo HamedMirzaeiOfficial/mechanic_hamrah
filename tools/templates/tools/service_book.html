@@ -44,7 +44,7 @@
 {% if ai_explain %}
 <div class="mh-card mh-card--accent mb-3">
     <div class="mh-card-header">
-        <h2><i class="fas fa-comments" style="color:var(--mh-primary)"></i> {{ ai_explain.title }}</h2>
+        <h2><i class="fas fa-comments mh-card-header__icon" aria-hidden="true"></i> {{ ai_explain.title }}</h2>
     </div>
     <div class="mh-card-body">
         {% if ai_explain.llm_note %}
@@ -98,7 +98,7 @@
         {% for workshop in entry.workshops %}
         <div class="mb-4 {% if not forloop.last %}pb-3 border-bottom{% endif %}">
             <h3 class="h6 mb-2">
-                <i class="fas fa-store" style="color:var(--mh-primary)"></i>
+                <i class="fas fa-store mh-card-header__icon" aria-hidden="true"></i>
                 {{ workshop.workshop_name }}
                 {% if workshop.average_rating %}
                 <small class="text-muted">({{ workshop.average_rating }} ★)</small>

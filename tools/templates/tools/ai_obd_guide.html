@@ -2,60 +2,19 @@
 
 {% block calculator_head_class %}mh-tool-page-head--rose{% endblock %}
 {% block calculator_icon %}fa-microchip{% endblock %}
-{% block calculator_subtitle %}کد دیاگ یا نام چراغ داشبورد را بنویسید؛ معنی ساده و شدت را می‌بینید.{% endblock %}
+{% block calculator_subtitle %}کد دیاگ یا نام چراغ داشبورد را بنویسید؛ نتیجه به‌صورت زنده نمایش داده می‌شود.{% endblock %}
 
 {% block calculator_submit %}
 <i class="fas fa-magnifying-glass"></i> توضیح بده
 {% endblock %}
 
 {% block calculator_result %}
-{% if ai_error %}
-<div class="mh-alert mh-alert--warning mb-3">{{ ai_error }}</div>
-{% endif %}
-{% if result %}
-<div class="mh-result-animate">
-    {% with best=result.best %}
-    <div class="mb-3">
-        <span class="mh-badge mh-badge--{% if best.severity == 'high' %}rejected{% elif best.severity == 'medium' %}pending{% else %}confirmed{% endif %}">
-            {{ best.severity_label }}
-        </span>
-        <h3 class="h5 mt-2 mb-1">{{ best.title }}</h3>
-        <p class="mb-2">{{ best.plain }}</p>
-        <p class="mb-1"><strong>اقدام:</strong> {{ best.action }}</p>
-        <p class="mb-0"><strong>برو به مکانیک؟</strong> {{ best.go_mechanic }}</p>
-        {% if result.llm_note %}
-        <p class="mt-2 mb-0 text-muted">{{ result.llm_note }}</p>
-        {% endif %}
+<div id="obdLiveResult" class="mh-obd-live" aria-live="polite">
+    <div class="mh-result-placeholder" data-obd-placeholder>
+        <i class="fas fa-microchip"></i>
+        <p>کد یا نام چراغ را وارد کنید، یا از نمونه‌های زیر انتخاب کنید.</p>
     </div>
-    {% endwith %}
-
-    {% if result.matches|length > 1 %}
-    <p class="mh-form-hint mb-2">سایر نتایج نزدیک</p>
-    {% for item in result.matches %}
-    {% if not forloop.first %}
-    <article class="mh-ref-card mh-ref-card--{{ item.severity }} mb-2">
-        <h3>{{ item.title }}</h3>
-        <p>{{ item.plain }}</p>
-    </article>
-    {% endif %}
-    {% endfor %}
-    {% endif %}
-
-    <div class="d-flex flex-wrap gap-2 mt-3">
-        <a href="{% url 'tools:obd-codes' %}" class="mh-btn mh-btn-ghost mh-btn-sm">فهرست OBD</a>
-        <a href="{% url 'tools:warning-lights' %}" class="mh-btn mh-btn-ghost mh-btn-sm">چراغ‌های هشدار</a>
-        <a href="{{ result.booking_url }}" class="mh-btn mh-btn-primary mh-btn-sm">
-            <i class="fas fa-store"></i> پیدا کردن کارگاه
-        </a>
-    </div>
-    <p class="mh-form-hint mt-3 mb-0"><i class="fas fa-info-circle"></i> {{ result.disclaimer }}</p>
 </div>
-{% else %}
-<div class="mh-result-placeholder">
-    <i class="fas fa-microchip"></i>
-    <p>کد یا نام چراغ را وارد کنید، یا از نمونه‌های زیر انتخاب کنید.</p>
-</div>
-{% endif %}
 {% endblock %}
 
 {% block calculator_note %}
@@ -66,14 +25,210 @@
     <div class="mh-card-body">
         <div class="d-flex flex-wrap gap-2 mb-3">
             {% for code in sample_codes %}
-            <a class="mh-btn mh-btn-ghost mh-btn-sm" href="?q={{ code.code }}">{{ code.code }}</a>
+            <button type="button" class="mh-btn mh-btn-ghost mh-btn-sm mh-obd-sample" data-obd-q="{{ code.code }}">{{ code.code }}</button>
             {% endfor %}
         </div>
         <div class="d-flex flex-wrap gap-2">
             {% for light in sample_lights %}
-            <a class="mh-btn mh-btn-ghost mh-btn-sm" href="?q={{ light.title|urlencode }}">{{ light.title }}</a>
+            <button type="button" class="mh-btn mh-btn-ghost mh-btn-sm mh-obd-sample" data-obd-q="{{ light.title }}">{{ light.title }}</button>
             {% endfor %}
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block javascripts %}
+{{ block.super }}
+<script>
+(function () {
+    const streamBase = '{{ obd_stream_url }}';
+    const autoQ = '{% if auto_query %}{{ auto_query|escapejs }}{% endif %}';
+    const resultEl = document.getElementById('obdLiveResult');
+    const form = document.querySelector('.mh-calculator-form');
+    const queryInput = form ? form.querySelector('[name="query"]') : null;
+    const layoutGrid = document.querySelector('.mh-calculator-layout__grid');
+    let activeSource = null;
+    let typingTimer = null;
+
+    function escapeHtml(text) {
+        const d = document.createElement('div');
+        d.textContent = text == null ? '' : String(text);
+        return d.innerHTML;
+    }
+
+    function severityClass(sev) {
+        if (sev === 'high') return 'rejected';
+        if (sev === 'medium') return 'pending';
+        return 'confirmed';
+    }
+
+    function setStatus(msg) {
+        let status = resultEl.querySelector('[data-obd-status]');
+        if (!status) {
+            status = document.createElement('div');
+            status.className = 'mh-obd-live__status';
+            status.setAttribute('data-obd-status', '');
+            resultEl.prepend(status);
+        }
+        status.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> ' + escapeHtml(msg);
+    }
+
+    function clearStatus() {
+        const status = resultEl.querySelector('[data-obd-status]');
+        if (status) status.remove();
+    }
+
+    function renderSkeleton() {
+        resultEl.innerHTML =
+            '<div class="mh-obd-live__status" data-obd-status><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> در حال دریافت…</div>' +
+            '<div class="mh-obd-live__skeleton" aria-hidden="true">' +
+            '<div class="mh-skel mh-skel--badge"></div>' +
+            '<div class="mh-skel mh-skel--title"></div>' +
+            '<div class="mh-skel mh-skel--line"></div>' +
+            '<div class="mh-skel mh-skel--line"></div>' +
+            '</div>';
+    }
+
+    function renderResult(data) {
+        const best = data.best || {};
+        const matches = data.matches || [];
+        let others = '';
+        if (matches.length > 1) {
+            others = '<p class="mh-form-hint mb-2">سایر نتایج نزدیک</p>';
+            matches.forEach(function (item, idx) {
+                if (idx === 0) return;
+                others +=
+                    '<article class="mh-ref-card mh-ref-card--' + escapeHtml(item.severity) + ' mb-2 mh-obd-live__fade">' +
+                    '<h3>' + escapeHtml(item.title) + '</h3>' +
+                    '<p>' + escapeHtml(item.plain) + '</p></article>';
+            });
+        }
+
+        resultEl.innerHTML =
+            '<div class="mh-result-animate mh-obd-live__body">' +
+            '<div class="mb-3">' +
+            '<span class="mh-badge mh-badge--' + severityClass(best.severity) + ' mh-obd-live__fade">' +
+            escapeHtml(best.severity_label || '') + '</span>' +
+            '<h3 class="h5 mt-2 mb-1 mh-obd-live__fade" style="animation-delay:80ms">' + escapeHtml(best.title || '') + '</h3>' +
+            '<p class="mb-2 mh-obd-live__fade" style="animation-delay:140ms" data-obd-plain>' + escapeHtml(best.plain || '') + '</p>' +
+            '<p class="mb-1 mh-obd-live__fade" style="animation-delay:200ms"><strong>اقدام:</strong> ' + escapeHtml(best.action || '') + '</p>' +
+            '<p class="mb-0 mh-obd-live__fade" style="animation-delay:260ms"><strong>برو به مکانیک؟</strong> ' + escapeHtml(best.go_mechanic || '') + '</p>' +
+            '<p class="mt-2 mb-0 text-muted mh-obd-live__note is-hidden" data-obd-note></p>' +
+            '</div>' +
+            others +
+            '<div class="d-flex flex-wrap gap-2 mt-3 mh-obd-live__fade" style="animation-delay:320ms">' +
+            '<a href="{% url "tools:obd-codes" %}" class="mh-btn mh-btn-ghost mh-btn-sm">فهرست OBD</a>' +
+            '<a href="{% url "tools:warning-lights" %}" class="mh-btn mh-btn-ghost mh-btn-sm">چراغ‌های هشدار</a>' +
+            '<a href="' + escapeHtml(data.booking_url || '{% url "tools:find-workshop" %}') + '" class="mh-btn mh-btn-primary mh-btn-sm">' +
+            '<i class="fas fa-store"></i> پیدا کردن کارگاه</a></div>' +
+            '<p class="mh-form-hint mt-3 mb-0"><i class="fas fa-info-circle"></i> ' + escapeHtml(data.disclaimer || '') + '</p>' +
+            '</div>';
+        if (layoutGrid) layoutGrid.classList.add('is-solved');
+    }
+
+    function appendNoteChunk(text) {
+        const noteEl = resultEl.querySelector('[data-obd-note]');
+        if (!noteEl) return;
+        noteEl.classList.remove('is-hidden');
+        noteEl.classList.add('mh-obd-live__typing');
+        noteEl.textContent = (noteEl.textContent || '') + text;
+    }
+
+    function finishNote() {
+        const noteEl = resultEl.querySelector('[data-obd-note]');
+        if (noteEl) noteEl.classList.remove('mh-obd-live__typing');
+        clearStatus();
+    }
+
+    function showError(msg) {
+        resultEl.innerHTML = '<div class="mh-alert mh-alert--warning mb-0">' + escapeHtml(msg) + '</div>';
+    }
+
+    function runQuery(query) {
+        query = (query || '').trim();
+        if (query.length < 2) return;
+        if (queryInput) queryInput.value = query;
+
+        if (activeSource) {
+            activeSource.close();
+            activeSource = null;
+        }
+        if (typingTimer) {
+            clearTimeout(typingTimer);
+            typingTimer = null;
+        }
+
+        const url = streamBase + (streamBase.indexOf('?') >= 0 ? '&' : '?') + 'q=' + encodeURIComponent(query);
+        renderSkeleton();
+
+        try {
+            history.replaceState(null, '', '{% url "tools:ai-obd-guide" %}?q=' + encodeURIComponent(query));
+        } catch (e) {}
+
+        activeSource = new EventSource(url);
+
+        activeSource.addEventListener('status', function (ev) {
+            try {
+                const data = JSON.parse(ev.data);
+                setStatus(data.message || 'در حال پردازش…');
+            } catch (e) {}
+        });
+
+        activeSource.addEventListener('result', function (ev) {
+            try {
+                const data = JSON.parse(ev.data);
+                renderResult(data);
+                setStatus('در حال آماده‌سازی توضیح تکمیلی…');
+            } catch (e) {
+                showError('خطا در خواندن نتیجه');
+            }
+        });
+
+        activeSource.addEventListener('llm_chunk', function (ev) {
+            try {
+                const data = JSON.parse(ev.data);
+                appendNoteChunk(data.text || '');
+            } catch (e) {}
+        });
+
+        activeSource.addEventListener('done', function () {
+            finishNote();
+            if (activeSource) {
+                activeSource.close();
+                activeSource = null;
+            }
+        });
+
+        activeSource.onerror = function () {
+            if (activeSource) {
+                activeSource.close();
+                activeSource = null;
+            }
+            if (!resultEl.querySelector('.mh-obd-live__body')) {
+                showError('ارتباط با سرور قطع شد. دوباره تلاش کنید.');
+            } else {
+                clearStatus();
+            }
+        };
+    }
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const q = queryInput ? queryInput.value : '';
+            runQuery(q);
+        });
+    }
+
+    document.querySelectorAll('.mh-obd-sample').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            runQuery(btn.getAttribute('data-obd-q') || '');
+        });
+    });
+
+    if (autoQ) {
+        runQuery(autoQ);
+    }
+})();
+</script>
 {% endblock %}

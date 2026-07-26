@@ -5,57 +5,53 @@
 
 {% block content %}
 
-{% include 'intro/includes/mh_page_hero.html' with page_title=object.title page_tag=object.category.title|default:'مقاله' page_desc=object.meta_description|truncatewords:25 %}
+{% include 'intro/includes/mh_page_hero.html' with page_title=object.title page_tag=object.category.title|default:'مقاله' page_desc=object.meta_description|truncatewords:25 hero_compact=True hero_wide=True %}
 
-<section class="mh-section">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-8">
-                <article class="mh-article wow animate__animated animate__fadeInUp">
-                    {% if object.thumbnail %}
-                    <div class="mh-article-thumb">
-                        <img src="{{ object.thumbnail.url }}" loading="lazy" alt="{{ object.title }}">
-                    </div>
-                    {% endif %}
-
-                    <div class="mh-article-meta">
-                        <span><i class="far fa-calendar-days"></i> {{ object.get_shamsi_created_at }}</span>
-                        <span><i class="far fa-clock"></i> {{ object.reed_time|default:3 }} دقیقه مطالعه</span>
-                        {% if object.category %}
-                        <span><i class="fas fa-folder"></i> {{ object.category.title }}</span>
-                        {% endif %}
-                    </div>
-
-                    <div class="mh-article-body">
-                        {{ object.body|safe }}
-                    </div>
-
-                    {% if object.tags.exists %}
-                    <div class="mh-article-tags">
-                        <h4><i class="fas fa-tags"></i> برچسب‌ها</h4>
-                        <div class="mh-tag-list">
-                            {% for tag in object.tags.all %}
-                            <span class="mh-tag">{{ tag.title }}</span>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    {% endif %}
-
-                    <div class="mh-article-nav">
-                        <a href="{% url blog_list_url_name %}" class="mh-btn mh-btn-outline">
-                            <i class="fas fa-arrow-right"></i>
-                            بازگشت به مقالات
-                        </a>
-                    </div>
-                </article>
+<section class="mh-section mh-section--article">
+    <div class="container mh-container--blog">
+        <article class="mh-article">
+            {% if object.thumbnail %}
+            <div class="mh-article-thumb">
+                <img src="{{ object.thumbnail.url }}" loading="lazy" alt="{{ object.title }}">
             </div>
-        </div>
+            {% endif %}
+
+            <div class="mh-article-meta">
+                <span><i class="far fa-calendar-days"></i> {{ object.get_shamsi_created_at }}</span>
+                <span><i class="far fa-clock"></i> {{ object.reed_time|default:3 }} دقیقه مطالعه</span>
+                {% if object.category %}
+                <span><i class="fas fa-folder"></i> {{ object.category.title }}</span>
+                {% endif %}
+            </div>
+
+            <div class="mh-article-body">
+                {{ object.body|safe }}
+            </div>
+
+            {% if object.tags.exists %}
+            <div class="mh-article-tags">
+                <h4><i class="fas fa-tags"></i> برچسب‌ها</h4>
+                <div class="mh-tag-list">
+                    {% for tag in object.tags.all %}
+                    <span class="mh-tag">{{ tag.title }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="mh-article-nav">
+                <a href="{% url blog_list_url_name %}" class="mh-link-back">
+                    <i class="fas fa-arrow-right"></i>
+                    بازگشت به مقالات
+                </a>
+            </div>
+        </article>
     </div>
 </section>
 
 {% if related_articles %}
 <section class="mh-section mh-section-alt">
-    <div class="container">
+    <div class="container mh-container--blog">
         <div class="mh-section-header">
             <span class="mh-section-tag">مطالب مرتبط</span>
             <h2>مقالات پیشنهادی</h2>
@@ -84,8 +80,4 @@
 </section>
 {% endif %}
 
-{% endblock %}
-
-{% block javascripts %}
-<script>new WOW().init();</script>
 {% endblock %}

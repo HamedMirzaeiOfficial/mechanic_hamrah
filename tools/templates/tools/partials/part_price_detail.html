@@ -1,0 +1,78 @@
+{% load humanize mh_jalali_tags %}
+<article class="mh-card mh-card--accent mh-parts-detail" data-part-slug="{{ part.slug }}">
+    <div class="mh-card-header">
+        <h2><i class="fas fa-box mh-card-header__icon" aria-hidden="true"></i> {{ part.name }}{% if part.torob_live %} <span class="mh-badge mh-badge--live">ترب</span>{% endif %}</h2>
+        <a href="{% url 'tools:parts-search' %}?q={{ part.name|urlencode }}" class="mh-btn mh-btn-ghost mh-btn--sm">
+            <i class="fas fa-arrow-right"></i> بازگشت
+        </a>
+    </div>
+    <div class="mh-card-body">
+        <div class="mh-parts-detail__meta">
+            {% if part.category_label %}
+            <span class="mh-parts-meta-chip">{{ part.category_label }}</span>
+            {% endif %}
+            {% if part.vehicle_models %}
+            <span class="mh-parts-meta-chip"><i class="fas fa-car"></i> {{ part.vehicle_models }}</span>
+            {% endif %}
+        </div>
+
+        <div class="mh-result-grid mh-result-grid--3 mb-3">
+            <div class="mh-result-item">
+                <span class="mh-result-label">ارزان‌ترین قطعه</span>
+                <span class="mh-result-value">{{ part.price_min|persian_intcomma }} <small>تومان</small></span>
+            </div>
+            <div class="mh-result-item">
+                <span class="mh-result-label">دستمزد نصب</span>
+                <span class="mh-result-value">{{ part.labor_price_min|persian_intcomma }} – {{ part.labor_price_max|persian_intcomma }}</span>
+            </div>
+            <div class="mh-result-item mh-result-item--highlight">
+                <span class="mh-result-label">جمع تقریبی</span>
+                <span class="mh-result-value">{{ part.total_min|persian_intcomma }} – {{ part.total_max|persian_intcomma }} <small>تومان</small></span>
+            </div>
+        </div>
+
+        <div class="mh-data-table-wrap">
+            <table class="mh-data-table mh-parts-quote-table">
+                <thead>
+                    <tr>
+                        <th>فروشگاه</th>
+                        <th>محصول</th>
+                        <th>قیمت</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for quote in part.quotes %}
+                    <tr>
+                        <td><span class="mh-parts-store mh-parts-store--{{ quote.store_key }}">{{ quote.store_name }}</span></td>
+                        <td class="mh-parts-quote-title">{{ quote.product_title|default:quote.store_name }}</td>
+                        <td>
+                            <strong>{{ quote.price|persian_intcomma }}</strong> <small>تومان</small>
+                            {% if forloop.first %}<span class="mh-badge mh-badge--success mh-parts-rank">ارزان‌ترین</span>{% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ quote.product_url }}" class="mh-btn mh-btn-ghost mh-btn--sm" target="_blank" rel="noopener noreferrer">مشاهده</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="mh-form-hint">قیمتی ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mh-parts-quote-cards">
+            {% for quote in part.quotes %}
+            <article class="mh-parts-quote-card">
+                <div class="mh-parts-quote-card__top">
+                    <span class="mh-parts-store mh-parts-store--{{ quote.store_key }}">{{ quote.store_name }}</span>
+                    {% if forloop.first %}<span class="mh-badge mh-badge--success">ارزان‌ترین</span>{% endif %}
+                </div>
+                <p>{{ quote.product_title|default:part.name }}</p>
+                <strong>{{ quote.price|persian_intcomma }} تومان</strong>
+                <a href="{{ quote.product_url }}" class="mh-btn mh-btn-primary mh-btn--sm" target="_blank" rel="noopener noreferrer">مشاهده در فروشگاه</a>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</article>

@@ -1,0 +1,231 @@
+/* Chat module — theme tokens mapped to MH light/dark */
+
+:root,
+html[data-mh-theme='light'] {
+  --chat-bg: #eef3f8;
+  --chat-surface: #ffffff;
+  --chat-border: #dfe6ef;
+  --chat-text: #1f2937;
+  --chat-muted: #64748b;
+  --chat-primary: #0ea5e9;
+  --chat-primary-dark: #0284c7;
+  --chat-row-hover: rgba(14, 165, 233, 0.06);
+  --chat-row-active: rgba(56, 189, 248, 0.14);
+  --chat-card-shadow: rgba(2, 6, 23, 0.06);
+  --chat-card-shadow-hover: rgba(2, 6, 23, 0.12);
+  --chat-avatar-border: #eaf2ff;
+  --chat-shell-deep: #0f172a;
+  --chat-shell-deep-alt: #111b2e;
+  --chat-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html[data-mh-theme='dark'] {
+  --chat-bg: #07111a;
+  --chat-surface: #0f1c2a;
+  --chat-border: rgba(148, 163, 184, 0.16);
+  --chat-text: #f1f5f9;
+  --chat-muted: #94a3b8;
+  --chat-primary: #38bdf8;
+  --chat-primary-dark: #0ea5e9;
+  --chat-row-hover: rgba(56, 189, 248, 0.08);
+  --chat-row-active: rgba(56, 189, 248, 0.16);
+  --chat-card-shadow: rgba(0, 0, 0, 0.35);
+  --chat-card-shadow-hover: rgba(0, 0, 0, 0.45);
+  --chat-avatar-border: rgba(148, 163, 184, 0.22);
+  --chat-shell-deep: #0f172a;
+  --chat-shell-deep-alt: #111b2e;
+}
+
+body.chat-themed-body {
+  background:
+    radial-gradient(900px 260px at 8% -8%, rgba(14, 165, 233, 0.18), transparent 60%),
+    radial-gradient(700px 230px at 88% -15%, rgba(2, 132, 199, 0.12), transparent 60%),
+    var(--chat-bg);
+  overflow: hidden;
+  height: 100dvh;
+  color: var(--chat-text);
+}
+
+html,
+body.chat-themed-body,
+body.chat-themed-body .pcoded-main-container,
+body.chat-themed-body .pcoded-wrapper,
+body.chat-themed-body .pcoded-content,
+body.chat-themed-body .pcoded-inner-content,
+body.chat-themed-body .page-header,
+body.chat-themed-body .main-body,
+body.chat-themed-body .page-wrapper {
+  min-height: 100dvh;
+  height: 100%;
+  overflow: hidden;
+}
+
+.chat-shell {
+  background: var(--chat-surface);
+  border: 1px solid var(--chat-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-shell--room {
+  height: 100%;
+  border-radius: 0;
+  background: var(--chat-shell-deep);
+  border: 0;
+}
+
+.chat-search-input {
+  height: 54px;
+}
+
+.chat-telegram-layout {
+  margin: 0;
+  height: 100%;
+}
+
+.chat-telegram-layout .chat-left,
+.chat-telegram-layout .chat-right {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.chat-room-input-bar {
+  padding-bottom: calc(0.75rem + var(--chat-safe-bottom));
+}
+
+html[data-mh-theme='dark'] body.chat-themed-body,
+html[data-mh-theme='dark'] .chat-themed-body {
+  background:
+    radial-gradient(900px 260px at 8% -8%, rgba(56, 189, 248, 0.12), transparent 60%),
+    radial-gradient(700px 230px at 88% -15%, rgba(14, 165, 233, 0.08), transparent 60%),
+    var(--chat-bg) !important;
+  color: var(--chat-text);
+}
+
+@media (max-width: 991.98px) {
+  .chat-telegram-root {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .chat-left,
+  .chat-right {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .chat-left {
+    flex-direction: column !important;
+  }
+
+  .chat-left .chat-tabs-vertical {
+    flex-direction: row !important;
+    align-items: center;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+    padding: 10px 12px !important;
+  }
+
+  .chat-left .chat-tabs-vertical,
+  .chat-left .chat-list-scroll {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .chat-left .chat-list-scroll {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    padding: 10px 12px calc(14px + var(--chat-safe-bottom)) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chat-right {
+    display: none !important;
+  }
+
+  .chat-telegram-root.chat-mobile-room-open .chat-left {
+    display: none !important;
+  }
+
+  .chat-telegram-root.chat-mobile-room-open .chat-right {
+    display: flex !important;
+  }
+
+  .chat-telegram-root.chat-mobile-room-open .chat-pane-back {
+    display: inline-flex;
+  }
+}
+
+.chat-theme-toggle-wrap {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.35rem 0.5rem 0;
+}
+
+html[data-mh-theme='dark'] .chat-card {
+  background: var(--chat-surface) !important;
+  border-color: var(--chat-border) !important;
+  box-shadow: 0 10px 25px var(--chat-card-shadow) !important;
+}
+
+html[data-mh-theme='dark'] .chat-card:hover {
+  box-shadow: 0 16px 40px var(--chat-card-shadow-hover) !important;
+}
+
+html[data-mh-theme='dark'] .chat-card-title {
+  color: var(--chat-text) !important;
+}
+
+html[data-mh-theme='dark'] .chat-room-avatar {
+  border-color: var(--chat-avatar-border) !important;
+}
+
+html[data-mh-theme='dark'] .chat-shell .table tbody tr:hover {
+  background: var(--chat-row-hover) !important;
+}
+
+html[data-mh-theme='dark'] .chat-shell .table tbody tr.chat-room-active {
+  background: var(--chat-row-active) !important;
+}
+
+html[data-mh-theme='dark'] .telegram-chat-table tbody tr:hover {
+  background: var(--chat-row-hover) !important;
+}
+
+html[data-mh-theme='dark'] .chat-telegram-root a,
+html[data-mh-theme='dark'] .chat-telegram-root .text-dark,
+html[data-mh-theme='dark'] #chat-panel-private .telegram-chat-table td,
+html[data-mh-theme='dark'] #chat-panel-group .telegram-chat-table td,
+html[data-mh-theme='dark'] #chat-panel-private .telegram-chat-table a,
+html[data-mh-theme='dark'] #chat-panel-group .telegram-chat-table a {
+  color: var(--chat-text) !important;
+}
+
+html[data-mh-theme='dark'] .chat-tab-btn {
+  background: var(--chat-surface);
+  border-color: var(--chat-border);
+  color: var(--chat-muted);
+}
+
+html[data-mh-theme='dark'] .chat-tab-btn.active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--chat-text);
+}
+
+html[data-mh-theme='dark'] .chat-unified-list-box,
+html[data-mh-theme='dark'] .tableFixHead.card {
+  background: var(--chat-surface) !important;
+  border-color: var(--chat-border) !important;
+}

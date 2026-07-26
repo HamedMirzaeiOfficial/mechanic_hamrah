@@ -559,18 +559,8 @@ body.mh-sheet-open {
   box-shadow: 0 12px 28px rgba(11, 31, 51, 0.34), 0 0 0 1px rgba(245, 158, 11, 0.25);
 }
 
-.mh-internal .mh-btn-primary i {
-  background: rgba(245, 158, 11, 0.22);
-  color: #fbbf24;
-}
-
 .mh-internal .mh-btn-ghost {
   color: #0b1f33;
-}
-
-.mh-internal .mh-btn-ghost i {
-  background: rgba(245, 158, 11, 0.12);
-  color: #d97706;
 }
 
 .mh-internal .mh-btn-ghost:hover {
@@ -582,11 +572,6 @@ body.mh-sheet-open {
 .mh-internal .mh-btn-outline {
   color: #0b1f33;
   border-color: rgba(11, 31, 51, 0.22);
-}
-
-.mh-internal .mh-btn-outline i {
-  background: rgba(11, 31, 51, 0.08);
-  color: #0b1f33;
 }
 
 .mh-internal .mh-btn-outline:hover {
@@ -750,10 +735,7 @@ body.mh-sheet-open {
   }
 
   .mh-topbar-actions .mh-btn i {
-    width: 1.1rem;
-    height: 1.1rem;
     font-size: 0.75rem;
-    border-radius: 0.4rem;
   }
 
   html[data-mh-theme='dark'] .mh-topbar-actions .mh-btn-primary {

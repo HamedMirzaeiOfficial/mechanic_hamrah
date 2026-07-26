@@ -30,46 +30,48 @@
 
 <div class="mh-card mh-card--elevated mb-3">
     <div class="mh-card-body">
-        <form class="mh-form mh-form--search" id="workshopSearchForm" onsubmit="return false;">
-            <div class="mh-form-group mh-form-group--grow">
-                <label for="cityFilter">شهر</label>
-                <input type="search" id="cityFilter" class="mh-form-control" placeholder="مثلاً تهران" autocomplete="off">
-            </div>
-            <div class="mh-form-group mh-form-group--grow">
-                <label for="citySearch">نام، آدرس یا تلفن</label>
-                <div class="mh-input-icon">
-                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                    <input type="search" id="citySearch" class="mh-form-control" placeholder="نام کارگاه یا محله" autocomplete="off">
+        <form class="mh-form mh-form--workshop-search" id="workshopSearchForm" onsubmit="return false;">
+            <div class="mh-workshop-filters">
+                <div class="mh-form-group mh-workshop-filters__city">
+                    <label for="cityFilter">شهر</label>
+                    <input type="search" id="cityFilter" class="mh-form-control" placeholder="مثلاً تهران" autocomplete="off">
                 </div>
-            </div>
-            <div class="mh-form-group">
-                <label for="serviceType">دسته کسب‌وکار</label>
-                <div class="mh-select">
-                    <select id="serviceType" class="mh-form-control">
-                        <option value="">همه دسته‌ها</option>
-                        {% for cat in business_categories %}
-                        <option value="{{ cat.slug }}">{{ cat.title }}</option>
-                        {% endfor %}
-                    </select>
-                    <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                <div class="mh-form-group mh-workshop-filters__query">
+                    <label for="citySearch">نام، آدرس یا تلفن</label>
+                    <div class="mh-input-icon">
+                        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="citySearch" class="mh-form-control" placeholder="نام کارگاه یا محله" autocomplete="off">
+                    </div>
                 </div>
-            </div>
-            <div class="mh-form-group">
-                <label for="sortBy">مرتب‌سازی</label>
-                <div class="mh-select">
-                    <select id="sortBy" class="mh-form-control">
-                        <option value="rating">بیشترین امتیاز</option>
-                        <option value="reviews">بیشترین نظر</option>
-                        <option value="name">نام (الفبا)</option>
-                    </select>
-                    <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                <div class="mh-form-group mh-workshop-filters__category">
+                    <label for="serviceType">دسته کسب‌وکار</label>
+                    <div class="mh-select">
+                        <select id="serviceType" class="mh-form-control">
+                            <option value="">همه دسته‌ها</option>
+                            {% for cat in business_categories %}
+                            <option value="{{ cat.slug }}">{{ cat.title }}</option>
+                            {% endfor %}
+                        </select>
+                        <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                    </div>
                 </div>
-            </div>
-            <div class="mh-form-group mh-form-group--action">
-                <label class="mh-form-label--hidden" for="searchBtn">جستجو</label>
-                <button type="button" class="mh-btn mh-btn-primary mh-btn--block" id="searchBtn">
-                    <i class="fas fa-search"></i> جستجو
-                </button>
+                <div class="mh-form-group mh-workshop-filters__sort">
+                    <label for="sortBy">مرتب‌سازی</label>
+                    <div class="mh-select">
+                        <select id="sortBy" class="mh-form-control">
+                            <option value="rating">بیشترین امتیاز</option>
+                            <option value="reviews">بیشترین نظر</option>
+                            <option value="name">نام (الفبا)</option>
+                        </select>
+                        <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                    </div>
+                </div>
+                <div class="mh-form-group mh-workshop-filters__action">
+                    <label class="mh-form-label--hidden" for="searchBtn">جستجو</label>
+                    <button type="button" class="mh-btn mh-btn-primary mh-btn--block" id="searchBtn">
+                        <i class="fas fa-search"></i> جستجو
+                    </button>
+                </div>
             </div>
         </form>
     </div>
@@ -113,6 +115,14 @@
         oil: 'fa-oil-can',
         mechanic: 'fa-wrench',
         both: 'fa-screwdriver-wrench',
+    };
+
+    const bookServiceMeta = {
+        oil: { icon: 'fa-oil-can', hint: 'روغن، فیلتر و سرویس دوره‌ای' },
+        brake: { icon: 'fa-compact-disc', hint: 'لنت، دیسک و سیستم ترمز' },
+        diag: { icon: 'fa-microchip', hint: 'خطا، چراغ هشدار و دیاگ' },
+        general: { icon: 'fa-wrench', hint: 'تعمیرات و سرویس عمومی' },
+        other: { icon: 'fa-ellipsis', hint: 'سایر درخواست‌ها' },
     };
 
     let debounceTimer = null;
@@ -170,55 +180,163 @@
         if (!canReview) return '';
         const selected = item.my_review ? item.my_review.rating : '';
         const commentValue = item.my_review ? (item.my_review.comment || '') : '';
-        const submitLabel = item.my_review ? 'به‌روزرسانی نظر' : 'ثبت نظر';
+        const submitLabel = item.my_review ? 'به‌روزرسانی' : 'ثبت نظر';
         return `
-            <div class="mh-workshop-card__review" data-workshop-id="${item.id}">
-                <label>امتیاز شما</label>
-                <select class="mh-form-control mh-form-control--sm review-rating">
-                    <option value="">انتخاب امتیاز</option>
-                    <option value="5" ${selected == 5 ? 'selected' : ''}>۵ — عالی</option>
-                    <option value="4" ${selected == 4 ? 'selected' : ''}>۴ — خوب</option>
-                    <option value="3" ${selected == 3 ? 'selected' : ''}>۳ — متوسط</option>
-                    <option value="2" ${selected == 2 ? 'selected' : ''}>۲ — ضعیف</option>
-                    <option value="1" ${selected == 1 ? 'selected' : ''}>۱ — بد</option>
-                </select>
-                <textarea class="mh-form-control review-comment" rows="2" placeholder="نظر شما (اختیاری)">${commentValue}</textarea>
-                <button type="button" class="mh-btn mh-btn-ghost mh-btn--sm review-submit">
-                    <i class="fas fa-pen"></i> ${submitLabel}
-                </button>
-            </div>
+            <section class="mh-workshop-card__panel mh-workshop-card__review" data-workshop-id="${item.id}" aria-label="ثبت نظر">
+                <header class="mh-workshop-card__panel-head">
+                    <i class="fas fa-star" aria-hidden="true"></i>
+                    <span>امتیاز و نظر شما</span>
+                </header>
+                <div class="mh-workshop-card__review-grid">
+                    <div class="mh-form-group">
+                        <label for="review-rating-${item.id}">امتیاز</label>
+                        <div class="mh-select mh-select--rating">
+                            <select id="review-rating-${item.id}" class="mh-form-control mh-form-control--sm review-rating">
+                                <option value="">انتخاب امتیاز</option>
+                                <option value="5" data-label="عالی" ${selected == 5 ? 'selected' : ''}>۵ — عالی</option>
+                                <option value="4" data-label="خوب" ${selected == 4 ? 'selected' : ''}>۴ — خوب</option>
+                                <option value="3" data-label="متوسط" ${selected == 3 ? 'selected' : ''}>۳ — متوسط</option>
+                                <option value="2" data-label="ضعیف" ${selected == 2 ? 'selected' : ''}>۲ — ضعیف</option>
+                                <option value="1" data-label="بد" ${selected == 1 ? 'selected' : ''}>۱ — بد</option>
+                            </select>
+                            <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                    </div>
+                    <div class="mh-form-group mh-workshop-card__review-comment">
+                        <label for="review-comment-${item.id}">نظر (اختیاری)</label>
+                        <textarea id="review-comment-${item.id}" class="mh-form-control review-comment" rows="2" placeholder="تجربه خود را بنویسید…">${commentValue}</textarea>
+                    </div>
+                    <div class="mh-workshop-card__review-action">
+                        <button type="button" class="mh-btn mh-btn-primary mh-btn--sm review-submit">
+                            <i class="fas fa-pen"></i> ${submitLabel}
+                        </button>
+                    </div>
+                </div>
+            </section>
         `;
     }
 
-    function renderBookForm(item) {
+    function renderBookToggle(item) {
+        if (!canBook) return '';
+        return `
+            <button type="button"
+                    class="mh-btn mh-btn-primary mh-btn--sm book-toggle"
+                    data-workshop-id="${item.id}"
+                    aria-expanded="false"
+                    aria-controls="book-drawer-${item.id}">
+                <i class="fas fa-calendar-plus"></i> رزرو نوبت
+            </button>
+        `;
+    }
+
+    function renderBookDrawer(item) {
         if (!canBook) return '';
         const vehicleOpts = vehicleOptions.length
             ? vehicleOptions.map(v => `<option value="${v.id}">${v.label}</option>`).join('')
-            : '<option value="">خودرویی ثبت نشده</option>';
-        const serviceOpts = serviceTypes.map(s => `<option value="${s.value}">${s.label}</option>`).join('');
+            : '<option value="" disabled>خودرویی ثبت نشده</option>';
+        const serviceChips = serviceTypes.map((s, index) => {
+            const meta = bookServiceMeta[s.value] || { icon: 'fa-screwdriver-wrench', hint: '' };
+            return `
+                <label class="mh-cat-chip mh-book-chip">
+                    <input type="radio"
+                           name="book-service-${item.id}"
+                           class="book-service"
+                           value="${s.value}"
+                           ${index === 0 ? 'checked' : ''}>
+                    <span class="mh-cat-chip__face">
+                        <span class="mh-cat-chip__icon" aria-hidden="true"><i class="fas ${meta.icon}"></i></span>
+                        <span class="mh-cat-chip__text">
+                            ${s.label}
+                            ${meta.hint ? `<small>${meta.hint}</small>` : ''}
+                        </span>
+                        <span class="mh-cat-chip__tick" aria-hidden="true"><i class="fas fa-check"></i></span>
+                    </span>
+                </label>
+            `;
+        }).join('');
         return `
-            <div class="mh-workshop-card__book" data-workshop-id="${item.id}">
-                <button type="button" class="mh-btn mh-btn-primary mh-btn--sm book-toggle">
-                    <i class="fas fa-calendar-plus"></i> رزرو نوبت
-                </button>
-                <div class="mh-workshop-card__book-form" hidden>
-                    <label>نوع خدمت</label>
-                    <select class="mh-form-control mh-form-control--sm book-service">${serviceOpts}</select>
-                    <label class="mt-2">تاریخ (شمسی)</label>
-                    <input type="text" class="mh-form-control mh-form-control--sm book-date mh-jalali-date" data-jdp placeholder="۱۴۰۴/۰۶/۰۵" autocomplete="off" dir="ltr">
-                    <label class="mt-2">ساعت (اختیاری)</label>
-                    <input type="text" class="mh-form-control mh-form-control--sm book-time" placeholder="۱۰:۳۰" dir="ltr">
-                    <label class="mt-2">خودرو</label>
-                    <select class="mh-form-control mh-form-control--sm book-vehicle">
-                        <option value="">بدون انتخاب</option>
-                        ${vehicleOpts}
-                    </select>
-                    <label class="mt-2">توضیحات</label>
-                    <textarea class="mh-form-control book-notes" rows="2" placeholder="اختیاری"></textarea>
-                    <button type="button" class="mh-btn mh-btn-primary mh-btn--sm mt-2 book-submit">
+            <div class="mh-workshop-card__book-drawer"
+                 id="book-drawer-${item.id}"
+                 data-workshop-id="${item.id}"
+                 hidden>
+                <header class="mh-book-drawer__head">
+                    <div class="mh-book-drawer__title">
+                        <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                        <div>
+                            <strong>درخواست نوبت</strong>
+                            <span>زمان، خدمت و خودرو را مشخص کنید</span>
+                        </div>
+                    </div>
+                    <button type="button" class="mh-book-drawer__close book-toggle" aria-label="بستن فرم رزرو">
+                        <i class="fas fa-xmark"></i>
+                    </button>
+                </header>
+                <div class="mh-book-drawer__body">
+                    <section class="mh-book-section" aria-labelledby="book-service-${item.id}">
+                        <h4 class="mh-book-section__title" id="book-service-${item.id}">
+                            <i class="fas fa-screwdriver-wrench"></i> نوع خدمت
+                        </h4>
+                        <div class="mh-cat-chip-grid mh-book-chip-grid">${serviceChips}</div>
+                    </section>
+                    <section class="mh-book-section" aria-labelledby="book-schedule-${item.id}">
+                        <h4 class="mh-book-section__title" id="book-schedule-${item.id}">
+                            <i class="fas fa-clock"></i> زمان مراجعه
+                        </h4>
+                        <div class="mh-book-section__row">
+                            <div class="mh-form-group">
+                                <label for="book-date-${item.id}">تاریخ (شمسی)</label>
+                                <input type="text"
+                                       id="book-date-${item.id}"
+                                       class="mh-form-control mh-form-control--sm book-date mh-jalali-date"
+                                       data-jdp
+                                       placeholder="۱۴۰۴/۰۶/۰۵"
+                                       autocomplete="off"
+                                       dir="ltr">
+                            </div>
+                            <div class="mh-form-group">
+                                <label for="book-time-${item.id}">ساعت (اختیاری)</label>
+                                <input type="text"
+                                       id="book-time-${item.id}"
+                                       class="mh-form-control mh-form-control--sm book-time"
+                                       placeholder="۱۰:۳۰"
+                                       dir="ltr">
+                            </div>
+                        </div>
+                    </section>
+                    <section class="mh-book-section" aria-labelledby="book-vehicle-${item.id}">
+                        <h4 class="mh-book-section__title" id="book-vehicle-${item.id}">
+                            <i class="fas fa-car"></i> خودرو
+                        </h4>
+                        <div class="mh-form-group">
+                            <label for="book-vehicle-${item.id}" class="mh-form-label--hidden">خودرو</label>
+                            <div class="mh-select">
+                                <select id="book-vehicle-${item.id}" class="mh-form-control mh-form-control--sm book-vehicle">
+                                    <option value="">بدون انتخاب</option>
+                                    ${vehicleOpts}
+                                </select>
+                                <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="mh-book-section" aria-labelledby="book-notes-${item.id}">
+                        <h4 class="mh-book-section__title" id="book-notes-${item.id}">
+                            <i class="fas fa-comment-dots"></i> توضیحات
+                        </h4>
+                        <div class="mh-form-group">
+                            <label for="book-notes-${item.id}" class="mh-form-label--hidden">توضیحات</label>
+                            <textarea id="book-notes-${item.id}"
+                                      class="mh-form-control book-notes"
+                                      rows="2"
+                                      placeholder="مثلاً صدای غیرعادی موتور، تعویض لنت جلو…"></textarea>
+                        </div>
+                    </section>
+                </div>
+                <footer class="mh-book-drawer__actions">
+                    <button type="button" class="mh-btn mh-btn-ghost mh-btn--sm book-toggle">انصراف</button>
+                    <button type="button" class="mh-btn mh-btn-primary mh-btn--sm book-submit">
                         <i class="fas fa-paper-plane"></i> ثبت درخواست
                     </button>
-                </div>
+                </footer>
             </div>
         `;
     }
@@ -274,25 +392,62 @@
 
         searchResults.querySelectorAll('.book-toggle').forEach(btn => {
             btn.addEventListener('click', function () {
-                const form = btn.parentElement.querySelector('.mh-workshop-card__book-form');
-                form.hidden = !form.hidden;
-                if (!form.hidden && window.initMhJalaliDatepicker) {
-                    window.initMhJalaliDatepicker();
+                const card = btn.closest('.mh-workshop-card');
+                if (!card) return;
+                const workshopId = btn.dataset.workshopId || card.dataset.id;
+                const drawer = card.querySelector('.mh-workshop-card__book-drawer');
+                if (!drawer) return;
+
+                const willOpen = drawer.hidden;
+                searchResults.querySelectorAll('.mh-workshop-card__book-drawer').forEach(el => {
+                    if (el !== drawer) el.hidden = true;
+                });
+                searchResults.querySelectorAll('.book-toggle[aria-controls]').forEach(toggle => {
+                    toggle.classList.remove('is-active');
+                    toggle.setAttribute('aria-expanded', 'false');
+                });
+
+                drawer.hidden = !willOpen;
+                const mainToggle = card.querySelector(`.book-toggle[data-workshop-id="${workshopId}"]`);
+                if (mainToggle) {
+                    mainToggle.classList.toggle('is-active', willOpen);
+                    mainToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                }
+                card.classList.toggle('is-book-open', willOpen);
+
+                if (willOpen) {
+                    if (window.mhHideJalaliPicker) {
+                        window.mhHideJalaliPicker();
+                    } else if (window.jalaliDatepicker && typeof window.jalaliDatepicker.hide === 'function') {
+                        window.jalaliDatepicker.hide();
+                    }
+                    if (window.mhEnhanceSelects) window.mhEnhanceSelects(drawer);
+                    drawer.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                } else if (window.mhHideJalaliPicker) {
+                    window.mhHideJalaliPicker();
+                } else if (window.jalaliDatepicker && typeof window.jalaliDatepicker.hide === 'function') {
+                    window.jalaliDatepicker.hide();
                 }
             });
         });
 
         searchResults.querySelectorAll('.book-submit').forEach(btn => {
             btn.addEventListener('click', async function () {
-                const wrap = btn.closest('.mh-workshop-card__book');
+                const wrap = btn.closest('.mh-workshop-card__book-drawer');
+                const card = btn.closest('.mh-workshop-card');
                 const workshopId = wrap.dataset.workshopId;
+                const serviceInput = wrap.querySelector('.book-service:checked');
                 const payload = {
-                    service_type: wrap.querySelector('.book-service').value,
+                    service_type: serviceInput ? serviceInput.value : '',
                     preferred_date: wrap.querySelector('.book-date').value,
                     preferred_time: wrap.querySelector('.book-time').value,
                     customer_vehicle_id: wrap.querySelector('.book-vehicle').value || null,
                     notes: wrap.querySelector('.book-notes').value,
                 };
+                if (!payload.service_type) {
+                    notify('لطفاً نوع خدمت را انتخاب کنید.', 'warning');
+                    return;
+                }
                 if (!payload.preferred_date) {
                     notify('تاریخ را وارد کنید.', 'warning');
                     return;
@@ -310,7 +465,25 @@
                     });
                     const data = await res.json();
                     if (!res.ok) throw new Error(data.error || 'خطا');
-                    wrap.innerHTML = `<p class="mh-form-hint" style="color:#059669"><i class="fas fa-check"></i> ${data.message || 'نوبت ثبت شد.'} <a href="{% url 'tools:my-appointments' %}">مشاهده نوبت‌ها</a></p>`;
+                    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                        document.activeElement.blur();
+                    }
+                    if (window.mhHideJalaliPicker) {
+                        window.mhHideJalaliPicker();
+                    } else if (window.jalaliDatepicker && typeof window.jalaliDatepicker.hide === 'function') {
+                        window.jalaliDatepicker.hide();
+                    }
+                    wrap.innerHTML = `
+                        <div class="mh-book-drawer__success">
+                            <i class="fas fa-circle-check"></i>
+                            <div>
+                                <strong>${data.message || 'نوبت ثبت شد.'}</strong>
+                                <a href="{% url 'tools:my-appointments' %}">مشاهده نوبت‌ها</a>
+                            </div>
+                        </div>
+                    `;
+                    if (card) card.classList.remove('is-book-open');
+                    notify('نوبت ثبت شد', 'success');
                 } catch (err) {
                     notify(err.message || 'خطا در رزرو نوبت', 'error');
                     btn.disabled = false;
@@ -337,34 +510,43 @@
             const phoneLink = phoneDigits ? `tel:${phoneDigits}` : '#';
             return `
                 <article class="mh-workshop-card" data-id="${item.id}">
-                    <div class="mh-workshop-card__head">
-                        <span class="mh-workshop-card__icon" aria-hidden="true"><i class="fas ${icon}"></i></span>
-                        <div>
-                            <h3>${item.name}</h3>
-                            ${item.is_featured ? '<span class="mh-workshop-card__featured"><i class="fas fa-star"></i> ویژه</span>' : ''}
-                            <div class="mh-workshop-card__badges">${badges}</div>
-                            <div class="mh-workshop-card__rating-wrap">${renderRating(item)}</div>
+                    <div class="mh-workshop-card__body">
+                        <div class="mh-workshop-card__main">
+                            <div class="mh-workshop-card__head">
+                                <span class="mh-workshop-card__icon" aria-hidden="true"><i class="fas ${icon}"></i></span>
+                                <div class="mh-workshop-card__identity">
+                                    <div class="mh-workshop-card__title-row">
+                                        <h3>${item.name}</h3>
+                                        <div class="mh-workshop-card__rating-wrap">${renderRating(item)}</div>
+                                    </div>
+                                    <div class="mh-workshop-card__chips">
+                                        ${item.is_featured ? '<span class="mh-workshop-card__featured"><i class="fas fa-star"></i> ویژه</span>' : ''}
+                                        <div class="mh-workshop-card__badges">${badges}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <ul class="mh-workshop-card__meta">
+                                ${item.city ? `<li><i class="fas fa-city"></i><span>${item.city}${item.address ? ' — ' + item.address : ''}</span></li>` : (item.address ? `<li><i class="fas fa-location-dot"></i><span>${item.address}</span></li>` : '')}
+                                ${item.working_hours ? `<li><i class="fas fa-clock"></i><span>${item.working_hours}</span></li>` : ''}
+                                ${item.phone ? `<li><i class="fas fa-phone"></i><a href="${phoneLink}">${item.phone}</a></li>` : ''}
+                            </ul>
+                            <div class="mh-workshop-card__toolbar">
+                                ${item.phone ? `
+                                    <a href="${phoneLink}" class="mh-btn mh-btn-ghost mh-btn--sm">
+                                        <i class="fas fa-phone-volume"></i> تماس
+                                    </a>
+                                ` : ''}
+                                ${renderBookToggle(item)}
+                            </div>
                         </div>
+                        ${canReview ? `<aside class="mh-workshop-card__aside">${renderReviewForm(item)}</aside>` : ''}
                     </div>
-                    <ul class="mh-workshop-card__meta">
-                        ${item.city ? `<li><i class="fas fa-city"></i><span>${item.city}</span></li>` : ''}
-                        ${item.address ? `<li><i class="fas fa-location-dot"></i><span>${item.address}</span></li>` : ''}
-                        ${item.working_hours ? `<li><i class="fas fa-clock"></i><span>${item.working_hours}</span></li>` : ''}
-                        ${item.phone ? `<li><i class="fas fa-phone"></i><a href="${phoneLink}">${item.phone}</a></li>` : ''}
-                    </ul>
-                    <div class="mh-workshop-card__actions d-flex flex-wrap gap-2">
-                        ${item.phone ? `
-                            <a href="${phoneLink}" class="mh-btn mh-btn-ghost mh-btn--sm">
-                                <i class="fas fa-phone-volume"></i> تماس
-                            </a>
-                        ` : ''}
-                    </div>
-                    ${renderBookForm(item)}
-                    ${renderReviewForm(item)}
+                    ${renderBookDrawer(item)}
                 </article>
             `;
         }).join('');
         bindCardActions();
+        if (window.mhEnhanceSelects) window.mhEnhanceSelects(searchResults);
     }
 
     async function runSearch() {

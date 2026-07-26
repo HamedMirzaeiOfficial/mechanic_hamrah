@@ -35,8 +35,8 @@
         <a href="{% url 'workshop:onboarding' %}" class="mh-btn mh-btn-primary mh-btn--sm">ادامه راه‌اندازی</a>
     </div>
     <div class="mh-card-body">
-        <div class="progress mb-3" style="height:8px;border-radius:999px;background:#e2e8f0">
-            <div style="width:{{ onboarding.percent }}%;height:100%;background:linear-gradient(90deg,#0B1F33,#f59e0b);border-radius:999px"></div>
+        <div class="mh-onboarding-progress mb-3" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ onboarding.percent }}" aria-label="پیشرفت راه‌اندازی کارگاه">
+            <div class="mh-onboarding-progress__fill" style="width:{{ onboarding.percent }}%"></div>
         </div>
         <ul class="mh-onboard-checklist">
             <li class="{% if onboarding.profile %}is-done{% endif %}">اطلاعات کارگاه{% if not onboarding.profile %} — <a href="{% url 'workshop:settings' %}">تکمیل</a>{% endif %}</li>

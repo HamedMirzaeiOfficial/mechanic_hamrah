@@ -38,11 +38,14 @@
         <h2><i class="fas fa-tags" style="color:var(--mh-primary);margin-left:0.5rem;"></i> قیمت‌های آنلاین سرویس‌های ثابت</h2>
         <label class="mh-inline-filter">
             <span>نوع خودرو</span>
-            <select id="onlinePriceVehicle" class="mh-form-control mh-form-control--sm">
-                {% for key, label in vehicle_labels.items %}
-                <option value="{{ key }}">{{ label }}</option>
-                {% endfor %}
-            </select>
+            <div class="mh-select mh-select--compact">
+                <select id="onlinePriceVehicle" class="mh-form-control mh-form-control--sm">
+                    {% for key, label in vehicle_labels.items %}
+                    <option value="{{ key }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+            </div>
         </label>
     </div>
     <div class="mh-card-body p-0">
@@ -70,6 +73,16 @@
                 </tbody>
             </table>
         </div>
+    </div>
+</div>
+
+<div class="mh-card mt-3">
+    <div class="mh-card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <p class="mb-0 mh-form-hint">
+            <i class="fas fa-search"></i>
+            به دنبال قطعه خاص هستید؟
+            <a href="{% url 'tools:parts-search' %}">جستجوی قیمت قطعه از چند فروشگاه آنلاین</a>
+        </p>
     </div>
 </div>
 

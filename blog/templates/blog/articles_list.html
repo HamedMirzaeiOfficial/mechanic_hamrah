@@ -5,12 +5,12 @@
 
 {% block content %}
 
-{% include 'intro/includes/mh_page_hero.html' with page_title=page_title page_tag=page_tag page_desc=page_desc %}
+{% include 'intro/includes/mh_page_hero.html' with page_title=page_title page_tag=page_tag page_desc=page_desc hero_wide=True %}
 
 <section class="mh-section mh-section-alt">
-    <div class="container">
+    <div class="container mh-container--blog">
         <div class="mh-blog-audience-switch mb-4">
-            <a href="{% url other_audience_url %}" class="mh-btn mh-btn-ghost mh-btn-sm">
+            <a href="{% url other_audience_url %}" class="mh-link-back">
                 <i class="fas fa-arrow-left"></i>
                 {{ other_audience_label }}
             </a>
@@ -19,7 +19,7 @@
         {% if articles %}
         <div class="mh-blog-grid">
             {% for item in articles %}
-            <a href="{{ item.get_absolute_url }}" class="mh-blog-card wow animate__animated animate__fadeInUp">
+            <a href="{{ item.get_absolute_url }}" class="mh-blog-card">
                 <div class="mh-blog-img">
                     {% if item.thumbnail %}
                     <img src="{{ item.thumbnail.url }}" loading="lazy" alt="{{ item.title }}">
@@ -54,7 +54,7 @@
             {% include 'intro/includes/mh_pagination.html' %}
         </div>
         {% else %}
-        <div class="mh-empty-state wow animate__animated animate__fadeInUp">
+        <div class="mh-empty-state">
             <div class="mh-empty-icon"><i class="fas fa-newspaper"></i></div>
             <h3>هنوز مقاله‌ای در این بخش منتشر نشده</h3>
             <p>به زودی مطالب آموزشی مرتبط در اینجا قرار می‌گیرد.</p>
@@ -67,8 +67,4 @@
     </div>
 </section>
 
-{% endblock %}
-
-{% block javascripts %}
-<script>new WOW().init();</script>
 {% endblock %}

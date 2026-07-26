@@ -1,4 +1,4 @@
-from django.http import JsonResponse
+from django.http import JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.contrib import messages
 from django.urls import reverse_lazy
@@ -19,6 +19,7 @@ from .forms import (
 )
 from . import services
 from . import ai_services
+from . import part_services
 
 
 class ToolsIndexView(MhToolsUserMixin, generic.TemplateView):
@@ -61,6 +62,52 @@ class PriceEstimateView(_CalculatorMixin, generic.FormView):
         )
         context = self.get_context_data(form=form, result=result)
         return self.render_to_response(context)
+
+
+class PartsSearchView(_CalculatorMixin, generic.TemplateView):
+    template_name = 'tools/parts_search.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'جستجوی قیمت قطعه'
+        context['active_nav'] = 'parts-search'
+        context['popular_parts'] = part_services.get_popular_parts(limit=10)
+        initial_query = self.request.GET.get('q', '').strip()
+        context['initial_query'] = initial_query
+        if initial_query:
+            results, source = part_services.search_parts(initial_query, limit=12)
+            context['search_results'] = results
+            context['search_source'] = source
+        else:
+            context['search_results'] = []
+            context['search_source'] = None
+        slug = self.request.GET.get('part', '').strip()
+        if slug:
+            context['selected_part'] = part_services.get_part_by_slug(slug)
+        else:
+            context['selected_part'] = None
+        return context
+
+
+class PartsSearchAjaxView(MhToolsUserMixin, generic.View):
+    def get(self, request):
+        query = request.GET.get('q', '').strip()
+        slug = request.GET.get('slug', '').strip()
+        search_id = request.GET.get('sid', '').strip()
+        if slug:
+            part = part_services.get_part_by_slug(slug, search_id=search_id or None)
+            if not part:
+                return JsonResponse({'error': 'قطعه یافت نشد.'}, status=404)
+            return JsonResponse({'part': part})
+
+        results, source = part_services.search_parts(query, limit=12)
+        return JsonResponse({
+            'results': results,
+            'count': len(results),
+            'query': query,
+            'source': source or ('torob' if results and results[0].get('torob_live') else 'catalog'),
+            'torob_error': source == 'torob_captcha',
+        })
 
 
 class OilIntervalView(_CalculatorMixin, generic.FormView):
@@ -536,6 +583,7 @@ class ObdGuideView(_CalculatorMixin, generic.FormView):
             initial['query'] = q
         return initial
 
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'راهنمای هوشمند OBD و چراغ هشدار'
@@ -543,37 +591,80 @@ class ObdGuideView(_CalculatorMixin, generic.FormView):
         context['ai_error'] = kwargs.get('ai_error')
         context['sample_codes'] = services.get_obd_codes()[:6]
         context['sample_lights'] = services.get_warning_lights()
+        context['auto_query'] = (self.request.GET.get('q') or '').strip()
+        context['obd_stream_url'] = reverse_lazy('tools:ai-obd-stream')
         return context
 
-    def get(self, request, *args, **kwargs):
-        q = (request.GET.get('q') or '').strip()
-        if q:
-            form = self.get_form_class()(data={'query': q})
-            if form.is_valid():
-                return self.form_valid(form)
-            return self.render_to_response(self.get_context_data(form=form))
-        return super().get(request, *args, **kwargs)
 
     def form_valid(self, form):
+        query = form.cleaned_data['query']
+        from urllib.parse import quote
+        return redirect(f'{self.request.path}?q={quote(query)}')
+
+
+
+class ObdGuideStreamView(MhToolsUserMixin, generic.View):
+    """Server-Sent Events stream for live OBD / warning explanations."""
+
+    def get(self, request):
+        import json
+        import time
+
+        query = (request.GET.get('q') or '').strip()
+        form = ObdGuideForm(data={'query': query})
+        if not form.is_valid():
+            return JsonResponse({'error': 'عبارت جستجو نامعتبر است.'}, status=400)
+
         rate_key = (
-            f'user:{self.request.user.pk}'
-            if self.request.user.is_authenticated
-            else f'ip:{self.request.META.get("REMOTE_ADDR", "anon")}'
+            f'user:{request.user.pk}'
+            if request.user.is_authenticated
+            else f'ip:{request.META.get("REMOTE_ADDR", "anon")}'
         )
         ok, err = ai_services.check_rate_limit(rate_key)
         if not ok:
-            return self.render_to_response(self.get_context_data(form=form, ai_error=err))
+            return JsonResponse({'error': err}, status=429)
 
-        result = ai_services.explain_obd_or_warning(form.cleaned_data['query'])
-        ai_services.log_ai_event(
-            'ai_obd',
-            user=self.request.user if self.request.user.is_authenticated else None,
-            metadata={
-                'query': form.cleaned_data['query'][:80],
-                'best_key': (result.get('best') or {}).get('key'),
-                'source': result.get('source'),
-            },
-        )
-        return self.render_to_response(
-            self.get_context_data(form=form, result=result),
-        )
+        cleaned = form.cleaned_data['query']
+
+        def sse(event, payload):
+            return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+        def event_stream():
+            yield sse('status', {'message': 'در حال جستجوی کد و چراغ…'})
+            time.sleep(0.04)
+
+            result = ai_services.explain_obd_or_warning(cleaned, include_llm=False)
+            yield sse('result', result)
+            time.sleep(0.04)
+
+            yield sse('status', {'message': 'در حال آماده‌سازی توضیح تکمیلی…'})
+            note = ai_services.stream_llm_guide_note(cleaned, result['matches'][:3])
+            if note:
+                buf = ''
+                for ch in note:
+                    buf += ch
+                    if len(buf) >= 8 or ch in '،.؟! \n':
+                        yield sse('llm_chunk', {'text': buf})
+                        buf = ''
+                        time.sleep(0.018)
+                if buf:
+                    yield sse('llm_chunk', {'text': buf})
+                result['llm_note'] = note
+                result['source'] = 'catalog-rag+llm'
+
+            ai_services.log_ai_event(
+                'ai_obd',
+                user=request.user if request.user.is_authenticated else None,
+                metadata={
+                    'query': cleaned[:80],
+                    'best_key': (result.get('best') or {}).get('key'),
+                    'source': result.get('source'),
+                    'stream': True,
+                },
+            )
+            yield sse('done', {'source': result.get('source')})
+
+        response = StreamingHttpResponse(event_stream(), content_type='text/event-stream')
+        response['Cache-Control'] = 'no-cache'
+        response['X-Accel-Buffering'] = 'no'
+        return response

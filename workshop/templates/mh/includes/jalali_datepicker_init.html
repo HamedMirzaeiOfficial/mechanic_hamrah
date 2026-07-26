@@ -1,0 +1,59 @@
+<script>
+    (function () {
+        function mhNormalizeJdpAscii(input) {
+            if (!input || !input.value) return;
+            input.value = input.value.replace(/[۰-۹]/g, function (ch) {
+                return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(ch));
+            });
+        }
+
+        function mhPatchJdpShow() {
+            if (typeof jalaliDatepicker === 'undefined') return;
+            var show = jalaliDatepicker.show;
+            if (typeof show !== 'function' || show.__mhAsciiWrapped) return;
+            jalaliDatepicker.show = function (input) {
+                mhNormalizeJdpAscii(input);
+                var result = show.call(this, input);
+                if (window.initMhJalaliSelectSkin) {
+                    window.initMhJalaliSelectSkin();
+                }
+                return result;
+            };
+            jalaliDatepicker.show.__mhAsciiWrapped = true;
+        }
+
+        function initMhJalaliDatepicker() {
+            if (typeof jalaliDatepicker === 'undefined') return;
+            window.__mhJdpPersianDigits = true;
+            if (!window.__mhJdpWatchStarted) {
+                jalaliDatepicker.startWatch({
+                    changeMonthRotateYear: true,
+                    zIndex: 2600,
+                    separatorChar: '/',
+                    persianDigits: true,
+                    showTodayBtn: true,
+                    showEmptyBtn: true,
+                    showCloseBtn: true,
+                    useDropDownYears: true,
+                    autoReadOnlyInput: true,
+                    autoShow: false,
+                });
+                window.__mhJdpWatchStarted = true;
+            }
+            if (window.bootMhJalaliPicker) {
+                window.bootMhJalaliPicker();
+            } else {
+                mhPatchJdpShow();
+                if (window.initMhJalaliSelectSkin) {
+                    window.initMhJalaliSelectSkin();
+                }
+            }
+            if (window.initMhMobileKeyboardGuard) {
+                window.initMhMobileKeyboardGuard();
+            }
+        }
+
+        window.initMhJalaliDatepicker = initMhJalaliDatepicker;
+        initMhJalaliDatepicker();
+    })();
+</script>

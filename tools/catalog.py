@@ -39,6 +39,16 @@ TOOLS = [
         'url_name': 'tools:price-estimate',
     },
     {
+        'slug': 'parts-search',
+        'title': 'جستجوی قیمت قطعه',
+        'description': 'مقایسه قیمت قطعه از ترب، دیجی‌کالا و فروشگاه‌های آنلاین',
+        'category': 'calc',
+        'icon': 'search',
+        'color': 'indigo',
+        'status': 'live',
+        'url_name': 'tools:parts-search',
+    },
+    {
         'slug': 'oil-interval',
         'title': 'محاسبه تعویض روغن',
         'description': 'زمان بعدی تعویض روغن بر اساس کیلومتر',
@@ -195,6 +205,7 @@ CUSTOMER_FEATURED_SLUGS = [
     'ai-symptom',
     'ai-obd-guide',
     'price-estimate',
+    'parts-search',
     'oil-interval',
     'tire-pressure',
     'fuel-consumption',
@@ -204,6 +215,7 @@ CUSTOMER_FEATURED_SLUGS = [
 ]
 
 WORKSHOP_FEATURED_SLUGS = [
+    'parts-search',
     'parts-markup',
     'labor-cost',
     'obd-codes',

@@ -24,7 +24,15 @@
     <div class="mh-card-header">
         <h2>اقلام سرویس</h2>
         <div class="mh-checklist-progress-wrap">
-            <div class="mh-checklist-progress-bar" aria-hidden="true">
+            <div
+                class="mh-checklist-progress-bar"
+                id="checklistProgressBarWrap"
+                role="progressbar"
+                aria-valuemin="0"
+                aria-valuemax="{{ items|length }}"
+                aria-valuenow="0"
+                aria-labelledby="checklistProgress"
+            >
                 <div class="mh-checklist-progress-bar__fill" id="checklistProgressBar"></div>
             </div>
             <span class="mh-checklist-progress" id="checklistProgress">۰ از {{ items|length }}</span>
@@ -34,7 +42,7 @@
         <div class="mh-checklist-periods">
             <div class="mh-checklist-period-toolbar">
                 <div class="mh-select">
-                    <select class="mh-form-control" id="periodSelect" aria-label="انتخاب دوره سرویس"></select>
+                    <select class="mh-form-control" id="periodSelect" name="period" aria-label="انتخاب دوره سرویس"></select>
                     <span class="mh-select__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
                 </div>
                 <button type="button" class="mh-btn mh-btn-primary" id="toggleNewPeriodBtn">
@@ -50,13 +58,13 @@
                     <div class="col-md-4">
                         <div class="mh-form-group mb-0">
                             <label for="newPeriodTitle">عنوان دوره</label>
-                            <input type="text" id="newPeriodTitle" class="mh-form-control" placeholder="مثلاً دوره ۲">
+                            <input type="text" id="newPeriodTitle" name="period_title" class="mh-form-control" placeholder="مثلاً دوره ۲">
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="mh-form-group mb-0">
                             <label for="newPeriodKm">کیلومتر شروع</label>
-                            <input type="number" id="newPeriodKm" class="mh-form-control" min="0" placeholder="مثلاً ۸۵۰۰۰">
+                            <input type="number" id="newPeriodKm" name="period_km" class="mh-form-control" min="0" placeholder="مثلاً ۸۵۰۰۰">
                         </div>
                     </div>
                     <div class="col-md-4">
@@ -84,7 +92,7 @@
 
         <div class="mh-checklist" id="checklistItems">
             {% for item in items %}
-            <label class="mh-checklist-item" data-id="{{ item.id }}">
+            <label class="mh-checklist-item" data-id="{{ item.id }}" role="checkbox" aria-checked="false" tabindex="0">
                 <input type="checkbox" class="mh-checklist-input">
                 <span class="mh-checklist-check"><i class="fas fa-check"></i></span>
                 <span class="mh-checklist-body">
@@ -116,16 +124,25 @@
     const startNextFromBanner = document.getElementById('startNextFromBanner');
     const progress = document.getElementById('checklistProgress');
     const progressBar = document.getElementById('checklistProgressBar');
+    const progressBarWrap = document.getElementById('checklistProgressBarWrap');
     const inputs = document.querySelectorAll('.mh-checklist-input');
     const items = document.querySelectorAll('.mh-checklist-item');
 
-    const formatNum = n => {
-        const num = Number(n);
-        if (!Number.isFinite(num)) return String(n);
-        const negative = num < 0;
-        const digits = String(Math.trunc(Math.abs(num)));
-        return (negative ? '-' : '') + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    };
+    const formatFaNum = n => (
+        typeof window.mhFormatFaNumber === 'function' ? window.mhFormatFaNumber(n) : String(n)
+    );
+
+    function notify(message, type) {
+        if (typeof window.mhNotify === 'function') {
+            window.mhNotify(message, type || 'info');
+        }
+    }
+
+    function refreshPeriodSelect() {
+        if (typeof window.mhRefreshSelect === 'function') {
+            window.mhRefreshSelect(periodSelect);
+        }
+    }
 
     function emptyChecks() {
         const checks = {};
@@ -138,7 +155,7 @@
     }
 
     function defaultTitle(count) {
-        return 'دوره ' + count;
+        return 'دوره ' + formatFaNum(count);
     }
 
     function todayJalali() {
@@ -233,6 +250,7 @@
             periodSelect.appendChild(opt);
         });
         periodSelect.value = data.activePeriodId;
+        refreshPeriodSelect();
     }
 
     function renderPeriodMeta(period) {
@@ -241,7 +259,7 @@
             periodMeta.innerHTML += '<span class="mh-checklist-period-chip"><i class="fas fa-calendar"></i> شروع: ' + period.startedAt + '</span>';
         }
         if (period.km != null && period.km !== '') {
-            periodMeta.innerHTML += '<span class="mh-checklist-period-chip"><i class="fas fa-gauge"></i> ' + formatNum(period.km) + ' km</span>';
+            periodMeta.innerHTML += '<span class="mh-checklist-period-chip"><i class="fas fa-gauge"></i> ' + formatFaNum(period.km) + ' کیلومتر</span>';
         }
         if (period.completedAt) {
             periodMeta.innerHTML += '<span class="mh-checklist-period-chip mh-checklist-period-chip--done"><i class="fas fa-check"></i> تکمیل: ' + period.completedAt + '</span>';
@@ -267,6 +285,7 @@
             if (!row) return;
             const input = row.querySelector('.mh-checklist-input');
             input.checked = !!period.checks[id];
+            row.setAttribute('aria-checked', input.checked ? 'true' : 'false');
         });
 
         const complete = isPeriodComplete(period);
@@ -284,9 +303,13 @@
         const period = getActivePeriod();
         if (!period) return;
         const done = ITEM_IDS.filter(id => period.checks[id]).length;
-        progress.textContent = formatNum(done) + ' از ' + formatNum(TOTAL);
+        progress.textContent = formatFaNum(done) + ' از ' + formatFaNum(TOTAL);
         if (progressBar) {
             progressBar.style.width = TOTAL ? ((done / TOTAL) * 100) + '%' : '0%';
+        }
+        if (progressBarWrap) {
+            progressBarWrap.setAttribute('aria-valuenow', String(done));
+            progressBarWrap.setAttribute('aria-valuemax', String(TOTAL));
         }
     }
 
@@ -304,7 +327,9 @@
         kmInput.value = '';
         dateInput.value = todayJalali();
         newPeriodPanel.hidden = false;
-        titleInput.focus();
+        if (typeof newPeriodPanel.scrollIntoView === 'function') {
+            newPeriodPanel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
     }
 
     function closeNewPeriodPanel() {
@@ -330,6 +355,7 @@
         renderPeriodSelect();
         closeNewPeriodPanel();
         applyPeriodToUI();
+        notify('دوره جدید «' + period.title + '» شروع شد.', 'success');
     }
 
     periodSelect.addEventListener('change', () => switchPeriod(periodSelect.value));
@@ -339,7 +365,10 @@
             const period = getActivePeriod();
             if (!period || period.completedAt) return;
             const id = input.closest('.mh-checklist-item').dataset.id;
+            const row = input.closest('.mh-checklist-item');
             period.checks[id] = input.checked;
+            if (row) row.setAttribute('aria-checked', input.checked ? 'true' : 'false');
+            const wasComplete = !!period.completedAt;
             if (isPeriodComplete(period)) {
                 period.completedAt = period.completedAt || todayJalali();
             } else {
@@ -348,6 +377,9 @@
             saveData(data);
             renderPeriodSelect();
             applyPeriodToUI();
+            if (!wasComplete && period.completedAt) {
+                notify('دوره «' + period.title + '» تکمیل شد.', 'success');
+            }
         });
     });
 

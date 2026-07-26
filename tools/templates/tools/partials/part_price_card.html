@@ -1,0 +1,14 @@
+{% load humanize mh_jalali_tags %}
+<article class="mh-parts-card" data-part-slug="{{ part.slug }}"{% if part.torob_search_id %} data-torob-search-id="{{ part.torob_search_id }}"{% endif %} tabindex="0" role="button" aria-label="مشاهده قیمت {{ part.name }}">
+    <div class="mh-parts-card__head">
+        <h3>{% if part.torob_live %}<span class="mh-badge mh-badge--live">ترب</span> {% endif %}{{ part.name }}</h3>
+        {% if part.price_min %}
+        <span class="mh-parts-card__price">{{ part.price_min|persian_intcomma }} <small>تومان</small></span>
+        {% endif %}
+    </div>
+    <p class="mh-parts-card__meta">
+        {% if part.vehicle_models %}{{ part.vehicle_models }}{% endif %}
+        {% if part.quote_count %} · {{ part.quote_count|persian_digits }} فروشگاه{% endif %}
+    </p>
+    <span class="mh-parts-card__cta">مقایسه قیمت <i class="fas fa-chevron-left"></i></span>
+</article>

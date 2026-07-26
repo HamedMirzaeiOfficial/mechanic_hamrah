@@ -29,6 +29,7 @@ urlpatterns = [
     path('tools/', views.ToolsIndexAPIView.as_view(), name='tools'),
     path('tools/price-estimate/', views.PriceEstimateAPIView.as_view(), name='tools-price-estimate'),
     path('tools/service-prices/', views.OnlineServicePricesAPIView.as_view(), name='tools-service-prices'),
+    path('tools/parts-search/', views.PartsSearchAPIView.as_view(), name='tools-parts-search'),
     path('tools/oil-interval/', views.OilIntervalAPIView.as_view(), name='tools-oil-interval'),
     path('tools/tire-pressure/', views.TirePressureAPIView.as_view(), name='tools-tire-pressure'),
     path('tools/fuel-consumption/', views.FuelConsumptionAPIView.as_view(), name='tools-fuel-consumption'),

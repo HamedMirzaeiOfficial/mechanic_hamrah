@@ -220,6 +220,31 @@ class OnlineServicePricesAPIView(APIView):
         })
 
 
+class PartsSearchAPIView(APIView):
+    permission_classes = [IsMhToolsUser]
+
+    def get(self, request):
+        from tools import part_services
+
+        slug = request.query_params.get('slug', '').strip()
+        search_id = request.query_params.get('sid', '').strip()
+        if slug:
+            part = part_services.get_part_by_slug(slug, search_id=search_id or None)
+            if not part:
+                return Response({'error': 'قطعه یافت نشد.'}, status=404)
+            return Response({'part': part})
+
+        query = request.query_params.get('q', '').strip()
+        results, source = part_services.search_parts(query, limit=12)
+        return Response({
+            'results': results,
+            'count': len(results),
+            'query': query,
+            'source': source or ('torob' if results and results[0].get('torob_live') else 'catalog'),
+            'torob_error': source == 'torob_captcha',
+        })
+
+
 class OilIntervalAPIView(APIView):
     permission_classes = [IsMhToolsUser]
 

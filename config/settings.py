@@ -191,6 +191,40 @@ CHANNEL_LAYERS = {
     },
 }
 
+_redis_cache_url = os.environ.get('REDIS_CACHE_URL', os.environ.get('REDIS_URL', ''))
+if _redis_cache_url:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': _redis_cache_url.replace('/1', '/2') if _redis_cache_url.endswith('/1') else _redis_cache_url,
+            'KEY_PREFIX': 'mh',
+            'TIMEOUT': 300,
+        }
+    }
+else:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'mh-default',
+        }
+    }
+
+TOROB_API_BASE = os.getenv('TOROB_API_BASE', 'https://api.torob.com/v4/')
+TOROB_API_TIMEOUT = int(os.getenv('TOROB_API_TIMEOUT', '12'))
+TOROB_CACHE_TTL_SEARCH = int(os.getenv('TOROB_CACHE_TTL_SEARCH', '1800'))
+TOROB_CACHE_TTL_DETAILS = int(os.getenv('TOROB_CACHE_TTL_DETAILS', '3600'))
+TOROB_SYNC_MAX_OFFERS = int(os.getenv('TOROB_SYNC_MAX_OFFERS', '8'))
+TOROB_PART_SYNC_TTL = int(os.getenv('TOROB_PART_SYNC_TTL', '21600'))
+TOROB_MIN_REQUEST_INTERVAL = float(os.getenv('TOROB_MIN_REQUEST_INTERVAL', '1.5'))
+TOROB_PROXY = os.getenv('TOROB_PROXY', '')
+TOROB_STALE_CACHE_TTL = int(os.getenv('TOROB_STALE_CACHE_TTL', '604800'))
+TOROB_CAPTCHA_COOLDOWN = int(os.getenv('TOROB_CAPTCHA_COOLDOWN', '300'))
+TOROB_USER_AGENT = os.getenv(
+    'TOROB_USER_AGENT',
+    'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
+    '(KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36',
+)
+
 # Force chat transport to HTTP fallback (disable WS attempts) when needed.
 CHAT_FORCE_HTTP_FALLBACK = os.getenv('CHAT_FORCE_HTTP_FALLBACK', 'False').lower() in ('1', 'true', 'yes', 'on')
 

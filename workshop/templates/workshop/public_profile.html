@@ -133,8 +133,7 @@
 {% endblock %}
 
 {% block javascripts %}
-<script src="{% static 'plugins/jalalidatepicker/jalalidatepicker.min.js' %}"></script>
-<script src="{% static 'mh/js/jalali-datepicker.js' %}"></script>
+{% include 'mh/includes/jalali_datepicker_scripts.html' %}
 <script>
 (function () {
     function toast(msg, ok) {

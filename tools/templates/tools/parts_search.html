@@ -1,0 +1,324 @@
+{% extends 'mh/layouts/internal_base.html' %}
+{% load humanize mh_jalali_tags %}
+
+{% block sidebar_nav %}
+{% if request.user.is_verified_workshop_owner %}
+{% include 'mh/includes/workshop_sidebar_nav.html' %}
+{% else %}
+{% include 'mh/includes/tools_sidebar_nav.html' %}
+{% endif %}
+{% endblock %}
+
+{% block breadcrumb %}
+{% url 'tools:index' as tools_section_url %}
+{% include 'mh/includes/breadcrumb.html' with section_url=tools_section_url section_label='ابزارها' section_icon='fas fa-toolbox' current_label='جستجوی قیمت قطعه' current_icon='fas fa-tags' %}
+{% endblock %}
+
+{% block content %}
+<div class="mh-tool-page-head mh-tool-page-head--indigo">
+    <div class="mh-tool-page-head__icon" aria-hidden="true">
+        <i class="fas fa-tags"></i>
+    </div>
+    <div>
+        <h2>جستجوی قیمت قطعه</h2>
+        <p>مقایسه قیمت از ترب، دیجی‌کالا، اسنپ‌مارکت و باسلام + برآورد دستمزد نصب.</p>
+    </div>
+</div>
+
+<div class="mh-card mh-card--elevated mb-3">
+    <div class="mh-card-body">
+        <form class="mh-form mh-form--search" id="partsSearchForm" role="search" onsubmit="return false;">
+            <div class="mh-form-group mh-form-group--grow">
+                <label for="partsSearchInput">نام قطعه یا خودرو</label>
+                <div class="mh-input-icon">
+                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                    <input
+                        type="search"
+                        id="partsSearchInput"
+                        class="mh-form-control"
+                        placeholder="مثلاً لنت جلو پراید، فیلتر هوا 206، روغن 10W40"
+                        autocomplete="off"
+                        value="{{ initial_query }}"
+                        aria-controls="partsSearchResults"
+                        aria-expanded="false"
+                    >
+                </div>
+            </div>
+            <div class="mh-form-group mh-form-group--action">
+                <label class="mh-form-label--hidden" for="partsSearchBtn">جستجو</label>
+                <button type="button" class="mh-btn mh-btn-primary mh-btn--block" id="partsSearchBtn">
+                    <i class="fas fa-search"></i> جستجو
+                </button>
+            </div>
+        </form>
+
+        {% if popular_parts %}
+        <div class="mh-parts-popular mt-3">
+            <span class="mh-parts-popular__label">پرجستجو:</span>
+            <div class="mh-scroll-chips mh-scroll-chips--compact" role="list">
+                {% for part in popular_parts %}
+                <button type="button" class="mh-parts-popular__chip" data-query="{{ part.name }}" role="listitem">
+                    {{ part.name }}
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div id="partsSearchStatus" class="mh-parts-search-status" aria-live="polite"></div>
+
+<div id="partsSearchResults" class="mh-parts-results">
+    {% if selected_part %}
+    {% include 'tools/partials/part_price_detail.html' with part=selected_part %}
+    {% elif search_results %}
+    {% for part in search_results %}
+    {% include 'tools/partials/part_price_card.html' with part=part %}
+    {% endfor %}
+    {% elif initial_query %}
+    <div class="mh-empty-state mh-empty-state--soft">
+        <i class="fas fa-box-open"></i>
+        <h3>نتیجه‌ای یافت نشد</h3>
+        <p>عبارت دیگری امتحان کنید یا از قطعات پرجستجو استفاده کنید.</p>
+    </div>
+    {% else %}
+    <div class="mh-parts-results__hint mh-form-hint">
+        <i class="fas fa-circle-info"></i>
+        نام قطعه را جستجو کنید تا قیمت از چند فروشگاه آنلاین مقایسه شود.
+    </div>
+    {% if popular_parts %}
+    <div class="mh-parts-results-grid">
+        {% for part in popular_parts %}
+        {% include 'tools/partials/part_price_card.html' with part=part %}
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+
+<div class="mh-card mt-3">
+    <div class="mh-card-body" style="font-size:0.85rem;color:var(--mh-text);line-height:1.8;">
+        <i class="fas fa-circle-info mh-card-header__icon" aria-hidden="true"></i>
+        قیمت‌ها مستقیماً از API ترب دریافت می‌شوند و ممکن است تغییر کنند. در صورت خطا، داده‌های ذخیره‌شده قبلی نمایش داده می‌شود.
+        <a href="{% url 'tools:price-estimate' %}">تخمین قیمت سرویس ثابت</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+(function () {
+    const input = document.getElementById('partsSearchInput');
+    const btn = document.getElementById('partsSearchBtn');
+    const statusEl = document.getElementById('partsSearchStatus');
+    const resultsEl = document.getElementById('partsSearchResults');
+    const ajaxUrl = '{% url "tools:parts-search-ajax" %}';
+    let debounceTimer = null;
+    let activeController = null;
+
+    function formatPrice(value) {
+        if (value == null) return '—';
+        if (typeof window.mhFormatFaNumber === 'function') {
+            return window.mhFormatFaNumber(value);
+        }
+        return String(value);
+    }
+
+    function storeClass(key) {
+        return 'mh-parts-store mh-parts-store--' + key;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text == null ? '' : String(text);
+        return div.innerHTML;
+    }
+
+    function setStatus(html) {
+        if (statusEl) statusEl.innerHTML = html || '';
+    }
+
+    function renderQuoteRows(quotes) {
+        if (!quotes || !quotes.length) {
+            return '<p class="mh-form-hint mb-0">قیمتی ثبت نشده است.</p>';
+        }
+        return quotes.map(function (quote, index) {
+            const rank = index === 0 ? '<span class="mh-badge mh-badge--success mh-parts-rank">ارزان‌ترین</span>' : '';
+            return (
+                '<tr>' +
+                '<td><span class="' + storeClass(quote.store_key) + '">' + escapeHtml(quote.store_name) + '</span></td>' +
+                '<td class="mh-parts-quote-title">' + escapeHtml(quote.product_title || quote.store_name) + '</td>' +
+                '<td><strong>' + formatPrice(quote.price) + '</strong> <small>تومان</small> ' + rank + '</td>' +
+                '<td><a href="' + escapeHtml(quote.product_url) + '" class="mh-btn mh-btn-ghost mh-btn--sm" target="_blank" rel="noopener noreferrer">مشاهده</a></td>' +
+                '</tr>'
+            );
+        }).join('');
+    }
+
+    function renderPartDetail(part) {
+        return (
+            '<article class="mh-card mh-card--accent mh-parts-detail" data-part-slug="' + escapeHtml(part.slug) + '">' +
+            '<div class="mh-card-header">' +
+            '<h2><i class="fas fa-box mh-card-header__icon" aria-hidden="true"></i> ' + escapeHtml(part.name) + '</h2>' +
+            '<button type="button" class="mh-btn mh-btn-ghost mh-btn--sm mh-parts-back-btn"><i class="fas fa-arrow-right"></i> بازگشت</button>' +
+            '</div>' +
+            '<div class="mh-card-body">' +
+            '<div class="mh-parts-detail__meta">' +
+            (part.category_label ? '<span class="mh-parts-meta-chip">' + escapeHtml(part.category_label) + '</span>' : '') +
+            (part.vehicle_models ? '<span class="mh-parts-meta-chip"><i class="fas fa-car"></i> ' + escapeHtml(part.vehicle_models) + '</span>' : '') +
+            '</div>' +
+            '<div class="mh-result-grid mh-result-grid--3 mb-3">' +
+            '<div class="mh-result-item"><span class="mh-result-label">ارزان‌ترین قطعه</span><span class="mh-result-value">' + formatPrice(part.price_min) + ' <small>تومان</small></span></div>' +
+            '<div class="mh-result-item"><span class="mh-result-label">دستمزد نصب</span><span class="mh-result-value">' + formatPrice(part.labor_price_min) + ' – ' + formatPrice(part.labor_price_max) + '</span></div>' +
+            '<div class="mh-result-item mh-result-item--highlight"><span class="mh-result-label">جمع تقریبی</span><span class="mh-result-value">' + formatPrice(part.total_min) + ' – ' + formatPrice(part.total_max) + ' <small>تومان</small></span></div>' +
+            '</div>' +
+            '<div class="mh-data-table-wrap">' +
+            '<table class="mh-data-table mh-parts-quote-table"><thead><tr><th>فروشگاه</th><th>محصول</th><th>قیمت</th><th></th></tr></thead><tbody>' +
+            renderQuoteRows(part.quotes) +
+            '</tbody></table></div>' +
+            '</div></article>'
+        );
+    }
+
+    function renderPartCard(part) {
+        const quoteCount = part.quote_count || (part.quotes ? part.quotes.length : 0);
+        const sidAttr = part.torob_search_id ? ' data-torob-search-id="' + escapeHtml(part.torob_search_id) + '"' : '';
+        const liveBadge = part.torob_live ? '<span class="mh-badge mh-badge--live">ترب</span> ' : '';
+        return (
+            '<article class="mh-parts-card" data-part-slug="' + escapeHtml(part.slug) + '"' + sidAttr + ' tabindex="0" role="button">' +
+            '<div class="mh-parts-card__head">' +
+            '<h3>' + liveBadge + escapeHtml(part.name) + '</h3>' +
+            '<span class="mh-parts-card__price">' + formatPrice(part.price_min) + ' <small>تومان</small></span>' +
+            '</div>' +
+            '<p class="mh-parts-card__meta">' +
+            (part.vehicle_models ? escapeHtml(part.vehicle_models) : '') +
+            (quoteCount ? ' · ' + quoteCount + ' فروشگاه' : '') +
+            '</p>' +
+            '<span class="mh-parts-card__cta">مقایسه قیمت <i class="fas fa-chevron-left"></i></span>' +
+            '</article>'
+        );
+    }
+
+    function renderResultsList(results, query) {
+        if (!results.length) {
+            return (
+                '<div class="mh-empty-state mh-empty-state--soft">' +
+                '<i class="fas fa-box-open"></i>' +
+                '<h3>نتیجه‌ای یافت نشد</h3>' +
+                '<p>برای «' + escapeHtml(query) + '» قطعه‌ای پیدا نشد.</p>' +
+                '</div>'
+            );
+        }
+        return '<div class="mh-parts-results-grid">' + results.map(renderPartCard).join('') + '</div>';
+    }
+
+    function fetchSearch(query) {
+        if (activeController) activeController.abort();
+        activeController = new AbortController();
+        setStatus('<i class="fas fa-spinner fa-spin"></i> در حال جستجو…');
+        return fetch(ajaxUrl + '?q=' + encodeURIComponent(query), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: activeController.signal,
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data.torob_error) {
+                    setStatus('<span class="mh-alert mh-alert--warning"><i class="fas fa-triangle-exclamation"></i> دریافت قیمت زنده از ترب موقتاً ممکن نیست. لطفاً چند دقیقه بعد دوباره تلاش کنید.</span>');
+                } else if (data.source === 'catalog_stale') {
+                    setStatus('<span class="mh-alert mh-alert--info">نمایش نتایج ذخیره‌شده — قیمت زنده ترب در دسترس نیست.</span>');
+                } else {
+                    setStatus(data.count ? (formatPrice(data.count) + ' نتیجه برای «' + escapeHtml(data.query) + '»') : '');
+                }
+                resultsEl.innerHTML = renderResultsList(data.results || [], data.query || query);
+                bindResultCards();
+            })
+            .catch(function (err) {
+                if (err.name === 'AbortError') return;
+                setStatus('<span class="mh-alert mh-alert--danger">خطا در جستجو</span>');
+            });
+    }
+
+    function fetchPartDetail(slug, searchId) {
+        setStatus('<i class="fas fa-spinner fa-spin"></i> در حال بارگذاری…');
+        let url = ajaxUrl + '?slug=' + encodeURIComponent(slug);
+        if (searchId) url += '&sid=' + encodeURIComponent(searchId);
+        return fetch(url, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                setStatus('');
+                if (!data.part) return;
+                resultsEl.innerHTML = renderPartDetail(data.part);
+                bindBackButton();
+                resultsEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            });
+    }
+
+    function bindResultCards() {
+        resultsEl.querySelectorAll('.mh-parts-card[data-part-slug]').forEach(function (card) {
+            function open() {
+                fetchPartDetail(
+                    card.getAttribute('data-part-slug'),
+                    card.getAttribute('data-torob-search-id') || ''
+                );
+            }
+            card.addEventListener('click', open);
+            card.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    open();
+                }
+            });
+        });
+    }
+
+    function bindBackButton() {
+        const backBtn = resultsEl.querySelector('.mh-parts-back-btn');
+        if (!backBtn) return;
+        backBtn.addEventListener('click', function () {
+            const query = input.value.trim();
+            if (query) fetchSearch(query);
+            else location.href = '{% url "tools:parts-search" %}';
+        });
+    }
+
+    function runSearch() {
+        const query = input.value.trim();
+        if (!query) {
+            setStatus('');
+            return;
+        }
+        const url = new URL(window.location.href);
+        url.searchParams.set('q', query);
+        url.searchParams.delete('part');
+        window.history.replaceState({}, '', url);
+        fetchSearch(query);
+    }
+
+    if (btn) btn.addEventListener('click', runSearch);
+    if (input) {
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') runSearch();
+        });
+        input.addEventListener('input', function () {
+            clearTimeout(debounceTimer);
+            const query = input.value.trim();
+            if (query.length < 2) return;
+            debounceTimer = setTimeout(runSearch, 350);
+        });
+    }
+
+    document.querySelectorAll('.mh-parts-popular__chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            input.value = chip.getAttribute('data-query') || chip.textContent.trim();
+            runSearch();
+        });
+    });
+
+    bindResultCards();
+    bindBackButton();
+})();
+</script>
+{% endblock %}

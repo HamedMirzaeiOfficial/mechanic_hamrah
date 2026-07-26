@@ -2,12 +2,22 @@
     const OPEN_CLASS = 'is-open';
     const ENHANCED_CLASS = 'mh-select--enhanced';
 
+    function setOpenState(wrap, isOpen) {
+        wrap.classList.toggle(OPEN_CLASS, isOpen);
+        var trigger = wrap.querySelector('.mh-select-trigger');
+        if (trigger) trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        var group = wrap.closest('.mh-form-group');
+        if (group) group.classList.toggle('is-select-open', isOpen);
+        var form = wrap.closest('.mh-calculator-form, .mh-form');
+        if (form) form.classList.toggle('has-select-open', isOpen);
+        var cardBody = wrap.closest('.mh-card-body');
+        if (cardBody) cardBody.classList.toggle('has-select-open', isOpen);
+    }
+
     function closeAll(except) {
         document.querySelectorAll('.' + ENHANCED_CLASS + '.' + OPEN_CLASS).forEach(function (wrap) {
             if (wrap !== except) {
-                wrap.classList.remove(OPEN_CLASS);
-                var trigger = wrap.querySelector('.mh-select-trigger');
-                if (trigger) trigger.setAttribute('aria-expanded', 'false');
+                setOpenState(wrap, false);
             }
         });
     }
@@ -20,25 +30,89 @@
         var opt = getSelectedOption(select);
         var label = trigger.querySelector('.mh-select-trigger__label');
         if (label) {
-            label.textContent = opt ? opt.textContent : '';
+            if (isRatingSelect(select)) {
+                label.innerHTML = '';
+                if (opt && opt.value) {
+                    var stars = document.createElement('span');
+                    stars.className = 'mh-rating-option__stars mh-rating-option__stars--trigger';
+                    stars.setAttribute('aria-hidden', 'true');
+                    stars.innerHTML = renderStarIcons(opt.value);
+                    label.appendChild(stars);
+                    var txt = document.createElement('span');
+                    txt.className = 'mh-rating-option__label';
+                    txt.textContent = getRatingLabel(opt);
+                    label.appendChild(txt);
+                } else {
+                    label.textContent = opt ? getRatingLabel(opt) : '';
+                }
+            } else {
+                label.textContent = opt ? opt.textContent : '';
+            }
         }
         trigger.disabled = select.disabled;
         trigger.setAttribute('aria-disabled', select.disabled ? 'true' : 'false');
     }
 
+    function renderStarIcons(count, max) {
+        max = max || 5;
+        var filled = Math.max(0, Math.min(max, parseInt(count, 10) || 0));
+        var html = '';
+        for (var i = 1; i <= max; i += 1) {
+            html += '<i class="fa' + (i <= filled ? 's' : 'r') + ' fa-star"></i>';
+        }
+        return html;
+    }
+
+    function getRatingLabel(opt) {
+        if (!opt) return '';
+        if (opt.dataset.label) return opt.dataset.label;
+        var parts = String(opt.textContent || '').split('—');
+        return (parts.length > 1 ? parts[parts.length - 1] : opt.textContent).trim();
+    }
+
+    function isRatingSelect(select) {
+        var wrap = select.closest('.mh-select');
+        return !!(wrap && wrap.classList.contains('mh-select--rating'));
+    }
+
     function buildOptionList(select, menu, trigger) {
         menu.innerHTML = '';
+        var ratingMode = isRatingSelect(select);
+        if (ratingMode) {
+            menu.classList.add('mh-select-menu--rating');
+        } else {
+            menu.classList.remove('mh-select-menu--rating');
+        }
+
         Array.from(select.options).forEach(function (opt) {
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'mh-select-option';
+            if (ratingMode) btn.classList.add('mh-rating-option');
             btn.dataset.value = opt.value;
             btn.setAttribute('role', 'option');
             btn.setAttribute('aria-selected', opt.selected ? 'true' : 'false');
 
             var text = document.createElement('span');
             text.className = 'mh-select-option__text';
-            text.textContent = opt.textContent;
+
+            if (ratingMode) {
+                if (!opt.value) {
+                    btn.classList.add('mh-rating-option--placeholder');
+                    text.textContent = getRatingLabel(opt);
+                } else {
+                    btn.dataset.stars = opt.value;
+                    var stars = document.createElement('span');
+                    stars.className = 'mh-rating-option__stars';
+                    stars.setAttribute('aria-hidden', 'true');
+                    stars.innerHTML = renderStarIcons(opt.value);
+                    btn.appendChild(stars);
+                    text.textContent = getRatingLabel(opt);
+                }
+            } else {
+                text.textContent = opt.textContent;
+            }
+
             btn.appendChild(text);
 
             if (opt.selected) {
@@ -64,8 +138,7 @@
         select.value = value;
         select.dispatchEvent(new Event('change', { bubbles: true }));
         buildOptionList(select, menu, trigger);
-        wrap.classList.remove(OPEN_CLASS);
-        trigger.setAttribute('aria-expanded', 'false');
+        setOpenState(wrap, false);
         trigger.focus();
     }
 
@@ -107,11 +180,10 @@
             if (select.disabled) return;
             var willOpen = !wrap.classList.contains(OPEN_CLASS);
             closeAll(wrap);
-            wrap.classList.toggle(OPEN_CLASS, willOpen);
-            trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            setOpenState(wrap, willOpen);
             if (willOpen) {
-                var selected = menu.querySelector('.mh-select-option.is-selected');
-                (selected || menu.querySelector('.mh-select-option'))?.focus();
+                var selected = menu.querySelector('.mh-select-option.is-selected:not(.mh-rating-option--placeholder)');
+                (selected || menu.querySelector('.mh-select-option:not(.mh-rating-option--placeholder)'))?.focus();
             }
         });
 
@@ -141,8 +213,7 @@
                 }
             } else if (event.key === 'Escape') {
                 event.preventDefault();
-                wrap.classList.remove(OPEN_CLASS);
-                trigger.setAttribute('aria-expanded', 'false');
+                setOpenState(wrap, false);
                 trigger.focus();
             }
         });
